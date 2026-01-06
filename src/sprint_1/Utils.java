@@ -24,6 +24,27 @@ public class Utils {
         return Direction.CENTER;
     }
 
+
+    public static Direction rotateRight(Direction direction) {
+        if(direction == Direction.NORTH) {
+            return Direction.EAST;
+        }
+
+        if(direction == Direction.WEST) {
+            return Direction.NORTH;
+        }
+
+        if(direction == Direction.SOUTH) {
+            return Direction.WEST;
+        }
+
+        if(direction == Direction.EAST) {
+            return Direction.SOUTH;
+        }
+
+        return Direction.CENTER;
+    }
+
     public static Direction flip(Direction direction) {
         if(direction == Direction.NORTH) {
             return Direction.SOUTH;

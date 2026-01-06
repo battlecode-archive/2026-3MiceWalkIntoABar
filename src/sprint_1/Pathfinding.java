@@ -38,14 +38,14 @@ public class Pathfinding {
         }
 
         if(!rc.canMove(targetDirection) || Utils.flip(targetDirection) == lastAvoidedDirection) {
-            if(Utils.flip(targetDirection) == lastAvoidedDirection) {
-                followingObstacleDirection = Utils.rotateLeft(targetDirection);
-            }
-
-            if(rc.canMove(followingObstacleDirection)) {
+            if(rc.canMove(followingObstacleDirection) && Utils.flip(followingObstacleDirection) != lastAvoidedDirection) {
                 lastAvoidedDirection = followingObstacleDirection;
 
-                return followingObstacleDirection;
+                Direction result = followingObstacleDirection;
+
+                followingObstacleDirection = targetDirection;
+
+                return result;
             } else {
                 followingObstacleDirection = Utils.rotateLeft(followingObstacleDirection);
 
@@ -53,6 +53,8 @@ public class Pathfinding {
             }
         } else {
             followingObstacleDirection = Utils.rotateLeft(targetDirection);
+
+            lastAvoidedDirection = null;
         }
 
         return targetDirection;
