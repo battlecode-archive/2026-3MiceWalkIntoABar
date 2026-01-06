@@ -20,7 +20,13 @@ public class RobotPlayer {
         if(rc.getType() == UnitType.RAT_KING) {
             KingController.run(rc);
         } else {
-            BabyController.run(rc);
+            int type = Communications.getRatSpawnType();
+
+            if(type == 1) {
+                NothingController.run(rc);
+            } else {
+                BabyController.run(rc);
+            }
         }
     }
 
@@ -29,10 +35,17 @@ public class RobotPlayer {
         public static void run(RobotController rc) throws GameActionException {
             Communications.setKingLocation(Globals.location);
 
-            int count=0;
+            int count = 0;
+
             while(true) {
-                if(rc.getCurrentRatCost()<(10 + 10 * minNumMice/4)){
+                if(rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4)){
                     if(rc.canBuildRat(Globals.location.add(Direction.EAST).add(Direction.EAST))) {
+                        if(count % 2 == 0 ) {
+                            Communications.setRatSpawnType(1);
+                        } else {
+                            Communications.setRatSpawnType(0);
+                        }
+
                         rc.buildRat(Globals.location.add(Direction.EAST).add(Direction.EAST));
                     }
                 }
@@ -94,7 +107,7 @@ public class RobotPlayer {
         }
 
         private static MapLocation getRandomMinePosition() {
-            int nMines = Communications.getMineCount(rc);
+            int nMines = Communications.getMineCount();
 
             if(nMines > 0){
                 int mineIndex = random.nextInt(nMines);
@@ -140,7 +153,7 @@ public class RobotPlayer {
 
             enterState(state);
 
-            if(Communications.getMineCount(rc) >= 8) goToState("collectCheese");
+            if(Communications.getMineCount() >= 8) goToState("collectCheese");
 
             while(true) {
                 Globals.update(rc);
@@ -175,7 +188,7 @@ public class RobotPlayer {
                         goToStateTemporary("fleeCat");
                     }
                 } else if(state.equals("communicateCheeseMineLocation")) {
-                    MapLocation ratKingLocation = Communications.getKingLocation(rc);
+                    MapLocation ratKingLocation = Communications.getKingLocation();
                     
                     if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
                         int squeak= Communications.generateMineSqueak(cheeseMineLocation.x, cheeseMineLocation.y);
@@ -240,7 +253,7 @@ public class RobotPlayer {
                         goToStateTemporary("fleeCat");
                     }
                 } else if(state.equals("returnCheese")) {
-                    MapLocation ratKingLocation = Communications.getKingLocation(rc);
+                    MapLocation ratKingLocation = Communications.getKingLocation();
                     
                     if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
                         rc.transferCheese(ratKingLocation, rc.getRawCheese());
@@ -280,6 +293,24 @@ public class RobotPlayer {
                 }
 
                 rc.setIndicatorString(state);
+
+                Clock.yield();
+            }
+        }
+    }
+
+    public class NothingController {
+        public static void run(RobotController rc) throws GameActionException {
+            while(true) {
+                if(rc.canMove(Direction.EAST)) {
+                    rc.move(Direction.EAST);
+                }
+
+                if(rc.canMove(Direction.SOUTH)) {
+                    rc.move(Direction.SOUTH);
+                }
+
+                rc.setIndicatorString("doing nothing...");
 
                 Clock.yield();
             }

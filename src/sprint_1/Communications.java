@@ -2,7 +2,6 @@ package sprint_1;
 
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
-import battlecode.common.RobotController;
 
 public class Communications {
 
@@ -113,7 +112,7 @@ public class Communications {
         return new MapLocation(undiddleX(packed), undiddleY(packed));
     }
 
-    public static int getMineCount(RobotController rc) {
+    public static int getMineCount() {
         return read(634, 6);
     }
 
@@ -123,7 +122,16 @@ public class Communications {
         write(102, 6, location.y);
     }
 
-    public static MapLocation getKingLocation(RobotController rc) {
+    public static MapLocation getKingLocation() {
         return new MapLocation(read(96, 6), read(102, 6));
+    }
+
+    // bits 108 - 111
+    public static void setRatSpawnType(int type) {
+        write(108, 3, type);
+    }
+
+    public static int getRatSpawnType() {
+        return read(108, 3);
     }
 }
