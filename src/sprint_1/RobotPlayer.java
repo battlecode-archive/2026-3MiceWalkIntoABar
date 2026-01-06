@@ -17,30 +17,34 @@ public class RobotPlayer {
         Globals.update(rc);
         
         // MapLocation targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-        MapLocation targetLocation = new MapLocation(26, 25);
-
         if(rc.getType() == UnitType.RAT_KING) {
-            rc.buildRobot(Globals.location.add(Direction.EAST).add(Direction.EAST));
-
-            while(true) {
-                Clock.yield();
-            }
+            runRatKing(rc);
         } else {
+            runBabyRat(rc);
+        }
+    }
+    public static void runRatKing(RobotController rc) throws GameActionException {
+            rc.buildRobot(Globals.location.add(Direction.EAST).add(Direction.EAST));
             while(true) {
-                Globals.update(rc);
-
-                rc.setIndicatorDot(targetLocation, 0, 255, 0);
-
-                if(rc.isMovementReady()) {
-                    Direction direction = Pathfinding.getNextMove(rc, targetLocation);
-
-                    if(direction != null) {
-                        rc.move(direction);
-                    }
-                }
-
                 Clock.yield();
             }
+    }
+    public static void runBabyRat(RobotController rc) throws GameActionException {
+        MapLocation targetLocation = new MapLocation(26, 25);
+        while(true) {
+            Globals.update(rc);
+
+            rc.setIndicatorDot(targetLocation, 0, 255, 0);
+
+            if(rc.isMovementReady()) {
+                Direction direction = Pathfinding.getNextMove(rc, targetLocation);
+
+                if(direction != null) {
+                    rc.move(direction);
+                }
+            }
+
+            Clock.yield();
         }
     }
 }
