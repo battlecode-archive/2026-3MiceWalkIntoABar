@@ -22,7 +22,7 @@ public class Communications {
     }
 
     // reads the "bitLength" bits starting at "bitIndex" index as an int
-    static int read(RobotController rc, int bitIndex, int bitLength) {
+    static int read(int bitIndex, int bitLength) {
         int result = 0;
 
         try {
@@ -34,7 +34,7 @@ public class Communications {
 
                 int actualBit = (WORD_LENGTH - 1) - bitInWord;
 
-                int word = rc.readSharedArray(wordIndex) & WORD_MASK;
+                int word = Globals.rc.readSharedArray(wordIndex) & WORD_MASK;
                 int bit = (word >>> actualBit) & 1;
 
                 result = (result << 1) | bit;
@@ -46,7 +46,7 @@ public class Communications {
     }
 
     // writes "value" into the "bitLength" bits starting at "bitIndex" index
-    static void write(RobotController rc, int bitIndex, int bitLength, int value) {
+    static void write(int bitIndex, int bitLength, int value) {
         try {
             for (int k = 0; k < bitLength; k++) {
                 int globalBit = bitIndex + k;
@@ -59,40 +59,40 @@ public class Communications {
                 int shiftFromValue = (bitLength - 1) - k;
                 int bit = (value >>> shiftFromValue) & 1;
 
-                int word = rc.readSharedArray(wordIndex) & WORD_MASK;
+                int word = Globals.rc.readSharedArray(wordIndex) & WORD_MASK;
                 word = (word & ~(1 << actualBit)) | (bit << actualBit);
 
-                rc.writeSharedArray(wordIndex, word & WORD_MASK);
+                Globals.rc.writeSharedArray(wordIndex, word & WORD_MASK);
             }
         } catch (GameActionException e) {
         }
     }
 
     //mine indexes start at 0
-    public static int addMine(RobotController rc, int x, int y) {
+    public static int addMine(int x, int y) {
         if (x < 0 || x >= 60 || y < 0 || y >= 60) return -1;
 
-        int count = read(rc, 634, 6);
+        int count = read(634, 6);
 
         if (count >= 8) return -1;
 
         int packed = diddleXY(x, y);
 
-        write(rc, count * 12, 12, packed);
+        write(count * 12, 12, packed);
 
-        write(rc, 634, 6, count + 1);
+        write(634, 6, count + 1);
 
         return count;
     }
 
-    public static int addMine(RobotController rc, int diddled) {
-        int count = read(rc, 634, 6);
+    public static int addMine(int diddled) {
+        int count = read(634, 6);
 
         if (count >= 8) return -1;
 
-        write(rc, count * 12, 12, diddled);
+        write(count * 12, 12, diddled);
 
-        write(rc, 634, 6, count + 1);
+        write(634, 6, count + 1);
 
         return count;
     }
@@ -105,25 +105,25 @@ public class Communications {
         return squeak;
     }
 
-    public static MapLocation getMine(RobotController rc, int i) {
-        int count = read(rc, 634, 6);
+    public static MapLocation getMine(int i) {
+        int count = read(634, 6);
         if (i < 0 || i >= count) return null;
 
-        int packed = read(rc, i * 12, 12);
+        int packed = read(i * 12, 12);
         return new MapLocation(undiddleX(packed), undiddleY(packed));
     }
 
     public static int getMineCount(RobotController rc) {
-        return read(rc, 634, 6);
+        return read(634, 6);
     }
 
     // bits 96 - 108
-    public static void setKingLocation(RobotController rc, MapLocation location) {
-        write(rc, 96, 6, location.x);
-        write(rc, 102, 6, location.y);
+    public static void setKingLocation(MapLocation location) {
+        write(96, 6, location.x);
+        write(102, 6, location.y);
     }
 
     public static MapLocation getKingLocation(RobotController rc) {
-        return new MapLocation(read(rc, 96, 6), read(rc, 102, 6));
+        return new MapLocation(read(96, 6), read(102, 6));
     }
 }

@@ -28,7 +28,7 @@ public class RobotPlayer {
 
     public class KingController {
         public static void run(RobotController rc) throws GameActionException {
-            Communications.setKingLocation(rc, Globals.location);
+            Communications.setKingLocation(Globals.location);
 
             int count=0;
             while(true) {
@@ -55,7 +55,7 @@ public class RobotPlayer {
                     lastSqueakSource = sourceId;
 
                     if(data>>16==1) { //is mine squeak
-                        Communications.addMine(rc, data-(1<<16));
+                        Communications.addMine(data-(1<<16));
 
                         rc.setTimelineMarker("Located Mine", 0, 0, 255);
                     }
@@ -115,7 +115,7 @@ public class RobotPlayer {
                     }
 
                     if(rc.isMovementReady()) {
-                        Direction direction = Pathfinding.getNextMove(rc, targetLocation);
+                        Direction direction = Pathfinding.getNextMove(targetLocation);
 
                         if(direction != null) {
                             rc.turn(direction);
@@ -148,7 +148,7 @@ public class RobotPlayer {
                     }
 
                     if(rc.isMovementReady()) {
-                        Direction direction = Pathfinding.getNextMove(rc, ratKingLocation);
+                        Direction direction = Pathfinding.getNextMove(ratKingLocation);
 
                         if(direction != null) {
                             rc.turn(direction);
@@ -161,7 +161,7 @@ public class RobotPlayer {
                     }
                 } else if(state.equals("collectCheese")) {
                     if(rc.isMovementReady()) {
-                        Direction direction = Pathfinding.getNextMove(rc, targetLocation);
+                        Direction direction = Pathfinding.getNextMove(targetLocation);
 
                         if(direction != null) {
                             rc.turn(direction);
@@ -202,7 +202,7 @@ public class RobotPlayer {
                     }
 
                     if(rc.isMovementReady()) {
-                        Direction direction = Pathfinding.getNextMove(rc, ratKingLocation);
+                        Direction direction = Pathfinding.getNextMove(ratKingLocation);
 
                         if(direction != null) {
                             rc.turn(direction);
@@ -219,7 +219,7 @@ public class RobotPlayer {
                     }
 
                     if(rc.isMovementReady()) {
-                        Direction direction = Pathfinding.getNextMove(rc, targetLocation);
+                        Direction direction = Pathfinding.getNextMove(targetLocation);
 
                         if(direction != null) {
                             rc.turn(direction);
