@@ -59,6 +59,7 @@ public class RobotPlayer {
 
         private static void fleeCat() {
             previousState = state;
+            state = "fleeCat";
 
             targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x, Globals.mapHeight - spawnLocation.y);
         }
