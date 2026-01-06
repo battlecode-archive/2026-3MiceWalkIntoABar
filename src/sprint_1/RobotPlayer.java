@@ -37,20 +37,31 @@ public class RobotPlayer {
 
     public class BabyController {
         public static Random random = new Random();
+        public static String state = "explore";
+
+        public static int weightCenter(int a, int bound) {
+            return -a * (a - bound) * 4 / bound;
+        }
 
         public static void run(RobotController rc) throws GameActionException {
-            MapLocation targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+            MapLocation targetLocation = new MapLocation(weightCenter(random.nextInt(Globals.mapWidth), Globals.mapWidth), weightCenter(random.nextInt(Globals.mapHeight), Globals.mapHeight));
 
             while(true) {
                 Globals.update(rc);
 
-                rc.setIndicatorDot(targetLocation, 0, 255, 0);
+                if(state.equals("explore")) {
+                    if(Globals.location.equals(targetLocation)) {
+                        targetLocation = new MapLocation(weightCenter(random.nextInt(Globals.mapWidth), Globals.mapWidth), weightCenter(random.nextInt(Globals.mapHeight), Globals.mapHeight));
+                    }
 
-                if(rc.isMovementReady()) {
-                    Direction direction = Pathfinding.getNextMove(rc, targetLocation);
+                    rc.setIndicatorDot(targetLocation, 0, 255, 0);
 
-                    if(direction != null) {
-                        rc.move(direction);
+                    if(rc.isMovementReady()) {
+                        Direction direction = Pathfinding.getNextMove(rc, targetLocation);
+
+                        if(direction != null) {
+                            rc.move(direction);
+                        }
                     }
                 }
 
