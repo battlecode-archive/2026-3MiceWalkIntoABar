@@ -74,7 +74,7 @@ public class Communications {
 
         int count = read(rc, 634, 6);
 
-        if (count >= 40) return -1;
+        if (count >= 8) return -1;
 
         int packed = diddleXY(x, y);
 
@@ -84,10 +84,11 @@ public class Communications {
 
         return count;
     }
+
     public static int addMine(RobotController rc, int diddled) {
         int count = read(rc, 634, 6);
 
-        if (count >= 40) return -1;
+        if (count >= 8) return -1;
 
         write(rc, count * 12, 12, diddled);
 
@@ -110,5 +111,19 @@ public class Communications {
 
         int packed = read(rc, i * 12, 12);
         return new MapLocation(undiddleX(packed), undiddleY(packed));
+    }
+
+    public static int getMineCount(RobotController rc) {
+        return read(rc, 634, 6);
+    }
+
+    // bits 96 - 108
+    public static void setKingLocation(RobotController rc, MapLocation location) {
+        write(rc, 96, 6, location.x);
+        write(rc, 102, 6, location.y);
+    }
+
+    public static MapLocation getKingLocation(RobotController rc) {
+        return new MapLocation(read(rc, 96, 6), read(rc, 102, 6));
     }
 }
