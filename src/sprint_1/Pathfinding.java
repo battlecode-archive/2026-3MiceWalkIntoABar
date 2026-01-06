@@ -6,10 +6,10 @@ import battlecode.common.RobotController;
 
 
 public class Pathfinding {
-    
+    public static Direction followingObstacleDirection = Direction.NORTH;
 
     public static Direction getNextMove(RobotController rc, MapLocation target) {
-        Direction targetDirection = Direction.EAST;
+        Direction targetDirection;
 
         if(Math.abs(target.x - Globals.location.x) >= Math.abs(target.y - Globals.location.y)) {
             if(target.x - Globals.location.x >= 0) {
@@ -23,6 +23,18 @@ public class Pathfinding {
             } else {
                 targetDirection = Direction.SOUTH;
             }
+        }
+
+        if(!rc.canMove(targetDirection)) {
+            if(rc.canMove(followingObstacleDirection)) {
+                return followingObstacleDirection;
+            } else {
+                followingObstacleDirection = Utils.rotateLeft(followingObstacleDirection);
+
+                return null;
+            }
+        } else {
+            followingObstacleDirection = Utils.rotateLeft(targetDirection);
         }
 
         return targetDirection;
