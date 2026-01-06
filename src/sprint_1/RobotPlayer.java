@@ -79,6 +79,8 @@ public class RobotPlayer {
         public static MapLocation targetLocation;
         public static RobotController rc;
 
+        public static boolean discoveredCheese = false;
+
         private static void fleeCat() {
             goToStateTemporary("fleeCat");
 
@@ -112,6 +114,8 @@ public class RobotPlayer {
                 targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
             } else if(newState == "collectCheese") {
                 targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+            
+                discoveredCheese = false;
             }
         }
 
@@ -190,20 +194,30 @@ public class RobotPlayer {
 
                     Globals.update(rc);
 
-                    if(Globals.location.equals(targetLocation)) {
-                        if(rc.canPickUpCheese(Globals.location)) {
-                            rc.pickUpCheese(Globals.location);
+                    if(discoveredCheese) {
+                        if(Globals.location.equals(targetLocation)) {
+                            if(rc.canPickUpCheese(Globals.location)) {
+                                rc.pickUpCheese(Globals.location);
 
-                            goToState("returnCheese");
-                        } else {
-                            targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                                goToState("returnCheese");
+                            } else {
+                                discoveredCheese = false;
+
+                                targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                            }
                         }
                     } else {
+                        if(Globals.location.equals(targetLocation)) {
+                            targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                        }
+
                         MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
                         for(int i = 0; i < mapInfos.length; i++) {
                             if(mapInfos[i].getCheeseAmount() > 0 && mapInfos[i].getMapLocation().distanceSquaredTo(Globals.location) < mapInfos[i].getMapLocation().distanceSquaredTo(targetLocation)) {
                                 targetLocation = mapInfos[i].getMapLocation();
+
+                                discoveredCheese = true;
                             }
                         }
                     }
