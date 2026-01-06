@@ -38,6 +38,10 @@ public class Pathfinding {
         }
 
         if(!rc.canMove(targetDirection) || Utils.flip(targetDirection) == lastAvoidedDirection) {
+            if(Utils.flip(targetDirection) == lastAvoidedDirection) {
+                followingObstacleDirection = Utils.rotateLeft(targetDirection);
+            }
+
             if(rc.canMove(followingObstacleDirection)) {
                 lastAvoidedDirection = followingObstacleDirection;
 
