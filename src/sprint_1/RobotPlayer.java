@@ -1,5 +1,7 @@
 package sprint_1;
 
+import java.util.Random;
+
 import battlecode.common.Clock;
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
@@ -10,9 +12,12 @@ import battlecode.common.UnitType;
 
 public class RobotPlayer {
     public static void run(RobotController rc) throws GameActionException {
+        Random random = new Random();
+
         Globals.update(rc);
         
-        MapLocation targetLocation = new MapLocation(Globals.mapWidth - Globals.location.x, Globals.mapHeight - Globals.location.y);
+        // MapLocation targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+        MapLocation targetLocation = new MapLocation(26, 25);
 
         if(rc.getType() == UnitType.RAT_KING) {
             rc.buildRobot(Globals.location.add(Direction.EAST).add(Direction.EAST));
@@ -23,6 +28,8 @@ public class RobotPlayer {
         } else {
             while(true) {
                 Globals.update(rc);
+
+                rc.setIndicatorDot(targetLocation, 0, 255, 0);
 
                 if(rc.isMovementReady()) {
                     Direction direction = Pathfinding.getNextMove(rc, targetLocation);
