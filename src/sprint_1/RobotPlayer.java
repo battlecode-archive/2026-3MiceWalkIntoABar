@@ -93,6 +93,18 @@ public class RobotPlayer {
             return false;
         }
 
+        private static MapLocation getRandomMinePosition() {
+            int nMines = Communications.getMineCount(rc);
+
+            if(nMines > 0){
+                int mineIndex = random.nextInt(nMines);
+
+                return Communications.getMine(mineIndex);
+            }else{
+                return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+            }
+        }
+
         private static void goToState(String newState) {
             state = newState;
             previousState = newState;
@@ -107,18 +119,13 @@ public class RobotPlayer {
         }
 
         private static void enterState(String newState) {
-            if(newState == "explore") {
+            if(newState.equals("explore")) {
                 targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-            } else if(newState == "collectCheese") {
-                int nMines= Communications.getMineCount(rc);
-                if(nMines>0){
-                    int mineIndex= random.nextInt(nMines);
-                    targetLocation= Communications.getMine(mineIndex);
-                }else{
-                    targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-                } 
+            } else if(newState.equals("collectCheese")) {
+                targetLocation = getRandomMinePosition();
+
                 discoveredCheese = false;
-            } else if (newState == "fleeCat") {
+            } else if (newState.equals("fleeCat")) {
                 targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x, Globals.mapHeight - spawnLocation.y);
 
                 fleeingCatTimer = 4;
@@ -215,7 +222,7 @@ public class RobotPlayer {
                         }
                     } else {
                         if(Globals.location.equals(targetLocation)) {
-                            targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                            targetLocation = getRandomMinePosition();
                         }
 
                         MapInfo[] mapInfos = rc.senseNearbyMapInfos();
