@@ -32,7 +32,7 @@ public class RobotPlayer {
             rc.writeSharedArray(1, Globals.location.y);
             int count=0;
             while(true) {
-                if(count%5==0){
+                if(count%15==0){
                 if(rc.canBuildRat(Globals.location.add(Direction.EAST).add(Direction.EAST))) {
                     rc.buildRat(Globals.location.add(Direction.EAST).add(Direction.EAST));
                 }
@@ -73,6 +73,7 @@ public class RobotPlayer {
 
         private static void fleeCat() {
             previousState = state;
+            state = "fleeCat";
 
             targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x, Globals.mapHeight - spawnLocation.y);
         }
@@ -215,7 +216,9 @@ public class RobotPlayer {
                 }
 
                 if(state.equals("fleeCat")) {
-                    if(Globals.location.equals(targetLocation)) {
+                    System.out.println(targetLocation.distanceSquaredTo(Globals.location));
+
+                    if(targetLocation.distanceSquaredTo(Globals.location) <= 80) {
                         state = previousState;
                     }
 
@@ -231,7 +234,7 @@ public class RobotPlayer {
                     }
                 }
 
-                rc.setIndicatorString(state);
+                rc.setIndicatorString(state + " " + String.valueOf(Clock.getBytecodeNum()));
 
                 Clock.yield();
             }
