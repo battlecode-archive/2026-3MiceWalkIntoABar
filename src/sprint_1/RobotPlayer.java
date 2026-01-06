@@ -11,42 +11,51 @@ import battlecode.common.UnitType;
 
 
 public class RobotPlayer {
-    public static Random random = new Random();
+    
 
     public static void run(RobotController rc) throws GameActionException {
         Globals.update(rc);
         
         if(rc.getType() == UnitType.RAT_KING) {
-            runRatKing(rc);
+            KingController.run(rc);
         } else {
-            runBabyRat(rc);
+            BabyController.run(rc);
         }
     }
-    
-    public static void runRatKing(RobotController rc) throws GameActionException {
+
+    public class KingController {
+        public static void run(RobotController rc) throws GameActionException {
             while(true) {
                 rc.buildRobot(Globals.location.add(Direction.EAST).add(Direction.EAST));
-            }
-    }
 
-    public static void runBabyRat(RobotController rc) throws GameActionException {
-        // MapLocation targetLocation = new MapLocation(26, 25);
-        MapLocation targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-
-        while(true) {
-            Globals.update(rc);
-
-            rc.setIndicatorDot(targetLocation, 0, 255, 0);
-
-            if(rc.isMovementReady()) {
-                Direction direction = Pathfinding.getNextMove(rc, targetLocation);
-
-                if(direction != null) {
-                    rc.move(direction);
+                for(int i = 0; i < 20; i++) {
+                    Clock.yield();
                 }
             }
+        }   
+    }
 
-            Clock.yield();
+    public class BabyController {
+        public static Random random = new Random();
+
+        public static void run(RobotController rc) throws GameActionException {
+            MapLocation targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+
+            while(true) {
+                Globals.update(rc);
+
+                rc.setIndicatorDot(targetLocation, 0, 255, 0);
+
+                if(rc.isMovementReady()) {
+                    Direction direction = Pathfinding.getNextMove(rc, targetLocation);
+
+                    if(direction != null) {
+                        rc.move(direction);
+                    }
+                }
+
+                Clock.yield();
+            }
         }
     }
 }
