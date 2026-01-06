@@ -1,9 +1,14 @@
 package sprint_1;
 
 import battlecode.common.Direction;
+import battlecode.common.MapLocation;
 
 
 public class Utils {
+    public static boolean nearRatKing(MapLocation location, MapLocation ratKingLocation) {
+        return Math.abs(ratKingLocation.x - location.x) <= 2 && Math.abs(ratKingLocation.y - location.y) <= 2;
+    }
+
     public static Direction rotateLeft(Direction direction) {
         if(direction == Direction.NORTH) {
             return Direction.WEST;

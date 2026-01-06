@@ -26,6 +26,9 @@ public class RobotPlayer {
 
     public class KingController {
         public static void run(RobotController rc) throws GameActionException {
+            rc.writeSharedArray(0, Globals.location.x);
+            rc.writeSharedArray(1, Globals.location.y);
+            
             while(true) {
                 if(rc.canBuildRobot(Globals.location.add(Direction.EAST).add(Direction.EAST))) {
                     rc.buildRobot(Globals.location.add(Direction.EAST).add(Direction.EAST));
@@ -86,12 +89,14 @@ public class RobotPlayer {
                 }
 
                 if(state.equals("communicateCheeseMineLocation")) {
-                    if(Globals.location.equals(spawnLocation)) {
+                    MapLocation ratKingLocation = new MapLocation(rc.readSharedArray(0), rc.readSharedArray(1));
+
+                    if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
                         state = "collectCheese";
                     }
 
                     if(rc.isMovementReady()) {
-                        Direction direction = Pathfinding.getNextMove(rc, spawnLocation);
+                        Direction direction = Pathfinding.getNextMove(rc, ratKingLocation);
 
                         if(direction != null) {
                             rc.turn(direction);
@@ -111,6 +116,8 @@ public class RobotPlayer {
                             rc.move(direction);
                         }
                     }
+
+                    Globals.update(rc);
 
                     if(Globals.location.equals(targetLocation)) {
                         if(rc.canPickUpCheese(Globals.location)) {
@@ -132,12 +139,16 @@ public class RobotPlayer {
                 }
 
                 if(state.equals("returnCheese")) {
-                    if(Globals.location.equals(spawnLocation)) {
+                    MapLocation ratKingLocation = new MapLocation(rc.readSharedArray(0), rc.readSharedArray(1));
+                    
+                    if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
+                        rc.transferCheese(ratKingLocation, rc.getRawCheese());
+
                         state = "collectCheese";
                     }
 
                     if(rc.isMovementReady()) {
-                        Direction direction = Pathfinding.getNextMove(rc, spawnLocation);
+                        Direction direction = Pathfinding.getNextMove(rc, ratKingLocation);
 
                         if(direction != null) {
                             rc.turn(direction);
@@ -145,6 +156,8 @@ public class RobotPlayer {
                         }
                     }
                 }
+
+                rc.setIndicatorString(state);
 
                 Clock.yield();
             }
