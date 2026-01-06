@@ -35,7 +35,7 @@ public class RobotPlayer {
                     rc.buildRobot(Globals.location.add(Direction.EAST).add(Direction.EAST));
                 }
 
-                for(int i = 0; i < 20; i++) {
+                for(int i = 0; i < 60; i++) {
                     Clock.yield();
                 }
             }
@@ -197,7 +197,9 @@ public class RobotPlayer {
                 }
 
                 if(state.equals("fleeCat")) {
-                    if(Globals.location.equals(targetLocation)) {
+                    System.out.println(targetLocation.distanceSquaredTo(Globals.location));
+
+                    if(targetLocation.distanceSquaredTo(Globals.location) <= 80) {
                         state = previousState;
                     }
 
@@ -213,7 +215,7 @@ public class RobotPlayer {
                     }
                 }
 
-                rc.setIndicatorString(state);
+                rc.setIndicatorString(state + " " + String.valueOf(Clock.getBytecodeNum()));
 
                 Clock.yield();
             }
