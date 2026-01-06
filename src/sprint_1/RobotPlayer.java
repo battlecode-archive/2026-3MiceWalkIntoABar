@@ -81,11 +81,7 @@ public class RobotPlayer {
 
         public static boolean discoveredCheese = false;
 
-        private static void fleeCat() {
-            goToStateTemporary("fleeCat");
-
-            targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x, Globals.mapHeight - spawnLocation.y);
-        }
+        public static int fleeingCatTimer = 0;
 
         private static boolean canSeeCat() {
             try {
@@ -116,6 +112,10 @@ public class RobotPlayer {
                 targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
             
                 discoveredCheese = false;
+            } else if (newState == "fleeCat") {
+                targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x, Globals.mapHeight - spawnLocation.y);
+
+                fleeingCatTimer = 4;
             }
         }
 
@@ -158,7 +158,7 @@ public class RobotPlayer {
                     }
 
                     if(canSeeCat()) {
-                        fleeCat();
+                        goToStateTemporary("fleeCat");
                     }
                 } else if(state.equals("communicateCheeseMineLocation")) {
                     MapLocation ratKingLocation = Communications.getKingLocation(rc);
@@ -180,7 +180,7 @@ public class RobotPlayer {
                     }
 
                     if(canSeeCat()) {
-                        fleeCat();
+                        goToStateTemporary("fleeCat");
                     }
                 } else if(state.equals("collectCheese")) {
                     if(rc.isMovementReady()) {
@@ -223,7 +223,7 @@ public class RobotPlayer {
                     }
 
                     if(canSeeCat()) {
-                        fleeCat();
+                        goToStateTemporary("fleeCat");
                     }
                 } else if(state.equals("returnCheese")) {
                     MapLocation ratKingLocation = Communications.getKingLocation(rc);
@@ -244,14 +244,14 @@ public class RobotPlayer {
                     }
 
                     if(canSeeCat()) {
-                        fleeCat();
+                        goToStateTemporary("fleeCat");
                     }
                 } else if(state.equals("fleeCat")) {
                     if(targetLocation.distanceSquaredTo(Globals.location) <= 40) {
                         goToState(previousState);
                     }
 
-                    if(rc.isMovementReady()) {
+                    if(rc.isMovementReady() && fleeingCatTimer >= 0 || fleeingCatTimer % 2 == 0) {
                         Direction direction = Pathfinding.getNextMove(targetLocation);
 
                         if(direction != null) {
@@ -261,6 +261,8 @@ public class RobotPlayer {
 
                         rc.squeak(0);
                     }
+
+                    fleeingCatTimer--;
                 }
 
                 rc.setIndicatorString(state);
