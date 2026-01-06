@@ -14,8 +14,6 @@ import battlecode.common.UnitType;
 
 
 public class RobotPlayer {
-    
-
     public static void run(RobotController rc) throws GameActionException {
         Globals.update(rc);
         
@@ -72,8 +70,8 @@ public class RobotPlayer {
 
     public class BabyController {
         public static Random random = new Random();
-        public static String state = "explore";
-        public static String previousState = "explore";
+        public static String state = "explore"; // Current state of the rate
+        public static String previousState = "explore"; // State to return to after fleeing
 
         public static MapLocation spawnLocation;
         public static MapLocation cheeseMineLocation = null;
@@ -82,8 +80,7 @@ public class RobotPlayer {
         public static RobotController rc;
 
         private static void fleeCat() {
-            previousState = state;
-            state = "fleeCat";
+            goToStateTemporary("fleeCat");
 
             targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x, Globals.mapHeight - spawnLocation.y);
         }
@@ -97,14 +94,35 @@ public class RobotPlayer {
             return false;
         }
 
+        private static void goToState(String newState) {
+            state = newState;
+            previousState = newState;
+
+            enterState(newState);
+        }
+
+        private static void goToStateTemporary(String newState) {
+            state = newState;
+
+            enterState(newState);
+        }
+
+        private static void enterState(String newState) {
+            if(newState == "explore") {
+                targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+            } else if(newState == "collectCheese") {
+                targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+            }
+        }
+
         public static void run(RobotController rc) throws GameActionException {
             BabyController.rc = rc;
 
             spawnLocation = Globals.location;
 
-            targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+            enterState(state);
 
-            if(Communications.getMineCount(rc) >= 8) state = "collectCheese";
+            if(Communications.getMineCount(rc) >= 8) goToState("collectCheese");
 
             while(true) {
                 Globals.update(rc);
@@ -128,7 +146,8 @@ public class RobotPlayer {
                     for(int i = 0; i < mapInfos.length; i++) {
                         if(mapInfos[i].hasCheeseMine()) {
                             cheeseMineLocation = mapInfos[i].getMapLocation();
-                            state = "communicateCheeseMineLocation";
+
+                            goToState("communicateCheeseMineLocation");
 
                             break;
                         }
@@ -141,10 +160,10 @@ public class RobotPlayer {
                     MapLocation ratKingLocation = Communications.getKingLocation(rc);
                     
                     if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
-                        state = "collectCheese";
-
                         int squeak= Communications.generateMineSqueak(cheeseMineLocation.x, cheeseMineLocation.y);
                         rc.squeak(squeak);
+
+                       goToState("collectCheese");
                     }
 
                     if(rc.isMovementReady()) {
@@ -175,7 +194,7 @@ public class RobotPlayer {
                         if(rc.canPickUpCheese(Globals.location)) {
                             rc.pickUpCheese(Globals.location);
 
-                            state = "returnCheese";
+                            goToState("returnCheese");
                         } else {
                             targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
                         }
@@ -198,7 +217,7 @@ public class RobotPlayer {
                     if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
                         rc.transferCheese(ratKingLocation, rc.getRawCheese());
 
-                        state = "collectCheese";
+                        goToState("collectCheese");
                     }
 
                     if(rc.isMovementReady()) {
@@ -214,8 +233,8 @@ public class RobotPlayer {
                         fleeCat();
                     }
                 } else if(state.equals("fleeCat")) {
-                    if(targetLocation.distanceSquaredTo(Globals.location) <= 50) {
-                        state = previousState;
+                    if(targetLocation.distanceSquaredTo(Globals.location) <= 40) {
+                        goToState(previousState);
                     }
 
                     if(rc.isMovementReady()) {
