@@ -214,11 +214,9 @@ public class RobotPlayer {
                         fleeCat();
                     }
                 } else if(state.equals("fleeCat")) {
-                    if(targetLocation.distanceSquaredTo(Globals.location) <= 80) {
+                    if(targetLocation.distanceSquaredTo(Globals.location) <= 50) {
                         state = previousState;
                     }
-
-                    rc.setIndicatorDot(targetLocation, 0, 255, 0);
 
                     if(rc.isMovementReady()) {
                         Direction direction = Pathfinding.getNextMove(rc, targetLocation);
@@ -227,6 +225,8 @@ public class RobotPlayer {
                             rc.turn(direction);
                             rc.move(direction);
                         }
+
+                        rc.squeak(0);
                     }
                 }
 
