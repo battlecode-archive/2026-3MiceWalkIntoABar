@@ -87,7 +87,53 @@ public class RobotPlayer {
 
                 if(state.equals("communicateCheeseMineLocation")) {
                     if(Globals.location.equals(spawnLocation)) {
-                        state = "explore";
+                        state = "collectCheese";
+                    }
+
+                    if(rc.isMovementReady()) {
+                        Direction direction = Pathfinding.getNextMove(rc, spawnLocation);
+
+                        if(direction != null) {
+                            rc.turn(direction);
+                            rc.move(direction);
+                        }
+                    }
+                }
+
+                if(state.equals("collectCheese")) {
+                    rc.setIndicatorDot(targetLocation, 0, 255, 0);
+
+                    if(rc.isMovementReady()) {
+                        Direction direction = Pathfinding.getNextMove(rc, targetLocation);
+
+                        if(direction != null) {
+                            rc.turn(direction);
+                            rc.move(direction);
+                        }
+                    }
+
+                    if(Globals.location.equals(targetLocation)) {
+                        if(rc.canPickUpCheese(Globals.location)) {
+                            rc.pickUpCheese(Globals.location);
+
+                            state = "returnCheese";
+                        } else {
+                            targetLocation = new MapLocation(weightCenter(random.nextInt(Globals.mapWidth), Globals.mapWidth), weightCenter(random.nextInt(Globals.mapHeight), Globals.mapHeight));
+                        }
+                    } else {
+                        MapInfo[] mapInfos = rc.senseNearbyMapInfos();
+
+                        for(int i = 0; i < mapInfos.length; i++) {
+                            if(mapInfos[i].getCheeseAmount() > 0 && mapInfos[i].getMapLocation().distanceSquaredTo(Globals.location) < mapInfos[i].getMapLocation().distanceSquaredTo(targetLocation)) {
+                                targetLocation = mapInfos[i].getMapLocation();
+                            }
+                        }
+                    }
+                }
+
+                if(state.equals("returnCheese")) {
+                    if(Globals.location.equals(spawnLocation)) {
+                        state = "collectCheese";
                     }
 
                     if(rc.isMovementReady()) {
