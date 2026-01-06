@@ -84,6 +84,25 @@ public class Communications {
 
         return count;
     }
+    public static int addMine(RobotController rc, int diddled) {
+        int count = read(rc, 634, 6);
+
+        if (count >= 40) return -1;
+
+        write(rc, count * 12, 12, diddled);
+
+        write(rc, 634, 6, count + 1);
+
+        return count;
+    }
+
+    public static int generateMineSqueak( int x, int y) {
+        if (x < 0 || x >= 60 || y < 0 || y >= 60) return -1;
+        int packed = diddleXY(x, y);
+        int squeak = (1<<16) +packed;//TODO make list of OPCodes for SQUEAKS.
+        
+        return squeak;
+    }
 
     public static MapLocation getMine(RobotController rc, int i) {
         int count = read(rc, 634, 6);

@@ -7,6 +7,7 @@ import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
+import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.Team;
 import battlecode.common.UnitType;
@@ -29,15 +30,28 @@ public class RobotPlayer {
         public static void run(RobotController rc) throws GameActionException {
             rc.writeSharedArray(0, Globals.location.x);
             rc.writeSharedArray(1, Globals.location.y);
-            
+            int count=0;
             while(true) {
-                if(rc.canBuildRobot(Globals.location.add(Direction.EAST).add(Direction.EAST))) {
-                    rc.buildRobot(Globals.location.add(Direction.EAST).add(Direction.EAST));
+                if(count%5==0){
+                if(rc.canBuildRat(Globals.location.add(Direction.EAST).add(Direction.EAST))) {
+                    rc.buildRat(Globals.location.add(Direction.EAST).add(Direction.EAST));
+                }
+            }
+                Message[] squeaks= rc.readSqueaks(-1);
+
+                for(int i=0;i<squeaks.length;i++) {
+                    
+                    int data= squeaks[i].getBytes();
+                    if(data>>16==1) {//is mine squeak
+                        
+                        Communications.addMine(rc, data-(1<<16));
+                    }
                 }
 
-                for(int i = 0; i < 20; i++) {
+                for(int i = 0; i < 4; i++) {
                     Clock.yield();
                 }
+                count++;
             }
         }   
     }
@@ -73,6 +87,7 @@ public class RobotPlayer {
         }
 
         public static void run(RobotController rc) throws GameActionException {
+            
             BabyController.rc = rc;
 
             spawnLocation = Globals.location;
@@ -80,6 +95,7 @@ public class RobotPlayer {
             targetLocation = new MapLocation(weightCenter(random.nextInt(Globals.mapWidth), Globals.mapWidth), weightCenter(random.nextInt(Globals.mapHeight), Globals.mapHeight));
 
             while(true) {
+                // System.out.println(Communications.getMine(rc,0));
                 Globals.update(rc);
 
                 if(state.equals("explore")) {
@@ -104,6 +120,7 @@ public class RobotPlayer {
                         if(mapInfos[i].hasCheeseMine()) {
                             cheeseMineLocation = mapInfos[i].getMapLocation();
                             state = "communicateCheeseMineLocation";
+                            
 
                             break;
                         }
@@ -116,7 +133,9 @@ public class RobotPlayer {
 
                 if(state.equals("communicateCheeseMineLocation")) {
                     MapLocation ratKingLocation = new MapLocation(rc.readSharedArray(0), rc.readSharedArray(1));
-
+                    int squeak= Communications.generateMineSqueak(cheeseMineLocation.x, cheeseMineLocation.y);
+                   
+                    rc.squeak(squeak);
                     if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
                         state = "collectCheese";
                     }
