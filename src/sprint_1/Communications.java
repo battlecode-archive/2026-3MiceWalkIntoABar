@@ -1,5 +1,9 @@
 package sprint_1;
 
+import battlecode.common.GameActionException;
+import battlecode.common.MapLocation;
+import battlecode.common.RobotController;
+
 public class Communications {
 
     static final int WORD_LENGTH = 10;
@@ -18,68 +22,74 @@ public class Communications {
     }
 
     // reads the "bitLength" bits starting at "bitIndex" index as an int
-    static int read(int bitIndex, int bitLength) {
+    static int read(RobotController rc, int bitIndex, int bitLength) {
         int result = 0;
 
-        for (int k = 0; k < bitLength; k++) {
-            int globalBit = bitIndex + k;
+        try {
+            for (int k = 0; k < bitLength; k++) {
+                int globalBit = bitIndex + k;
 
-            int wordIndex = globalBit / WORD_LENGTH;
-            int bitInWord = globalBit % WORD_LENGTH;
+                int wordIndex = globalBit / WORD_LENGTH;
+                int bitInWord = globalBit % WORD_LENGTH;
 
-            int actualBit = (WORD_LENGTH - 1) - bitInWord;
+                int actualBit = (WORD_LENGTH - 1) - bitInWord;
 
-            int word = rc.readSharedArray(wordIndex) & WORD_MASK;
-            int bit = (word >>> actualBit) & 1;
+                int word = rc.readSharedArray(wordIndex) & WORD_MASK;
+                int bit = (word >>> actualBit) & 1;
 
-            result = (result << 1) | bit;
+                result = (result << 1) | bit;
+            }
+        } catch (GameActionException e) {
         }
 
         return result;
     }
 
     // writes "value" into the "bitLength" bits starting at "bitIndex" index
-    static void write(int bitIndex, int bitLength, int value) {
-        for (int k = 0; k < bitLength; k++) {
-            int globalBit = bitIndex + k;
+    static void write(RobotController rc, int bitIndex, int bitLength, int value) {
+        try {
+            for (int k = 0; k < bitLength; k++) {
+                int globalBit = bitIndex + k;
 
-            int wordIndex = globalBit / WORD_LENGTH;
-            int bitInWord = globalBit % WORD_LENGTH;
+                int wordIndex = globalBit / WORD_LENGTH;
+                int bitInWord = globalBit % WORD_LENGTH;
 
-            int actualBit = (WORD_LENGTH - 1) - bitInWord;
+                int actualBit = (WORD_LENGTH - 1) - bitInWord;
 
-            int shiftFromValue = (bitLength - 1) - k;
-            int bit = (value >>> shiftFromValue) & 1;
+                int shiftFromValue = (bitLength - 1) - k;
+                int bit = (value >>> shiftFromValue) & 1;
 
-            int word = rc.readSharedArray(wordIndex) & WORD_MASK;
-            word = (word & ~(1 << actualBit)) | (bit << actualBit);
+                int word = rc.readSharedArray(wordIndex) & WORD_MASK;
+                word = (word & ~(1 << actualBit)) | (bit << actualBit);
 
-            rc.writeSharedArray(wordIndex, word & WORD_MASK);
+                rc.writeSharedArray(wordIndex, word & WORD_MASK);
+            }
+        } catch (GameActionException e) {
         }
     }
 
     //mine indexes start at 0
-    static int addMine(int x, int y) {
+    public static int addMine(RobotController rc, int x, int y) {
         if (x < 0 || x >= 60 || y < 0 || y >= 60) return -1;
 
-        int count = read(634, 6);
+        int count = read(rc, 634, 6);
 
         if (count >= 40) return -1;
 
         int packed = diddleXY(x, y);
 
-        write(count * 12, 12, packed);
+        write(rc, count * 12, 12, packed);
 
-        write(634, 6, count + 1);
+        write(rc, 634, 6, count + 1);
 
         return count;
     }
 
-    static int[] getMine(int i) {
-        int count = read(634, 6);
+    public static MapLocation getMine(RobotController rc, int i) {
+        int count = read(rc, 634, 6);
         if (i < 0 || i >= count) return null;
 
-        int packed = read(i * 12, 12);
-        return new int[] { undiddleX(packed), undiddleY(packed) };
+        int packed = read(rc, i * 12, 12);
+        return new MapLocation(undiddleX(packed), undiddleY(packed));
     }
 }
