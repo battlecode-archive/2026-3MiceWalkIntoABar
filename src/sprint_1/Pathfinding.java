@@ -10,21 +10,12 @@ public class Pathfinding {
     public static Direction lastAvoidedDirection = null;
 
     public static Direction getNextMove(RobotController rc, MapLocation target) {
-        Direction targetDirection;
-
-        if(Math.abs(target.x - Globals.location.x) >= Math.abs(target.y - Globals.location.y)) {
-            if(target.x - Globals.location.x >= 0) {
-                targetDirection = Direction.EAST;
-            } else {
-                targetDirection = Direction.WEST;
-            }
-        } else {
-            if(target.y - Globals.location.y >= 0) {
-                targetDirection = Direction.NORTH;
-            } else {
-                targetDirection = Direction.SOUTH;
-            }
+        try {
+            rc.setIndicatorDot(target, 0, 255, 0);
+        } catch (Exception e) {
         }
+
+        Direction targetDirection = Utils.getDirectionTo(Globals.location, target);
 
         if(!rc.canMove(targetDirection) || Utils.flip(targetDirection) == lastAvoidedDirection) {
             if(rc.canMove(followingObstacleDirection) && Utils.flip(followingObstacleDirection) != lastAvoidedDirection) {

@@ -9,21 +9,54 @@ public class Utils {
         return Math.abs(ratKingLocation.x - location.x) <= 2 && Math.abs(ratKingLocation.y - location.y) <= 2;
     }
 
+    public static Direction getDirectionTo(MapLocation from, MapLocation to) {
+        if(Math.abs(to.x - from.x) > Math.abs(to.y - from.y)) {
+            if(to.x - from.x >= 0) {
+                return Direction.EAST;
+            } else {
+                return Direction.WEST;
+            }
+        } else if(Math.abs(to.y - from.y) > Math.abs(to.x - from.x)) {
+            if(to.y - from.y >= 0) {
+                return Direction.NORTH;
+            } else {
+                return Direction.SOUTH;
+            }
+        } else {
+            if(to.x - from.x >= 0) {
+                if(to.y - from.y >= 0) {
+                    return Direction.NORTHEAST;
+                } else {
+                    return Direction.SOUTHEAST;
+                }
+            } else {
+                if(to.y - from.y >= 0) {
+                    return Direction.NORTHWEST;
+                } else {
+                    return Direction.SOUTHWEST;
+                }
+            }
+        }
+    }
+
     public static Direction rotateLeft(Direction direction) {
-        if(direction == Direction.NORTH) {
-            return Direction.WEST;
-        }
-
-        if(direction == Direction.WEST) {
-            return Direction.SOUTH;
-        }
-
-        if(direction == Direction.SOUTH) {
-            return Direction.EAST;
-        }
-
-        if(direction == Direction.EAST) {
-            return Direction.NORTH;
+        switch(direction) {
+            case Direction.NORTH:
+                return Direction.NORTHWEST;
+            case Direction.NORTHWEST:
+                return Direction.WEST;
+            case Direction.WEST:
+                return Direction.SOUTHWEST;
+            case Direction.SOUTHWEST:
+                return Direction.SOUTH;
+            case Direction.SOUTH:
+                return Direction.SOUTHEAST;
+            case Direction.SOUTHEAST:
+                return Direction.EAST;
+            case Direction.EAST:
+                return Direction.NORTHEAST;
+            case Direction.NORTHEAST:
+                return Direction.NORTH;
         }
 
         return Direction.CENTER;
@@ -31,40 +64,46 @@ public class Utils {
 
 
     public static Direction rotateRight(Direction direction) {
-        if(direction == Direction.NORTH) {
-            return Direction.EAST;
-        }
-
-        if(direction == Direction.WEST) {
-            return Direction.NORTH;
-        }
-
-        if(direction == Direction.SOUTH) {
-            return Direction.WEST;
-        }
-
-        if(direction == Direction.EAST) {
-            return Direction.SOUTH;
+        switch(direction) {
+            case Direction.NORTH:
+                return Direction.NORTHEAST;
+            case Direction.NORTHWEST:
+                return Direction.NORTH;
+            case Direction.WEST:
+                return Direction.NORTHWEST;
+            case Direction.SOUTHWEST:
+                return Direction.WEST;
+            case Direction.SOUTH:
+                return Direction.SOUTHWEST;
+            case Direction.SOUTHEAST:
+                return Direction.SOUTH;
+            case Direction.EAST:
+                return Direction.SOUTHEAST;
+            case Direction.NORTHEAST:
+                return Direction.EAST;
         }
 
         return Direction.CENTER;
     }
 
     public static Direction flip(Direction direction) {
-        if(direction == Direction.NORTH) {
-            return Direction.SOUTH;
-        }
-
-        if(direction == Direction.WEST) {
-            return Direction.EAST;
-        }
-
-        if(direction == Direction.SOUTH) {
-            return Direction.NORTH;
-        }
-
-        if(direction == Direction.EAST) {
-            return Direction.WEST;
+        switch(direction) {
+            case Direction.NORTH:
+                return Direction.SOUTH;
+            case Direction.NORTHWEST:
+                return Direction.SOUTHEAST;
+            case Direction.WEST:
+                return Direction.EAST;
+            case Direction.SOUTHWEST:
+                return Direction.NORTHEAST;
+            case Direction.SOUTH:
+                return Direction.NORTH;
+            case Direction.SOUTHEAST:
+                return Direction.NORTHWEST;
+            case Direction.EAST:
+                return Direction.WEST;
+            case Direction.NORTHEAST:
+                return Direction.SOUTHWEST;
         }
 
         return Direction.CENTER;
