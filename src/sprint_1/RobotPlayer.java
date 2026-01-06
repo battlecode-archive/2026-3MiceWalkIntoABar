@@ -11,26 +11,28 @@ import battlecode.common.UnitType;
 
 
 public class RobotPlayer {
-    public static void run(RobotController rc) throws GameActionException {
-        Random random = new Random();
+    public static Random random = new Random();
 
+    public static void run(RobotController rc) throws GameActionException {
         Globals.update(rc);
         
-        // MapLocation targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
         if(rc.getType() == UnitType.RAT_KING) {
             runRatKing(rc);
         } else {
             runBabyRat(rc);
         }
     }
+    
     public static void runRatKing(RobotController rc) throws GameActionException {
-            rc.buildRobot(Globals.location.add(Direction.EAST).add(Direction.EAST));
             while(true) {
-                Clock.yield();
+                rc.buildRobot(Globals.location.add(Direction.EAST).add(Direction.EAST));
             }
     }
+
     public static void runBabyRat(RobotController rc) throws GameActionException {
-        MapLocation targetLocation = new MapLocation(26, 25);
+        // MapLocation targetLocation = new MapLocation(26, 25);
+        MapLocation targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+
         while(true) {
             Globals.update(rc);
 
