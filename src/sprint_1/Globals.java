@@ -1,0 +1,17 @@
+package sprint_1;
+
+import battlecode.common.MapLocation;
+import battlecode.common.RobotController;
+
+
+public class Globals {
+    public static MapLocation location;
+    public static int mapWidth;
+    public static int mapHeight;
+
+    public static void update(RobotController rc) {
+        location = rc.getLocation();
+        mapWidth = rc.getMapWidth();
+        mapHeight = rc.getMapHeight();
+    }
+}
