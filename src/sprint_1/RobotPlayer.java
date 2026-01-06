@@ -81,10 +81,6 @@ public class RobotPlayer {
         public static MapLocation targetLocation;
         public static RobotController rc;
 
-        public static int weightCenter(int a, int bound) {
-            return -a * (a - bound) * 4 / bound;
-        }
-
         private static void fleeCat() {
             previousState = state;
             state = "fleeCat";
@@ -106,7 +102,7 @@ public class RobotPlayer {
 
             spawnLocation = Globals.location;
 
-            targetLocation = new MapLocation(weightCenter(random.nextInt(Globals.mapWidth), Globals.mapWidth), weightCenter(random.nextInt(Globals.mapHeight), Globals.mapHeight));
+            targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
 
             if(Communications.getMineCount(rc) >= 8) state = "collectCheese";
 
@@ -115,10 +111,8 @@ public class RobotPlayer {
 
                 if(state.equals("explore")) {
                     if(Globals.location.equals(targetLocation)) {
-                        targetLocation = new MapLocation(weightCenter(random.nextInt(Globals.mapWidth), Globals.mapWidth), weightCenter(random.nextInt(Globals.mapHeight), Globals.mapHeight));
+                        targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
                     }
-
-                    rc.setIndicatorDot(targetLocation, 0, 255, 0);
 
                     if(rc.isMovementReady()) {
                         Direction direction = Pathfinding.getNextMove(rc, targetLocation);
@@ -166,8 +160,6 @@ public class RobotPlayer {
                         fleeCat();
                     }
                 } else if(state.equals("collectCheese")) {
-                    rc.setIndicatorDot(targetLocation, 0, 255, 0);
-
                     if(rc.isMovementReady()) {
                         Direction direction = Pathfinding.getNextMove(rc, targetLocation);
 
@@ -185,7 +177,7 @@ public class RobotPlayer {
 
                             state = "returnCheese";
                         } else {
-                            targetLocation = new MapLocation(weightCenter(random.nextInt(Globals.mapWidth), Globals.mapWidth), weightCenter(random.nextInt(Globals.mapHeight), Globals.mapHeight));
+                            targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
                         }
                     } else {
                         MapInfo[] mapInfos = rc.senseNearbyMapInfos();

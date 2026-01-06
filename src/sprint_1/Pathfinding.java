@@ -1,7 +1,6 @@
 package sprint_1;
 
 import battlecode.common.Direction;
-import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 
@@ -25,16 +24,6 @@ public class Pathfinding {
             } else {
                 targetDirection = Direction.SOUTH;
             }
-        }
-
-        try {
-            rc.setIndicatorDot(Globals.location.add(targetDirection), 255, 0, 0);
-        } catch (GameActionException e) {}
-
-        if(lastAvoidedDirection != null) {
-            try {
-                rc.setIndicatorDot(Globals.location.add(lastAvoidedDirection), 0, 0, 255);
-            } catch (GameActionException e) {}
         }
 
         if(!rc.canMove(targetDirection) || Utils.flip(targetDirection) == lastAvoidedDirection) {
