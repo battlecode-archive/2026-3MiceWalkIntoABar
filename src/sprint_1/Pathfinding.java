@@ -10,6 +10,10 @@ public class Pathfinding {
     public static Direction lastAvoidedDirection = null;
 
     public static Direction getNextMove(RobotController rc, MapLocation target) {
+        return _getNextMove(rc, target, 0);
+    }
+
+    static Direction _getNextMove(RobotController rc, MapLocation target, int depth) {
         try {
             rc.setIndicatorDot(target, 0, 255, 0);
         } catch (Exception e) {
@@ -29,7 +33,11 @@ public class Pathfinding {
             } else {
                 followingObstacleDirection = Utils.rotateLeft(followingObstacleDirection);
 
-                return null;
+                if(depth < 4) {
+                    return _getNextMove(rc, target, depth + 1);
+                } else {
+                    return null;
+                }
             }
         } else {
             followingObstacleDirection = Utils.rotateLeft(targetDirection);
