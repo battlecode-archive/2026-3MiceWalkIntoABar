@@ -25,12 +25,13 @@ public class RobotPlayer {
     }
 
     public class KingController {
+        public static int minNumMice = 12;
         public static void run(RobotController rc) throws GameActionException {
             Communications.setKingLocation(Globals.location);
 
             int count=0;
             while(true) {
-                if(count%15==0){
+                if(rc.getCurrentRatCost()<(10 + 10 * minNumMice/4)){
                     if(rc.canBuildRat(Globals.location.add(Direction.EAST).add(Direction.EAST))) {
                         rc.buildRat(Globals.location.add(Direction.EAST).add(Direction.EAST));
                     }
@@ -109,8 +110,13 @@ public class RobotPlayer {
             if(newState == "explore") {
                 targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
             } else if(newState == "collectCheese") {
-                targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-            
+                int nMines= Communications.getMineCount(rc);
+                if(nMines>0){
+                    int mineIndex= random.nextInt(nMines);
+                    targetLocation= Communications.getMine(mineIndex);
+                }else{
+                    targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                } 
                 discoveredCheese = false;
             } else if (newState == "fleeCat") {
                 targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x, Globals.mapHeight - spawnLocation.y);
@@ -118,6 +124,7 @@ public class RobotPlayer {
                 fleeingCatTimer = 4;
             }
         }
+        
 
         public static void run(RobotController rc) throws GameActionException {
             BabyController.rc = rc;
