@@ -53,8 +53,6 @@ public class RobotPlayer {
 
 
         public static void run(RobotController rc) throws GameActionException {
-            Pathfinding.initialize();
-
             BabyController.rc = rc;
 
             spawnLocation = Globals.location;
