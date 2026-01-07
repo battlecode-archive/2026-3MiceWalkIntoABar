@@ -51,22 +51,26 @@ public class RobotPlayer {
                 int lastBytes = -1;
                 int lastSqueakSource = -1;
 
-                for(int i=0; i<squeaks.length; i++) {
+                for(int i = 0; i < squeaks.length; i++) {
 
-                    int data = squeaks[i].getBytes();
+                    int message = squeaks[i].getBytes();
                     int sourceId = squeaks[i].getSenderID();
 
                     // For some reason 8 squeaks are detected for every 1 squeak emitted
-                    if(data == lastBytes && sourceId == lastSqueakSource) continue;
+                    if(message == lastBytes && sourceId == lastSqueakSource) continue;
 
-                    lastBytes = data;
+                    lastBytes = message;
                     lastSqueakSource = sourceId;
 
-                    if(data>>16==1) { //is mine squeak
-                        Communications.addMine(data-(1<<16));
+                    if(message >> 16 == 1) { //is mine squeak
+                        MapLocation location = Communications.decodeMineSqueak(message - (1 << 16));
 
-                        System.out.println("Located Mine " + (data-(1<<16)));
-                        rc.setTimelineMarker("Located Mine", 0, 0, 255);
+                        if(!Communications.foundMine(location)) {
+                            Communications.addMine(location);
+
+                            System.out.println("Located Mine " + location);
+                            rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
+                        }
                     }
                 }
 
@@ -192,9 +196,9 @@ public class RobotPlayer {
                     MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
                     for(int i = 0; i < mapInfos.length; i++) {
-                        if(mapInfos[i].hasCheeseMine()) {
-                            cheeseMineLocation = mapInfos[i].getMapLocation();
+                        cheeseMineLocation = mapInfos[i].getMapLocation();
 
+                        if(mapInfos[i].hasCheeseMine() && !Communications.foundMine(cheeseMineLocation)) {
                             goToState("communicateCheeseMineLocation");
 
                             break;

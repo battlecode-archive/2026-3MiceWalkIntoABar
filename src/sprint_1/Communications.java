@@ -67,9 +67,21 @@ public class Communications {
         }
     }
 
+    public static int generateMineSqueak( int x, int y) {
+        int packed = diddleXY(x, y);
+        int squeak = (1<<16) + packed;//TODO make list of OPCodes for SQUEAKS.
+        
+        return squeak;
+    }
+
+    public static MapLocation decodeMineSqueak(int data) {
+        return new MapLocation(undiddleX(data), undiddleY(data));
+    }
+
     //mine indexes start at 0
-    public static int addMine(int x, int y) {
-        if (x < 0 || x >= 60 || y < 0 || y >= 60) return -1;
+    public static int addMine(MapLocation location) {
+        int x = location.x;
+        int y = location.y;
 
         int count = read(634, 6);
 
@@ -84,32 +96,16 @@ public class Communications {
         return count;
     }
 
-    public static int addMine(int diddled) {
-        int count = read(634, 6);
-
-        if (count >= 8) return -1;
-
-        write(count * 12, 12, diddled);
-
-        write(634, 6, count + 1);
-
-        return count;
-    }
-
-    public static int generateMineSqueak( int x, int y) {
-        if (x < 0 || x >= 60 || y < 0 || y >= 60) return -1;
-        int packed = diddleXY(x, y);
-        int squeak = (1<<16) +packed;//TODO make list of OPCodes for SQUEAKS.
-        
-        return squeak;
-    }
-
     public static MapLocation getMine(int i) {
         int count = read(634, 6);
         if (i < 0 || i >= count) return null;
 
         int packed = read(i * 12, 12);
         return new MapLocation(undiddleX(packed), undiddleY(packed));
+    }
+
+    public static boolean foundMine(MapLocation location) {
+        return location.equals(getMine(0)) || location.equals(getMine(1)) || location.equals(getMine(2)) || location.equals(getMine(3)) || location.equals(getMine(4)) || location.equals(getMine(5)) || location.equals(getMine(6)) || location.equals(getMine(7));
     }
 
     public static int getMineCount() {
