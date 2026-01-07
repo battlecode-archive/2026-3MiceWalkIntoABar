@@ -26,6 +26,11 @@ public class Pathfinding {
     private static Direction EAST = Direction.EAST;
     private static Direction WEST = Direction.WEST;
 
+    private static Direction NORTHEAST = Direction.NORTHEAST;
+    private static Direction NORTHWEST = Direction.NORTHWEST;
+    private static Direction SOUTHEAST = Direction.SOUTHEAST;
+    private static Direction SOUTHWEST = Direction.SOUTHWEST;
+
     private static boolean backupMode = false;
     private static int backupModeDistance;
     private static int backupModeTimer;
@@ -286,6 +291,10 @@ public class Pathfinding {
         MapLocation south = closestGoal.add(SOUTH);
         MapLocation east = closestGoal.add(EAST);
         MapLocation west = closestGoal.add(WEST);
+        MapLocation northEast = closestGoal.add(NORTHEAST);
+        MapLocation northWest = closestGoal.add(NORTHWEST);
+        MapLocation southEast = closestGoal.add(SOUTHEAST);
+        MapLocation southWest = closestGoal.add(SOUTHWEST);
 
         if(hasVisited(north)) {
             int northDepth = depth(north);
@@ -322,8 +331,48 @@ public class Pathfinding {
 
             if(westDepth < depth) {
                 closestGoal = west;
-                // depth = westDepth;
+                depth = westDepth;
                 moveDirection = EAST;
+            }
+        }
+
+        if(hasVisited(northEast)) {
+            int northEastDepth = depth(northEast);
+
+            if(northEastDepth < depth) {
+                closestGoal = northEast;
+                depth = northEastDepth;
+                moveDirection = SOUTHWEST;
+            }
+        }
+
+        if(hasVisited(northWest)) {
+            int northWestDepth = depth(northWest);
+
+            if(northWestDepth < depth) {
+                closestGoal = northWest;
+                depth = northWestDepth;
+                moveDirection = SOUTHEAST;
+            }
+        }
+
+        if(hasVisited(southEast)) {
+            int southEastDepth = depth(southEast);
+
+            if(southEastDepth < depth) {
+                closestGoal = southEast;
+                depth = southEastDepth;
+                moveDirection = NORTHWEST;
+            }
+        }
+
+        if(hasVisited(southWest)) {
+            int southWestDepth = depth(southWest);
+
+            if(southWestDepth < depth) {
+                closestGoal = southWest;
+                // depth = southWestDepth;
+                moveDirection = NORTHEAST;
             }
         }
     }
