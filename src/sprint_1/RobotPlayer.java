@@ -282,7 +282,7 @@ public class RobotPlayer {
                         MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
                         for(int i = 0; i < mapInfos.length; i++) {
-                            if(mapInfos[i].getCheeseAmount() > 0 && mapInfos[i].getMapLocation().distanceSquaredTo(Globals.location) < mapInfos[i].getMapLocation().distanceSquaredTo(targetLocation)) {
+                            if(mapInfos[i].getCheeseAmount() > 0 && mapInfos[i].isPassable() && mapInfos[i].getMapLocation().distanceSquaredTo(Globals.location) < mapInfos[i].getMapLocation().distanceSquaredTo(targetLocation)) {
                                 targetLocation = mapInfos[i].getMapLocation();
 
                                 discoveredCheese = true;
