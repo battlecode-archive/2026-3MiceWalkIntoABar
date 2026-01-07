@@ -134,7 +134,7 @@ public class RobotPlayer {
             if(newState.equals("explore")) {
                 targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
             } else if(newState.equals("collectCheese")) {
-                targetLocation = getRandomMinePosition();
+                targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
 
                 discoveredCheese = false;
             } else if (newState.equals("fleeCat")) {
@@ -275,7 +275,7 @@ public class RobotPlayer {
                                 } else {
                                     discoveredCheese = false;
 
-                                    targetLocation = getRandomMinePosition();
+                                    targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
                                 }
                             } else {
                                 if(rc.getRawCheese() > 0) {
@@ -292,7 +292,7 @@ public class RobotPlayer {
                             if(rc.getRawCheese() > 0) {
                                 goToState("returnCheese");
                             } else {
-                                targetLocation = getRandomMinePosition();
+                                targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
                             }
                         }
 
