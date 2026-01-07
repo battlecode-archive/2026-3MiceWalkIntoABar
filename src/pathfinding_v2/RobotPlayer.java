@@ -68,12 +68,12 @@ public class RobotPlayer {
                 }
 
                 MapInfo[] mapInfos = rc.senseNearbyMapInfos(0);
-                if(mapInfos.length > 0) Map.update(mapInfos[0].getMapLocation(), mapInfos[0].isPassable());
-                if(mapInfos.length > 1) Map.update(mapInfos[1].getMapLocation(), mapInfos[1].isPassable());
-                if(mapInfos.length > 2) Map.update(mapInfos[2].getMapLocation(), mapInfos[2].isPassable());
-                if(mapInfos.length > 3) Map.update(mapInfos[3].getMapLocation(), mapInfos[3].isPassable());
-                if(mapInfos.length > 4) Map.update(mapInfos[4].getMapLocation(), mapInfos[4].isPassable());
-                if(mapInfos.length > 5) Map.update(mapInfos[5].getMapLocation(), mapInfos[5].isPassable());
+                if(mapInfos.length > 0 && !mapInfos[0].isPassable()) Map.update(mapInfos[0].getMapLocation(), false);
+                if(mapInfos.length > 1 && !mapInfos[1].isPassable()) Map.update(mapInfos[1].getMapLocation(), false);
+                if(mapInfos.length > 2 && !mapInfos[2].isPassable()) Map.update(mapInfos[2].getMapLocation(), false);
+                if(mapInfos.length > 3 && !mapInfos[3].isPassable()) Map.update(mapInfos[3].getMapLocation(), false);
+                if(mapInfos.length > 4 && !mapInfos[4].isPassable()) Map.update(mapInfos[4].getMapLocation(), false);
+                if(mapInfos.length > 5 && !mapInfos[5].isPassable()) Map.update(mapInfos[5].getMapLocation(), false);
 
                 if(rc.isMovementReady()) {
                     Direction direction = Pathfinding.getNextMove(targetLocation);
@@ -84,7 +84,12 @@ public class RobotPlayer {
 
                     if(direction != null) {
                         rc.turn(direction);
-                        rc.move(direction);
+
+                        if(rc.canMove(direction)) { 
+                            rc.move(direction);
+                        } else {
+                            Map.update(Globals.location.add(direction), false);
+                        }
                     }
                 }
 

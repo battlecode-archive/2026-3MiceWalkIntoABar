@@ -65,8 +65,6 @@ public class Pathfinding {
     }
 
     public static Direction getNextMove(MapLocation target) {
-        System.out.println("Pathfinding!");
-
         failed = false;
 
         try {
@@ -187,10 +185,10 @@ public class Pathfinding {
 
         MapLocation location = popLocationFromQueue();
 
-        try {
-            Globals.rc.setIndicatorDot(location, 255, 0, 0);
-        } catch (Exception e) {
-        }
+        // try {
+        //     Globals.rc.setIndicatorDot(location, 255, 0, 0);
+        // } catch (Exception e) {
+        // }
         
         if(location.equals(target)) {
             complete = true;
@@ -199,8 +197,6 @@ public class Pathfinding {
         }
 
         int data = Map.get(location);
-
-        System.out.println(location + " " + data);
 
         MapLocation north = location.add(NORTH);
         MapLocation south = location.add(SOUTH);
@@ -281,8 +277,6 @@ public class Pathfinding {
     }
 
     public static void calculatePath() {
-        System.out.println("Calculating path " + closestGoal + " " + moveDirection);
-
         int depth = depth(closestGoal);
 
         if(depth == 0) return;
