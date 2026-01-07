@@ -300,23 +300,25 @@ public class RobotPlayer {
                     MapLocation ratKingLocation = Communications.getKingLocation();
                     
                     if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
+                        rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
+
                         rc.transferCheese(ratKingLocation, rc.getRawCheese());
 
                         goToState("collectCheese");
-                    }
+                    } else {
+                        senseEnvironment();
 
-                    senseEnvironment();
+                        if(rc.isMovementReady()) {
+                            Direction direction = Pathfinding.getNextMove(ratKingLocation);
 
-                    if(rc.isMovementReady()) {
-                        Direction direction = Pathfinding.getNextMove(ratKingLocation);
+                            if(direction != null) {
+                                rc.turn(direction);
 
-                        if(direction != null) {
-                            rc.turn(direction);
-
-                            if(rc.canMove(direction)) { 
-                                rc.move(direction);
-                            } else {
-                                Map.update(Globals.location.add(direction), false);
+                                if(rc.canMove(direction)) { 
+                                    rc.move(direction);
+                                } else {
+                                    Map.update(Globals.location.add(direction), false);
+                                }
                             }
                         }
                     }
