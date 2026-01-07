@@ -10,11 +10,15 @@ public class Globals {
     public static int mapHeight;
     public static RobotController rc;
 
-    public static void update(RobotController rc) {
+    public static void init(RobotController rc) {
         location = rc.getLocation();
         mapWidth = rc.getMapWidth();
         mapHeight = rc.getMapHeight();
         
         Globals.rc = rc;
+    }
+
+    public static void update(RobotController rc) {
+        location = rc.getLocation();
     }
 }
