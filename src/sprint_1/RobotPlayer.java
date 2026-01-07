@@ -331,21 +331,29 @@ public class RobotPlayer {
 
                     senseEnvironment();
 
-                    if(rc.isMovementReady() && fleeingCatTimer >= 0 || fleeingCatTimer % 2 == 0) {
-                        Direction direction = Pathfinding.getNextMove(targetLocation);
+                    if(rc.isMovementReady()) {
+                        if(fleeingCatTimer >= 0 || fleeingCatTimer % 2 == 0) {
+                            Direction direction = Pathfinding.getNextMove(targetLocation);
 
-                        if(direction != null) {
-                            rc.turn(direction);
+                            if(direction != null) {
+                                rc.turn(direction);
 
-                            if(rc.canMove(direction)) { 
-                                rc.move(direction);
-                            } else {
-                                Map.update(Globals.location.add(direction), false);
+                                if(rc.canMove(direction)) { 
+                                    rc.move(direction);
+                                } else {
+                                    Map.update(Globals.location.add(direction), false);
+                                }
+                            }
+                        } else {
+                            rc.turn(Utils.flip(rc.getDirection()));
+
+                            if(!canSeeCat()) {
+                                goToState(previousState);
                             }
                         }
-
-                        rc.squeak(0);
                     }
+
+                    rc.squeak(0);
 
                     fleeingCatTimer--;
                 }
