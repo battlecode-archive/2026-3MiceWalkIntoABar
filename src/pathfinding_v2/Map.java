@@ -65,6 +65,18 @@ public class Map {
                 data[access] |= 0b00010;
             }
         }
+
+        // if(passable) {
+        //     try {
+        //         Globals.rc.setIndicatorDot(location, 0, 255, 0);
+        //     } catch (Exception e) {
+        //     }
+        // } else {
+        //     try {
+        //         Globals.rc.setIndicatorDot(location, 255, 0, 0);
+        //     } catch (Exception e) {
+        //     }
+        // }
     }
 
     public static boolean passable(MapLocation location) {

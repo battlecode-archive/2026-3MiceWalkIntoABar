@@ -72,6 +72,8 @@ public class Pathfinding {
         queueBase = 0;
         data = Constants.nullString4096.toCharArray();
 
+        moveDirection = null;
+
         complete = false;
 
         addLocationToQueue(Globals.location, 0);
@@ -176,6 +178,7 @@ public class Pathfinding {
                 if(!hasVisited(west)) addLocationToQueue(west, depth + 1);
                 break;
 
+
             case 0b00010:
                 if(!hasVisited(south)) addLocationToQueue(south, depth + 1);
                 if(!hasVisited(east)) addLocationToQueue(east, depth + 1);
@@ -199,9 +202,43 @@ public class Pathfinding {
                 if(!hasVisited(east)) addLocationToQueue(east, depth + 1);
                 if(!hasVisited(east)) addLocationToQueue(east, depth + 1);
                 break;
+
+
+            case 0b10100:
+                if(!hasVisited(north)) addLocationToQueue(north, depth + 1);
+                if(!hasVisited(south)) addLocationToQueue(south, depth + 1);
+                break;
+
+            case 0b01010:
+                if(!hasVisited(east)) addLocationToQueue(east, depth + 1);
+                if(!hasVisited(west)) addLocationToQueue(west, depth + 1);
+                break;
+
+
+            case 0b00110:
+                if(!hasVisited(south)) addLocationToQueue(south, depth + 1);
+                if(!hasVisited(west)) addLocationToQueue(west, depth + 1);
+                break;
+
+            case 0b10010:
+                if(!hasVisited(south)) addLocationToQueue(south, depth + 1);
+                if(!hasVisited(east)) addLocationToQueue(east, depth + 1);
+                break;
+
+            case 0b01100:
+                if(!hasVisited(north)) addLocationToQueue(north, depth + 1);
+                if(!hasVisited(west)) addLocationToQueue(west, depth + 1);
+                break;
+
+            case 0b11000:
+                if(!hasVisited(north)) addLocationToQueue(north, depth + 1);
+                if(!hasVisited(east)) addLocationToQueue(east, depth + 1);
+                break;
+
             default:
-                if ((data & 0b1) > 0) {
-                    System.out.println("Unhandled edge case " + data);
+                if ((data & 0b1) == 0) {
+                    System.out.println("\n\nUnhandled edge case " + data + "\n");
+                    Globals.rc.setTimelineMarker("Unhandled edge case " + data, 255, 0, 0);
                 }
         }
     }
