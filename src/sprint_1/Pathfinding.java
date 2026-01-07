@@ -315,7 +315,15 @@ public class Pathfinding {
         MapLocation southEast = closestGoal.add(SOUTHEAST);
         MapLocation southWest = closestGoal.add(SOUTHWEST);
 
-        if(hasVisited(north)) {
+        int x = closestGoal.x;
+        int y = closestGoal.y;
+
+        boolean westEdge = x == 0;
+        boolean eastEdge = x == Globals.mapWidth - 1;
+        boolean southEdge = y == 0;
+        boolean northEdge = y == Globals.mapHeight - 1;
+
+        if(!northEdge && hasVisited(north)) {
             int northDepth = depth(north);
 
             if(northDepth < depth) {
@@ -325,7 +333,7 @@ public class Pathfinding {
             }
         }
 
-        if(hasVisited(south)) {
+        if(!southEdge && hasVisited(south)) {
             int southDepth = depth(south);
 
             if(southDepth < depth) {
@@ -335,7 +343,7 @@ public class Pathfinding {
             }
         }
 
-        if(hasVisited(east)) {
+        if(!eastEdge && hasVisited(east)) {
             int eastDepth = depth(east);
 
             if(eastDepth < depth) {
@@ -345,7 +353,7 @@ public class Pathfinding {
             }
         }
 
-        if(hasVisited(west)) {
+        if(!westEdge && hasVisited(west)) {
             int westDepth = depth(west);
 
             if(westDepth < depth) {
@@ -355,7 +363,7 @@ public class Pathfinding {
             }
         }
 
-        if(hasVisited(northEast)) {
+        if(!northEdge && !eastEdge && hasVisited(northEast)) {
             int northEastDepth = depth(northEast);
 
             if(northEastDepth < depth) {
@@ -365,7 +373,7 @@ public class Pathfinding {
             }
         }
 
-        if(hasVisited(northWest)) {
+        if(!northEdge && !westEdge && hasVisited(northWest)) {
             int northWestDepth = depth(northWest);
 
             if(northWestDepth < depth) {
@@ -375,7 +383,7 @@ public class Pathfinding {
             }
         }
 
-        if(hasVisited(southEast)) {
+        if(!southEdge && !eastEdge && hasVisited(southEast)) {
             int southEastDepth = depth(southEast);
 
             if(southEastDepth < depth) {
@@ -385,7 +393,7 @@ public class Pathfinding {
             }
         }
 
-        if(hasVisited(southWest)) {
+        if(!southEdge && !westEdge && hasVisited(southWest)) {
             int southWestDepth = depth(southWest);
 
             if(southWestDepth < depth) {
