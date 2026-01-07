@@ -270,16 +270,30 @@ public class RobotPlayer {
                             if(rc.canPickUpCheese(Globals.location)) {
                                 rc.pickUpCheese(Globals.location);
 
-                                goToState("returnCheese");
-                            } else {
-                                discoveredCheese = false;
+                                if(rc.getRawCheese() >= 50) {
+                                    goToState("returnCheese");
+                                } else {
+                                    discoveredCheese = false;
 
-                                targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                                    targetLocation = getRandomMinePosition();
+                                }
+                            } else {
+                                if(rc.getRawCheese() > 0) {
+                                    goToState("returnCheese");
+                                } else {
+                                    discoveredCheese = false;
+
+                                    targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                                }
                             }
                         }
                     } else {
                         if(Globals.location.equals(targetLocation)) {
-                            targetLocation = getRandomMinePosition();
+                            if(rc.getRawCheese() > 0) {
+                                goToState("returnCheese");
+                            } else {
+                                targetLocation = getRandomMinePosition();
+                            }
                         }
 
                         MapInfo[] mapInfos = rc.senseNearbyMapInfos();
