@@ -6,6 +6,8 @@ import battlecode.common.MapLocation;
 
 
 public class Pathfinding {
+    public static boolean failed = false;
+
     private static MapLocation target;
     private static MapLocation closestGoal;
     private static int closestGoalDistance;
@@ -26,6 +28,7 @@ public class Pathfinding {
 
     private static boolean backupMode = false;
     private static int backupModeDistance;
+    private static int backupModeTimer;
 
     private static void addLocationToQueue(MapLocation location, int depth) {
         queue[queueHead] = (char)location.x;
@@ -59,6 +62,8 @@ public class Pathfinding {
     public static Direction getNextMove(MapLocation target) {
         System.out.println("Pathfinding!");
 
+        failed = false;
+
         try {
             Globals.rc.setIndicatorDot(target, 0, 255, 0);
         } catch (Exception e) {
@@ -67,8 +72,16 @@ public class Pathfinding {
         int startByteCode = Clock.getBytecodeNum();
 
         if(backupMode) {
+            backupModeTimer--;
+
             if(Globals.location.distanceSquaredTo(target) < backupModeDistance) {
                 backupMode = false;
+            } else if (backupModeTimer <= 0) {
+                failed = true;
+
+                backupMode = false;
+
+                return Bugnav.getNextMove(target);
             } else {
                 return Bugnav.getNextMove(target);
             }
@@ -150,6 +163,7 @@ public class Pathfinding {
         if(moveDirection == null) {
             backupMode = true;
             backupModeDistance = Globals.location.distanceSquaredTo(target);
+            backupModeTimer = 30;
 
             moveDirection = Bugnav.getNextMove(target);
         }

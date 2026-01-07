@@ -27,11 +27,17 @@ public class RobotPlayer {
         public static void run(RobotController rc) throws GameActionException {
             Communications.setKingLocation(Globals.location);
 
-            if(rc.canBuildRat(Globals.location.add(Direction.NORTHEAST).add(Direction.NORTHEAST))) {
-                rc.buildRat(Globals.location.add(Direction.NORTHEAST).add(Direction.NORTHEAST));
-            }
+            int counter = 0;
 
             while(true) {
+                if(counter % 50 == 0) {
+                    if(rc.canBuildRat(Globals.location.add(Direction.NORTHEAST).add(Direction.NORTHEAST))) {
+                        rc.buildRat(Globals.location.add(Direction.NORTHEAST).add(Direction.NORTHEAST));
+                    }
+                }
+
+                counter++;
+
                 Clock.yield();
             }
         }   
@@ -71,6 +77,10 @@ public class RobotPlayer {
 
                 if(rc.isMovementReady()) {
                     Direction direction = Pathfinding.getNextMove(targetLocation);
+
+                    if(Pathfinding.failed) {
+                        targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                    }
 
                     if(direction != null) {
                         rc.turn(direction);
