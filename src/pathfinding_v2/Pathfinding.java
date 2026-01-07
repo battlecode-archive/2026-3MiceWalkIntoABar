@@ -64,6 +64,22 @@ public class Pathfinding {
         return data[location.y * Globals.mapWidth + location.x] & 0b0111111111111111;
     }
 
+    public static void initialize() {
+        for (int i = 0; i < Globals.mapWidth; i++) {
+            Map.update(new MapLocation(i, 0), true);
+            Map.update(new MapLocation(i, Globals.mapHeight - 1), true);
+        }
+
+        Clock.yield();
+
+        for (int i = 0; i < Globals.mapHeight; i++) {
+            Map.update(new MapLocation(0, i), true);
+            Map.update(new MapLocation(Globals.mapHeight - 1, i), true);
+        }
+
+        Clock.yield();
+    }
+
     public static Direction getNextMove(MapLocation target) {
         failed = false;
 
@@ -185,10 +201,12 @@ public class Pathfinding {
 
         MapLocation location = popLocationFromQueue();
 
-        // try {
-        //     Globals.rc.setIndicatorDot(location, 255, 0, 0);
-        // } catch (Exception e) {
-        // }
+        try {
+            Globals.rc.setIndicatorDot(location, 255, 0, 0);
+        } catch (Exception e) {
+            System.out.println(location);
+            e.printStackTrace();
+        }
         
         if(location.equals(target)) {
             complete = true;
