@@ -136,8 +136,6 @@ public class RobotPlayer {
             } else if(newState.equals("collectCheese")) {
                 targetLocation = getRandomMinePosition();
 
-                System.out.println("Collect cheese " + targetLocation);
-
                 discoveredCheese = false;
             } else if (newState.equals("fleeCat")) {
                 targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x, Globals.mapHeight - spawnLocation.y);
@@ -163,7 +161,8 @@ public class RobotPlayer {
 
             enterState(state);
 
-            if(Communications.getMineCount() >= 8) goToState("collectCheese");
+            int mineCount = Communications.getMineCount();
+            if(mineCount >= 8 || random.nextInt(8) < mineCount) goToState("collectCheese");
 
             while(true) {
                 Globals.update(rc);

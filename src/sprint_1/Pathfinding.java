@@ -205,6 +205,7 @@ public class Pathfinding {
         MapLocation west = location.add(WEST);
 
         switch(data) {
+            // full empty
             case 0b00000:
                 if(!hasVisited(north)) addLocationToQueue(north, depth + 1);
                 if(!hasVisited(south)) addLocationToQueue(south, depth + 1);
@@ -212,7 +213,7 @@ public class Pathfinding {
                 if(!hasVisited(west)) addLocationToQueue(west, depth + 1);
                 break;
 
-
+            // one side impassable
             case 0b00010:
                 if(!hasVisited(south)) addLocationToQueue(south, depth + 1);
                 if(!hasVisited(east)) addLocationToQueue(east, depth + 1);
@@ -237,7 +238,7 @@ public class Pathfinding {
                 if(!hasVisited(east)) addLocationToQueue(east, depth + 1);
                 break;
 
-
+            // parallel sides impassable
             case 0b10100:
                 if(!hasVisited(north)) addLocationToQueue(north, depth + 1);
                 if(!hasVisited(south)) addLocationToQueue(south, depth + 1);
@@ -248,7 +249,7 @@ public class Pathfinding {
                 if(!hasVisited(west)) addLocationToQueue(west, depth + 1);
                 break;
 
-
+            // corners impassable
             case 0b00110:
                 if(!hasVisited(south)) addLocationToQueue(south, depth + 1);
                 if(!hasVisited(west)) addLocationToQueue(west, depth + 1);
@@ -267,6 +268,29 @@ public class Pathfinding {
             case 0b11000:
                 if(!hasVisited(north)) addLocationToQueue(north, depth + 1);
                 if(!hasVisited(east)) addLocationToQueue(east, depth + 1);
+                break;
+
+            // three sides
+            case 0b11100:
+                if(!hasVisited(north)) addLocationToQueue(north, depth + 1);
+                break;
+
+            case 0b11010:
+                if(!hasVisited(east)) addLocationToQueue(east, depth + 1);
+                break;
+
+            case 0b10110:
+                if(!hasVisited(south)) addLocationToQueue(south, depth + 1);
+                break;
+
+            case 0b01110:
+                if(!hasVisited(west)) addLocationToQueue(west, depth + 1);
+                break;
+            
+            // full boxed
+            case 0b11110:
+                System.out.println("\n\nStuck\n");
+                Globals.rc.setTimelineMarker("Stuck " + data, 255, 125, 0);
                 break;
 
             default:
