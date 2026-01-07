@@ -24,6 +24,9 @@ public class Pathfinding {
     private static Direction EAST = Direction.EAST;
     private static Direction WEST = Direction.WEST;
 
+    private static boolean backupMode = false;
+    private static int backupModeDistance;
+
     private static void addLocationToQueue(MapLocation location, int depth) {
         queue[queueHead] = (char)location.x;
         queue[queueHead + 1] = (char)location.y;
@@ -62,6 +65,14 @@ public class Pathfinding {
         }
 
         int startByteCode = Clock.getBytecodeNum();
+
+        if(backupMode) {
+            if(Globals.location.distanceSquaredTo(target) < backupModeDistance) {
+                backupMode = false;
+            } else {
+                return Bugnav.getNextMove(target);
+            }
+        }
 
         Pathfinding.target = target;
         closestGoal = null;
@@ -135,6 +146,13 @@ public class Pathfinding {
         calculatePath();
         calculatePath();
         calculatePath();
+
+        if(moveDirection == null) {
+            backupMode = true;
+            backupModeDistance = Globals.location.distanceSquaredTo(target);
+
+            moveDirection = Bugnav.getNextMove(target);
+        }
 
         int endBytcode = Clock.getBytecodeNum();
 
