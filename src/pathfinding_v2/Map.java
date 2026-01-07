@@ -17,52 +17,35 @@ public class Map {
 
             if(x > 0) { 
                 data[access - 1] &= 0b11011;
-            }else { 
-                data[access] |= 0b10000;
             }
 
             if(x < Globals.mapWidth - 1) { 
                 data[access + 1] &= 0b01111;
-            }else { 
-                data[access] |= 0b00100;
             }
 
             if(y > 0) { 
                 data[access - Globals.mapWidth] &= 0b11101;
-            }else { 
-                data[access] |= 0b01000;
             }
-
             if(y < Globals.mapHeight - 1) { 
                 data[access + Globals.mapWidth] &= 0b10111;
-            }else { 
-                data[access] |= 0b00010;
             }
         } else {
             data[access] |= 0b00001;
 
             if(x > 0) { 
                 data[access - 1] |= 0b00100;
-            }else { 
-                data[access] |= 0b10000;
             }
 
             if(x < Globals.mapWidth - 1) { 
                 data[access + 1] |= 0b10000;
-            }else { 
-                data[access] |= 0b00100;
             }
 
             if(y > 0) { 
                 data[access - Globals.mapWidth] |= 0b00010;
-            }else { 
-                data[access] |= 0b01000;
             }
 
             if(y < Globals.mapHeight - 1) { 
                 data[access + Globals.mapWidth] |= 0b01000;
-            }else { 
-                data[access] |= 0b00010;
             }
         }
 
@@ -84,6 +67,27 @@ public class Map {
     }
 
     public static int get(MapLocation location) {
-        return data[location.y * Globals.mapWidth + location.x];
+        int x = location.x;
+        int y = location.y;
+
+        int value = data[y * Globals.mapWidth + x];
+
+        if(x == 0) {
+            value |= 0b10000;
+        }
+
+        if(x == Globals.mapWidth - 1) {
+            value |= 0b00100;
+        }
+
+        if(y == 0) {
+            value |= 0b01000;
+        }
+
+        if(y == Globals.mapHeight - 1) {
+            value |= 0b00010;
+        }
+
+        return value;
     }
 }
