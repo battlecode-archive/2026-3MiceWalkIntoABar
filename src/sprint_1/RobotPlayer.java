@@ -153,6 +153,17 @@ public class RobotPlayer {
             if(mapInfos.length > 4 && !mapInfos[4].isPassable()) Map.update(mapInfos[4].getMapLocation(), false);
             if(mapInfos.length > 5 && !mapInfos[5].isPassable()) Map.update(mapInfos[5].getMapLocation(), false);
         }
+        public static void targetNextCheese(){
+            MapInfo[] mapInfos = rc.senseNearbyMapInfos();
+
+            for(int i = 0; i < mapInfos.length; i++) {
+                if(mapInfos[i].getCheeseAmount() > 0 && mapInfos[i].isPassable() && mapInfos[i].getMapLocation().distanceSquaredTo(Globals.location) < mapInfos[i].getMapLocation().distanceSquaredTo(targetLocation)) {
+                    targetLocation = mapInfos[i].getMapLocation();
+
+                    discoveredCheese = true;
+                }
+            }
+        }
 
         public static void run(RobotController rc) throws GameActionException {
             BabyController.rc = rc;
@@ -269,42 +280,41 @@ public class RobotPlayer {
                         if(Globals.location.equals(targetLocation)) {
                             if(rc.canPickUpCheese(Globals.location)) {
                                 rc.pickUpCheese(Globals.location);
-
+                                System.out.println("");
                                 if(rc.getRawCheese() >= 50) {
                                     goToState("returnCheese");
                                 } else {
+                                    
                                     discoveredCheese = false;
-
-                                    targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
+                                    targetNextCheese();
+                                    if(!discoveredCheese){
+                                        targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
+                                    }
+                                    
                                 }
                             } else {
-                                if(rc.getRawCheese() > 0) {
-                                    goToState("returnCheese");
-                                } else {
-                                    discoveredCheese = false;
+                                
 
+                                discoveredCheese = false;
+                                targetNextCheese();
+                                if(!discoveredCheese){
                                     targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
                                 }
+                                
                             }
                         }
                     } else {
                         if(Globals.location.equals(targetLocation)) {
-                            if(rc.getRawCheese() > 0) {
-                                goToState("returnCheese");
-                            } else {
+                            discoveredCheese = false;
+                            targetNextCheese();
+                            if(!discoveredCheese){
                                 targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
                             }
+
                         }
 
-                        MapInfo[] mapInfos = rc.senseNearbyMapInfos();
-
-                        for(int i = 0; i < mapInfos.length; i++) {
-                            if(mapInfos[i].getCheeseAmount() > 0 && mapInfos[i].isPassable() && mapInfos[i].getMapLocation().distanceSquaredTo(Globals.location) < mapInfos[i].getMapLocation().distanceSquaredTo(targetLocation)) {
-                                targetLocation = mapInfos[i].getMapLocation();
-
-                                discoveredCheese = true;
-                            }
-                        }
+                        targetNextCheese();
+                        // System.out.println("d");
                     }
 
                     if(canSeeCat()) {
