@@ -67,11 +67,37 @@ public class Communications {
         }
     }
 
-    public static int generateMineSqueak( int x, int y) {
+    // x,y location of mine, rx,ry location of sqeaker
+    public static int generateMineSqueak( int x, int y, int rx,int ry) {
+        if (x < 0 || x >= 60 || y < 0 || y >= 60) return -1;
         int packed = diddleXY(x, y);
-        int squeak = (1<<16) + packed;//TODO make list of OPCodes for SQUEAKS.
+       
+        return generateMineSqueak(packed, rx, ry);
+    }
+    public static int generateMineSqueak( int packed, int rx,int ry) {
+        
+        
+        int packedr = diddleXY(rx, ry);
+        int squeak = (1<<28)+(packedr<<12) +packed;
         
         return squeak;
+    }
+    public static int generateCheeseSqueak(int rx,int ry, int count){
+        int packeddr=diddleXY(rx, ry);
+        int squeak = (2<<28)+(packeddr<<12) +count;
+
+        return squeak;
+    }
+    public static MapLocation getCheeseSqueakOrigin(int data) {
+        int locdata = ((data - (1<<28))>>12);
+        return new MapLocation(undiddleX(locdata), undiddleY(locdata));
+    }
+       
+    public static MapLocation getMineSqueakOrigin(int data) {
+        int locdata = ((data - (1<<28))>>12);
+
+        return new MapLocation(undiddleX(locdata), undiddleY(locdata));
+        
     }
 
     public static MapLocation decodeMineSqueak(int data) {
