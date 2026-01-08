@@ -31,7 +31,7 @@ public class RobotPlayer {
     }
 
     public class KingController {
-        public static int minNumMice = 12;
+        public static int minNumMice = 24;
         public static void run(RobotController rc) throws GameActionException {
             Communications.setKingLocation(Globals.location);
 
@@ -211,8 +211,10 @@ public class RobotPlayer {
                 Globals.update(rc);
 
                 if(state.equals("explore")) {
-                   
+                    hearCheeseSqueak();
                     if(Globals.location.equals(targetLocation)) {
+                        
+                        
                         targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
                     }
 
@@ -314,7 +316,7 @@ public class RobotPlayer {
                             if(rc.canPickUpCheese(Globals.location)) {
                                 rc.pickUpCheese(Globals.location);
                                 System.out.println("");
-                                if(rc.getRawCheese() >= 50) {
+                                if(rc.getRawCheese() >= 200) {
                                     goToState("returnCheese");
 
                                 } else {
