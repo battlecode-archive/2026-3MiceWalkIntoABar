@@ -32,18 +32,81 @@ public class RobotPlayer {
     }
 
     public class KingController {
+        public static Random random = new Random();
+
         public static int minNumMice = 12;
+
+        private static MapLocation getRandomSpawnLocation() {
+            int randomValue = random.nextInt(16);
+
+            switch(randomValue) {
+                case 0:
+                    return Globals.location.translate(0, 2);
+                
+                case 1:
+                    return Globals.location.translate(1, 2);
+
+                case 2:
+                    return Globals.location.translate(2, 2);
+
+                case 3:
+                    return Globals.location.translate(2, 1);
+
+                case 4:
+                    return Globals.location.translate(2, 0);
+
+                case 5:
+                    return Globals.location.translate(2, -1);
+
+                case 6:
+                    return Globals.location.translate(2, -2);
+
+                case 7:
+                    return Globals.location.translate(1, -2);
+
+                case 8:
+                    return Globals.location.translate(0, -2);
+
+                case 9:
+                    return Globals.location.translate(-1, -2);
+
+                case 10:
+                    return Globals.location.translate(-2, -2);
+
+                case 11:
+                    return Globals.location.translate(-2, -1);
+
+                case 12:
+                    return Globals.location.translate(-2, 0);
+
+                case 13:
+                    return Globals.location.translate(-2, 1);
+
+                case 14:
+                    return Globals.location.translate(-2, 2);
+
+                case 15:
+                    return Globals.location.translate(-1, 2);
+            }
+
+            return Globals.location.translate(2, 0);
+        }
+
         public static void run(RobotController rc) throws GameActionException {
             Communications.setKingLocation(Globals.location);
 
             int count = 0;
 
             while(true) {
-                if(count % 5 == 0 && rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4)){
-                    if(rc.canBuildRat(Globals.location.add(Direction.EAST).add(Direction.EAST))) {
+                Globals.update();
+
+                if(count % 5 == 0 && rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4) || rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0){
+                    MapLocation spawnLocation = getRandomSpawnLocation();
+
+                    if(rc.canBuildRat(spawnLocation)) {
                         Communications.setRatSpawnType(0);
 
-                        rc.buildRat(Globals.location.add(Direction.EAST).add(Direction.EAST));
+                        rc.buildRat(spawnLocation);
                     }
                 }
 
@@ -299,8 +362,20 @@ public class RobotPlayer {
                             for(RobotInfo info: enemyInfos) {
                                 MapLocation enemyLocation = info.getLocation();
 
-                                if(enemyLocation.isAdjacentTo(Globals.location)) {
-                                    if(rc.canCarryRat(enemyLocation)) {
+                                // TODO: For some reason doesn't always attack rat king
+                                if(enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING && Utils.nearRatKing(Globals.location, enemyLocation))) {
+                                    Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
+
+                                    MapLocation enemyLeft = Globals.location.add(enemyDirection.rotateLeft());
+                                    MapLocation enemyRight = Globals.location.add(enemyDirection.rotateRight());
+
+                                    boolean canPlaceTrapLeft = rc.canPlaceRatTrap(enemyLeft);
+                                    boolean canPlaceTrapRight = rc.canPlaceRatTrap(enemyRight);
+                                    
+                                    if(canPlaceTrapLeft || canPlaceTrapRight) {
+                                        if(canPlaceTrapLeft) rc.placeRatTrap(enemyLeft);
+                                        if(canPlaceTrapRight && rc.canPlaceRatTrap(enemyRight)) rc.placeRatTrap(enemyRight);
+                                    } else if(rc.canCarryRat(enemyLocation)) {
                                         rc.carryRat(enemyLocation);
 
                                         break;
