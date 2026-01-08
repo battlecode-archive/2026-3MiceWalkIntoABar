@@ -99,7 +99,7 @@ public class RobotPlayer {
             while (true) {
                 Globals.update();
 
-                if (count % 5 == 0 && rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4)
+                if (rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4)
                         || rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0) {
                     MapLocation spawnLocation = getRandomSpawnLocation();
 
