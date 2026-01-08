@@ -30,10 +30,16 @@ public class RobotPlayer {
     }
 
     public class KingController {
-        public static int minNumMice = 12;
+        public static int minNumMice = 4;
 
         public static void run(RobotController rc) throws GameActionException {
             Communications.setKingLocation(Globals.location);
+
+            // if(rc.canBuildRat(Globals.location.add(Direction.EAST).add(Direction.EAST))) {
+            //     Communications.setRatSpawnType(0);
+
+            //     rc.buildRat(Globals.location.add(Direction.EAST).add(Direction.EAST));
+            // }
 
             int count = 0;
 
@@ -101,7 +107,7 @@ public class RobotPlayer {
                     if(Utils.nearRatKing(Globals.location, enemyRatKingLocation)) {
                         Direction direction = Utils.getDirectionTo(Globals.location, enemyRatKingLocation);
 
-                        rc.turn(direction);
+                        if(rc.canTurn()) rc.turn(direction);
                         if(rc.canAttack(Globals.location.add(direction))) {
                             rc.attack(Globals.location.add(direction));
                         }
@@ -110,7 +116,7 @@ public class RobotPlayer {
                             Direction direction = Pathfinding.getNextMove(enemyRatKingLocation);
 
                             if(direction != null) {
-                                rc.turn(direction);
+                                if(rc.canTurn()) rc.turn(direction);
 
                                 if(rc.canMove(direction)) { 
                                     rc.move(direction);
@@ -125,7 +131,7 @@ public class RobotPlayer {
                         Direction direction = Pathfinding.getNextMove(targetLocation);
 
                         if(direction != null) {
-                            rc.turn(direction);
+                            if(rc.canTurn()) rc.turn(direction);
 
                             if(rc.canMove(direction)) { 
                                 rc.move(direction);

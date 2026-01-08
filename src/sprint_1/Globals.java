@@ -2,6 +2,7 @@ package sprint_1;
 
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
+import battlecode.common.Team;
 
 
 public class Globals {
@@ -9,16 +10,25 @@ public class Globals {
     public static int mapWidth;
     public static int mapHeight;
     public static RobotController rc;
+    public static Team allyTeam;
+    public static Team enemyTeam;
 
     public static void init(RobotController rc) {
         location = rc.getLocation();
         mapWidth = rc.getMapWidth();
         mapHeight = rc.getMapHeight();
+
+        allyTeam = rc.getTeam();
+        if(allyTeam == Team.A) {
+            enemyTeam = Team.B;
+        } else {
+            enemyTeam = Team.A;
+        }
         
         Globals.rc = rc;
     }
 
-    public static void update(RobotController rc) {
+    public static void update() {
         location = rc.getLocation();
     }
 }
