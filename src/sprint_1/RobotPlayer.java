@@ -13,17 +13,16 @@ import battlecode.common.RobotInfo;
 import battlecode.common.Team;
 import battlecode.common.UnitType;
 
-
 public class RobotPlayer {
     public static void run(RobotController rc) throws GameActionException {
         Globals.init(rc);
-        
-        if(rc.getType() == UnitType.RAT_KING) {
+
+        if (rc.getType() == UnitType.RAT_KING) {
             KingController.run(rc);
         } else {
             int type = Communications.getRatSpawnType();
 
-            if(type == 1) {
+            if (type == 1) {
                 NothingController.run(rc);
             } else {
                 BabyController.run(rc);
@@ -39,10 +38,10 @@ public class RobotPlayer {
         private static MapLocation getRandomSpawnLocation() {
             int randomValue = random.nextInt(16);
 
-            switch(randomValue) {
+            switch (randomValue) {
                 case 0:
                     return Globals.location.translate(0, 2);
-                
+
                 case 1:
                     return Globals.location.translate(1, 2);
 
@@ -97,13 +96,14 @@ public class RobotPlayer {
 
             int count = 0;
 
-            while(true) {
+            while (true) {
                 Globals.update();
 
-                if(count % 5 == 0 && rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4) || rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0){
+                if (count % 5 == 0 && rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4)
+                        || rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0) {
                     MapLocation spawnLocation = getRandomSpawnLocation();
 
-                    if(rc.canBuildRat(spawnLocation)) {
+                    if (rc.canBuildRat(spawnLocation)) {
                         Communications.setRatSpawnType(0);
 
                         rc.buildRat(spawnLocation);
@@ -115,21 +115,22 @@ public class RobotPlayer {
                 int lastBytes = -1;
                 int lastSqueakSource = -1;
 
-                for(int i = 0; i < squeaks.length; i++) {
+                for (int i = 0; i < squeaks.length; i++) {
 
                     int message = squeaks[i].getBytes();
                     int sourceId = squeaks[i].getSenderID();
 
                     // For some reason 8 squeaks are detected for every 1 squeak emitted
-                    if(message == lastBytes && sourceId == lastSqueakSource) continue;
+                    if (message == lastBytes && sourceId == lastSqueakSource)
+                        continue;
 
                     lastBytes = message;
                     lastSqueakSource = sourceId;
 
-                    if(message >> 16 == 1) { //is mine squeak
+                    if (message >> 16 == 1) { // is mine squeak
                         MapLocation location = Communications.decodeMineSqueak(message - (1 << 16));
 
-                        if(!Communications.foundMine(location)) {
+                        if (!Communications.foundMine(location)) {
                             Communications.addMine(location);
 
                             System.out.println("Located Mine " + location);
@@ -142,7 +143,7 @@ public class RobotPlayer {
 
                 count++;
             }
-        }   
+        }
     }
 
     public class BabyController {
@@ -159,7 +160,7 @@ public class RobotPlayer {
         public static boolean discoveredCheese = false;
 
         public static int fleeingCatTimer = 0;
-        
+
         public static int microTimer = 0;
 
         public static RobotInfo[] enemyInfos;
@@ -178,11 +179,11 @@ public class RobotPlayer {
         private static MapLocation getRandomMinePosition() {
             int nMines = Communications.getMineCount();
 
-            if(nMines > 0){
+            if (nMines > 0) {
                 int mineIndex = random.nextInt(nMines);
 
                 return Communications.getMine(mineIndex);
-            }else{
+            } else {
                 return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
             }
         }
@@ -201,14 +202,15 @@ public class RobotPlayer {
         }
 
         private static void enterState(String newState) {
-            if(newState.equals("explore")) {
+            if (newState.equals("explore")) {
                 targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-            } else if(newState.equals("collectCheese")) {
+            } else if (newState.equals("collectCheese")) {
                 targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
 
                 discoveredCheese = false;
             } else if (newState.equals("fleeCat")) {
-                targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x, Globals.mapHeight - spawnLocation.y);
+                targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x,
+                        Globals.mapHeight - spawnLocation.y);
 
                 fleeingCatTimer = 4;
             }
@@ -216,19 +218,27 @@ public class RobotPlayer {
 
         private static void senseEnvironment() throws GameActionException {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(0);
-            if(mapInfos.length > 0 && !mapInfos[0].isPassable()) Map.update(mapInfos[0].getMapLocation(), false);
-            if(mapInfos.length > 1 && !mapInfos[1].isPassable()) Map.update(mapInfos[1].getMapLocation(), false);
-            if(mapInfos.length > 2 && !mapInfos[2].isPassable()) Map.update(mapInfos[2].getMapLocation(), false);
-            if(mapInfos.length > 3 && !mapInfos[3].isPassable()) Map.update(mapInfos[3].getMapLocation(), false);
-            if(mapInfos.length > 4 && !mapInfos[4].isPassable()) Map.update(mapInfos[4].getMapLocation(), false);
-            if(mapInfos.length > 5 && !mapInfos[5].isPassable()) Map.update(mapInfos[5].getMapLocation(), false);
+            if (mapInfos.length > 0 && !mapInfos[0].isPassable())
+                Map.update(mapInfos[0].getMapLocation(), false);
+            if (mapInfos.length > 1 && !mapInfos[1].isPassable())
+                Map.update(mapInfos[1].getMapLocation(), false);
+            if (mapInfos.length > 2 && !mapInfos[2].isPassable())
+                Map.update(mapInfos[2].getMapLocation(), false);
+            if (mapInfos.length > 3 && !mapInfos[3].isPassable())
+                Map.update(mapInfos[3].getMapLocation(), false);
+            if (mapInfos.length > 4 && !mapInfos[4].isPassable())
+                Map.update(mapInfos[4].getMapLocation(), false);
+            if (mapInfos.length > 5 && !mapInfos[5].isPassable())
+                Map.update(mapInfos[5].getMapLocation(), false);
         }
 
-        public static void targetNextCheese(){
+        public static void targetNextCheese() {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
-            for(int i = 0; i < mapInfos.length; i++) {
-                if(mapInfos[i].getCheeseAmount() > 0 && mapInfos[i].isPassable() && mapInfos[i].getMapLocation().distanceSquaredTo(Globals.location) < mapInfos[i].getMapLocation().distanceSquaredTo(targetLocation)) {
+            for (int i = 0; i < mapInfos.length; i++) {
+                if (mapInfos[i].getCheeseAmount() > 0 && mapInfos[i].isPassable()
+                        && mapInfos[i].getMapLocation().distanceSquaredTo(Globals.location) < mapInfos[i]
+                                .getMapLocation().distanceSquaredTo(targetLocation)) {
                     targetLocation = mapInfos[i].getMapLocation();
 
                     discoveredCheese = true;
@@ -239,11 +249,11 @@ public class RobotPlayer {
         private static void updateMicro(int dx, int dy) throws GameActionException {
             int access = (dy + 1) * 3 + (dx + 1);
 
-            microArray[access] = (char)100;
+            microArray[access] = (char) 100;
 
             MapLocation location = Globals.location.translate(dx, dy);
 
-            for(RobotInfo info: enemyInfos) {
+            for (RobotInfo info : enemyInfos) {
                 microArray[access] += -location.distanceSquaredTo(info.getLocation()) * 3;
             }
 
@@ -251,10 +261,12 @@ public class RobotPlayer {
             Direction awayFromKing = Utils.flip(Utils.getDirectionTo(Globals.location, ratKingLocation));
             microArray[access] -= location.distanceSquaredTo(Globals.location.add(awayFromKing));
 
-            if((dx != 0 || dy != 0) && rc.canSenseLocation(location) && rc.senseRobotAtLocation(location) != null) microArray[access] += -30;
-            if((dx != 0 || dy != 0) && rc.canSenseLocation(location) && !rc.sensePassability(location)) microArray[access] = (char)0;
+            if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && rc.senseRobotAtLocation(location) != null)
+                microArray[access] += -30;
+            if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && !rc.sensePassability(location))
+                microArray[access] = (char) 0;
 
-            int displayValue = Math.max(((int)microArray[access] - 80) * 5, 0);
+            int displayValue = Math.max(((int) microArray[access] - 80) * 5, 0);
             rc.setIndicatorDot(location, displayValue, displayValue, displayValue);
         }
 
@@ -266,23 +278,25 @@ public class RobotPlayer {
             enterState(state);
 
             int mineCount = Communications.getMineCount();
-            if(mineCount >= 8 || random.nextInt(8) < mineCount) goToState("collectCheese");
+            if (mineCount >= 8 || random.nextInt(8) < mineCount)
+                goToState("collectCheese");
 
-            while(true) {
+            while (true) {
                 Globals.update();
 
                 enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 
-                if(enemyInfos.length > 0) {
-                    if(microTimer == 0) System.out.println("Entered micro!");
+                if (enemyInfos.length > 0) {
+                    if (microTimer == 0)
+                        System.out.println("Entered micro!");
 
                     microTimer = 7;
                 }
 
-                if(microTimer > 0) {
+                if (microTimer > 0) {
                     microTimer--;
 
-                    if(rc.isMovementReady()) {
+                    if (rc.isMovementReady()) {
                         allyInfos = rc.senseNearbyRobots(-1, Globals.allyTeam);
 
                         microArray = Constants.nullString4096.toCharArray();
@@ -302,68 +316,71 @@ public class RobotPlayer {
                         int value = microArray[4];
                         Direction moveDirection = Direction.CENTER;
 
-                        if(microArray[0] > value) {
+                        if (microArray[0] > value) {
                             value = microArray[0];
                             moveDirection = Direction.SOUTHWEST;
                         }
 
-                        if(microArray[1] > value) {
+                        if (microArray[1] > value) {
                             value = microArray[1];
                             moveDirection = Direction.SOUTH;
                         }
 
-                        if(microArray[2] > value) {
+                        if (microArray[2] > value) {
                             value = microArray[2];
                             moveDirection = Direction.SOUTHEAST;
                         }
 
-                        if(microArray[3] > value) {
+                        if (microArray[3] > value) {
                             value = microArray[3];
                             moveDirection = Direction.WEST;
                         }
 
-                        if(microArray[5] > value) {
+                        if (microArray[5] > value) {
                             value = microArray[5];
                             moveDirection = Direction.EAST;
                         }
 
-                        if(microArray[6] > value) {
+                        if (microArray[6] > value) {
                             value = microArray[6];
                             moveDirection = Direction.NORTHWEST;
                         }
 
-                        if(microArray[7] > value) {
+                        if (microArray[7] > value) {
                             value = microArray[7];
                             moveDirection = Direction.NORTH;
                         }
 
-                        if(microArray[8] > value) {
+                        if (microArray[8] > value) {
                             value = microArray[8];
                             moveDirection = Direction.NORTHEAST;
                         }
 
-                        for(int i = 0; i < 9; i++) {
-                            System.out.println(i + " " + (int)microArray[i]);
+                        for (int i = 0; i < 9; i++) {
+                            System.out.println(i + " " + (int) microArray[i]);
                         }
 
                         System.out.println(moveDirection);
 
-                        if(moveDirection != Direction.CENTER) {
-                            if(rc.canTurn()) rc.turn(moveDirection);
+                        if (moveDirection != Direction.CENTER) {
+                            if (rc.canTurn())
+                                rc.turn(moveDirection);
 
-                            if(rc.canMove(moveDirection)) rc.move(moveDirection);
+                            if (rc.canMove(moveDirection))
+                                rc.move(moveDirection);
                         }
 
-                        if(rc.canThrowRat()) {
+                        if (rc.canThrowRat()) {
                             rc.throwRat();
                         } else {
                             Globals.update();
 
-                            for(RobotInfo info: enemyInfos) {
+                            for (RobotInfo info : enemyInfos) {
                                 MapLocation enemyLocation = info.getLocation();
 
                                 // TODO: For some reason doesn't always attack rat king
-                                if(enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING && Utils.nearRatKing(Globals.location, enemyLocation))) {
+                                if (enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING
+                                        && Utils.nearRatKing(Globals.location, enemyLocation))) {
                                     Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
 
                                     MapLocation enemyLeft = Globals.location.add(enemyDirection.rotateLeft());
@@ -371,41 +388,45 @@ public class RobotPlayer {
 
                                     boolean canPlaceTrapLeft = rc.canPlaceRatTrap(enemyLeft);
                                     boolean canPlaceTrapRight = rc.canPlaceRatTrap(enemyRight);
-                                    
-                                    if(canPlaceTrapLeft || canPlaceTrapRight) {
-                                        if(canPlaceTrapLeft) rc.placeRatTrap(enemyLeft);
-                                        if(canPlaceTrapRight && rc.canPlaceRatTrap(enemyRight)) rc.placeRatTrap(enemyRight);
-                                    } else if(rc.canCarryRat(enemyLocation)) {
+
+                                    if (canPlaceTrapLeft || canPlaceTrapRight) {
+                                        if (canPlaceTrapLeft)
+                                            rc.placeRatTrap(enemyLeft);
+                                        if (canPlaceTrapRight && rc.canPlaceRatTrap(enemyRight))
+                                            rc.placeRatTrap(enemyRight);
+                                    } else if (rc.canCarryRat(enemyLocation)) {
                                         rc.carryRat(enemyLocation);
 
                                         break;
-                                    } else if(rc.canAttack(enemyLocation)) {
+                                    } else if (rc.canAttack(enemyLocation)) {
                                         rc.attack(enemyLocation);
 
                                         break;
-                                    } 
+                                    }
                                 }
                             }
                         }
                     }
-                } else if(state.equals("explore")) {
-                    if(Globals.location.equals(targetLocation)) {
-                        targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                } else if (state.equals("explore")) {
+                    if (Globals.location.equals(targetLocation)) {
+                        targetLocation = new MapLocation(random.nextInt(Globals.mapWidth),
+                                random.nextInt(Globals.mapHeight));
                     }
 
                     senseEnvironment();
 
-                    if(rc.isMovementReady()) {
+                    if (rc.isMovementReady()) {
                         Direction direction = Pathfinding.getNextMove(targetLocation);
 
-                        if(Pathfinding.failed) {
-                            targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                        if (Pathfinding.failed) {
+                            targetLocation = new MapLocation(random.nextInt(Globals.mapWidth),
+                                    random.nextInt(Globals.mapHeight));
                         }
 
-                        if(direction != null) {
+                        if (direction != null) {
                             rc.turn(direction);
 
-                            if(rc.canMove(direction)) { 
+                            if (rc.canMove(direction)) {
                                 rc.move(direction);
                             } else {
                                 Map.update(Globals.location.add(direction), false);
@@ -415,38 +436,38 @@ public class RobotPlayer {
 
                     MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
-                    for(int i = 0; i < mapInfos.length; i++) {
+                    for (int i = 0; i < mapInfos.length; i++) {
                         cheeseMineLocation = mapInfos[i].getMapLocation();
 
-                        if(mapInfos[i].hasCheeseMine() && !Communications.foundMine(cheeseMineLocation)) {
+                        if (mapInfos[i].hasCheeseMine() && !Communications.foundMine(cheeseMineLocation)) {
                             goToState("communicateCheeseMineLocation");
 
                             break;
                         }
                     }
 
-                    if(canSeeCat()) {
+                    if (canSeeCat()) {
                         goToStateTemporary("fleeCat");
                     }
-                } else if(state.equals("communicateCheeseMineLocation")) {
+                } else if (state.equals("communicateCheeseMineLocation")) {
                     MapLocation ratKingLocation = Communications.getKingLocation();
-                    
-                    if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
-                        int squeak= Communications.generateMineSqueak(cheeseMineLocation.x, cheeseMineLocation.y);
+
+                    if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
+                        int squeak = Communications.generateMineSqueak(cheeseMineLocation.x, cheeseMineLocation.y);
                         rc.squeak(squeak);
 
-                       goToState("collectCheese");
+                        goToState("collectCheese");
                     }
 
                     senseEnvironment();
 
-                    if(rc.isMovementReady()) {
+                    if (rc.isMovementReady()) {
                         Direction direction = Pathfinding.getNextMove(ratKingLocation);
 
-                        if(direction != null) {
+                        if (direction != null) {
                             rc.turn(direction);
 
-                            if(rc.canMove(direction)) { 
+                            if (rc.canMove(direction)) {
                                 rc.move(direction);
                             } else {
                                 Map.update(Globals.location.add(direction), false);
@@ -454,29 +475,30 @@ public class RobotPlayer {
                         }
                     }
 
-                    if(canSeeCat()) {
+                    if (canSeeCat()) {
                         goToStateTemporary("fleeCat");
                     }
-                } else if(state.equals("collectCheese")) {
+                } else if (state.equals("collectCheese")) {
                     senseEnvironment();
 
-                    if(rc.isMovementReady()) {
+                    if (rc.isMovementReady()) {
                         Direction direction = Pathfinding.getNextMove(targetLocation);
 
-                        if(Pathfinding.failed) {
-                            if(discoveredCheese) {
+                        if (Pathfinding.failed) {
+                            if (discoveredCheese) {
                                 discoveredCheese = false;
 
-                                targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                                targetLocation = new MapLocation(random.nextInt(Globals.mapWidth),
+                                        random.nextInt(Globals.mapHeight));
                             } else {
                                 targetLocation = getRandomMinePosition();
                             }
                         }
 
-                        if(direction != null) {
+                        if (direction != null) {
                             rc.turn(direction);
 
-                            if(rc.canMove(direction)) { 
+                            if (rc.canMove(direction)) {
                                 rc.move(direction);
                             } else {
                                 Map.update(Globals.location.add(direction), false);
@@ -486,39 +508,41 @@ public class RobotPlayer {
 
                     Globals.update();
 
-                    if(discoveredCheese) {
-                        if(Globals.location.equals(targetLocation)) {
-                            if(rc.canPickUpCheese(Globals.location)) {
+                    if (discoveredCheese) {
+                        if (Globals.location.equals(targetLocation)) {
+                            if (rc.canPickUpCheese(Globals.location)) {
                                 rc.pickUpCheese(Globals.location);
                                 System.out.println("");
-                                if(rc.getRawCheese() >= 50) {
+                                if (rc.getRawCheese() >= 50) {
                                     goToState("returnCheese");
                                 } else {
-                                    
+
                                     discoveredCheese = false;
                                     targetNextCheese();
-                                    if(!discoveredCheese){
-                                        targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
+                                    if (!discoveredCheese) {
+                                        targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4,
+                                                random.nextInt(7) - 4);
                                     }
-                                    
+
                                 }
                             } else {
-                                
 
                                 discoveredCheese = false;
                                 targetNextCheese();
-                                if(!discoveredCheese){
-                                    targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                                if (!discoveredCheese) {
+                                    targetLocation = new MapLocation(random.nextInt(Globals.mapWidth),
+                                            random.nextInt(Globals.mapHeight));
                                 }
-                                
+
                             }
                         }
                     } else {
-                        if(Globals.location.equals(targetLocation)) {
+                        if (Globals.location.equals(targetLocation)) {
                             discoveredCheese = false;
                             targetNextCheese();
-                            if(!discoveredCheese){
-                                targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
+                            if (!discoveredCheese) {
+                                targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4,
+                                        random.nextInt(7) - 4);
                             }
 
                         }
@@ -527,13 +551,13 @@ public class RobotPlayer {
                         // System.out.println("d");
                     }
 
-                    if(canSeeCat()) {
+                    if (canSeeCat()) {
                         goToStateTemporary("fleeCat");
                     }
-                } else if(state.equals("returnCheese")) {
+                } else if (state.equals("returnCheese")) {
                     MapLocation ratKingLocation = Communications.getKingLocation();
-                    
-                    if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
+
+                    if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
                         rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
 
                         rc.transferCheese(ratKingLocation, rc.getRawCheese());
@@ -542,13 +566,13 @@ public class RobotPlayer {
                     } else {
                         senseEnvironment();
 
-                        if(rc.isMovementReady()) {
+                        if (rc.isMovementReady()) {
                             Direction direction = Pathfinding.getNextMove(ratKingLocation);
 
-                            if(direction != null) {
+                            if (direction != null) {
                                 rc.turn(direction);
 
-                                if(rc.canMove(direction)) { 
+                                if (rc.canMove(direction)) {
                                     rc.move(direction);
                                 } else {
                                     Map.update(Globals.location.add(direction), false);
@@ -557,24 +581,24 @@ public class RobotPlayer {
                         }
                     }
 
-                    if(canSeeCat()) {
+                    if (canSeeCat()) {
                         goToStateTemporary("fleeCat");
                     }
-                } else if(state.equals("fleeCat")) {
-                    if(targetLocation.distanceSquaredTo(Globals.location) <= 40) {
+                } else if (state.equals("fleeCat")) {
+                    if (targetLocation.distanceSquaredTo(Globals.location) <= 40) {
                         goToState(previousState);
                     }
 
                     senseEnvironment();
 
-                    if(rc.isMovementReady()) {
-                        if(fleeingCatTimer >= 0 || fleeingCatTimer % 2 == 0) {
+                    if (rc.isMovementReady()) {
+                        if (fleeingCatTimer >= 0 || fleeingCatTimer % 2 == 0) {
                             Direction direction = Pathfinding.getNextMove(targetLocation);
 
-                            if(direction != null) {
+                            if (direction != null) {
                                 rc.turn(direction);
 
-                                if(rc.canMove(direction)) { 
+                                if (rc.canMove(direction)) {
                                     rc.move(direction);
                                 } else {
                                     Map.update(Globals.location.add(direction), false);
@@ -583,7 +607,7 @@ public class RobotPlayer {
                         } else {
                             rc.turn(Utils.flip(rc.getDirection()));
 
-                            if(!canSeeCat()) {
+                            if (!canSeeCat()) {
                                 goToState(previousState);
                             }
                         }
@@ -594,7 +618,7 @@ public class RobotPlayer {
                     fleeingCatTimer--;
                 }
 
-                if(microTimer > 0) {
+                if (microTimer > 0) {
                     rc.setIndicatorString("micro " + microTimer);
                 } else {
                     rc.setIndicatorString(state);
@@ -607,12 +631,12 @@ public class RobotPlayer {
 
     public class NothingController {
         public static void run(RobotController rc) throws GameActionException {
-            while(true) {
-                if(rc.canMove(Direction.EAST)) {
+            while (true) {
+                if (rc.canMove(Direction.EAST)) {
                     rc.move(Direction.EAST);
                 }
 
-                if(rc.canMove(Direction.SOUTH)) {
+                if (rc.canMove(Direction.SOUTH)) {
                     rc.move(Direction.SOUTH);
                 }
 
