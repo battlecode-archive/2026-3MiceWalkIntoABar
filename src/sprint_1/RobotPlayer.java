@@ -34,6 +34,7 @@ public class RobotPlayer {
         public static Random random = new Random();
 
         public static int minNumMice = 12;
+        public static int lowCheeseMinNumMice = 6;
 
         private static MapLocation getRandomSpawnLocation() {
             int randomValue = random.nextInt(16);
@@ -99,8 +100,9 @@ public class RobotPlayer {
             while (true) {
                 Globals.update();
 
-                if ((rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4)
-                        || rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0)) {
+                if ((rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4) && rc.getAllCheese() > 800)
+                        || rc.getCurrentRatCost() < (10 + 10 * lowCheeseMinNumMice / 4)
+                        || (rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0 && rc.getAllCheese() > 100)) {
                     MapLocation spawnLocation = getRandomSpawnLocation();
 
                     if (rc.canBuildRat(spawnLocation)) {
@@ -258,7 +260,7 @@ public class RobotPlayer {
 
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 
-                if (enemyInfos.length > 0) {
+                if (enemyInfos.length > 0 && rc.getRawCheese() == 0) {
                     Micro.enterMicro();
                 }
 
@@ -369,13 +371,14 @@ public class RobotPlayer {
                         if (Globals.location.equals(targetLocation)) {
                             if (rc.canPickUpCheese(Globals.location)) {
                                 rc.pickUpCheese(Globals.location);
-                                System.out.println("");
-                                if (rc.getRawCheese() >= 50) {
+
+                                if (rc.getRawCheese() >= 30) {
                                     goToState("returnCheese");
                                 } else {
-
                                     discoveredCheese = false;
+
                                     targetNextCheese();
+
                                     if (!discoveredCheese) {
                                         targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4,
                                                 random.nextInt(7) - 4);
@@ -383,14 +386,18 @@ public class RobotPlayer {
 
                                 }
                             } else {
+                                if (rc.getRawCheese() >= 0) {
+                                    goToState("returnCheese");
+                                } else {
+                                    discoveredCheese = false;
 
-                                discoveredCheese = false;
-                                targetNextCheese();
-                                if (!discoveredCheese) {
-                                    targetLocation = new MapLocation(random.nextInt(Globals.mapWidth),
-                                            random.nextInt(Globals.mapHeight));
+                                    targetNextCheese();
+
+                                    if (!discoveredCheese) {
+                                        targetLocation = new MapLocation(random.nextInt(Globals.mapWidth),
+                                                random.nextInt(Globals.mapHeight));
+                                    }
                                 }
-
                             }
                         }
                     } else {
@@ -405,7 +412,6 @@ public class RobotPlayer {
                         }
 
                         targetNextCheese();
-                        // System.out.println("d");
                     }
 
                     if (canSeeCat()) {
@@ -414,7 +420,9 @@ public class RobotPlayer {
                 } else if (state.equals("returnCheese")) {
                     MapLocation ratKingLocation = Communications.getKingLocation();
 
-                    if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
+                    if (rc.getRawCheese() == 0) {
+                        goToState("collectCheese");
+                    } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
                         rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
 
                         rc.transferCheese(ratKingLocation, rc.getRawCheese());

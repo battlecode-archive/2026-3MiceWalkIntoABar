@@ -173,7 +173,7 @@ public class Micro {
                             nearbyTrapCount++;
                     }
 
-                    if (closestEnemy.getType() != UnitType.RAT_KING && nearbyTrapCount < 2 || rc.getAllCheese() > 300) {
+                    if (closestEnemy.getType() != UnitType.RAT_KING && nearbyTrapCount < 2 && rc.getAllCheese() > 500) {
                         if (rc.canPlaceRatTrap(inFrontOfClosestEnemyLocation)) {
                             rc.placeRatTrap(inFrontOfClosestEnemyLocation);
                         } else if (rc.canPlaceRatTrap(towardsEnemyLocation)) {
