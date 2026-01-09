@@ -10,9 +10,9 @@ import battlecode.common.TrapType;
 import battlecode.common.UnitType;
 
 public class Micro {
-    public static final int EXHAUSTION_TIME = 6;
+    public static final int EXHAUSTION_TIME = 12;
     public static final int COMBAT_TIME = 6;
-    public static final int COOLDOWN_TIME = 20;
+    public static final int COOLDOWN_TIME = 5;
 
     public static int timer = 0;
     public static int exhaustTimer = 0;
@@ -29,11 +29,9 @@ public class Micro {
     }
 
     public static void enterMicro() {
+        if(!inMicro()) exhaustTimer = EXHAUSTION_TIME;
+
         timer = COMBAT_TIME;
-        
-        if(timer <= 0) {
-            exhaustTimer = EXHAUSTION_TIME;
-        }
     }
 
     public static boolean inMicro() {
