@@ -11,6 +11,7 @@ import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.Team;
 import battlecode.common.UnitType;
+// import sprint_1.RobotPlayer.BabyController.KingMakerController;
 
 
 public class RobotPlayer {
@@ -21,9 +22,10 @@ public class RobotPlayer {
             KingController.run(rc);
         } else {
             int type = Communications.getRatSpawnType();
-
+            // System.out.println("Rat Type: "+type);
             if(type == 1) {
-                NothingController.run(rc);
+
+                KingMakerController.run(rc);
             } else {
                 BabyController.run(rc);
             }
@@ -31,17 +33,20 @@ public class RobotPlayer {
     }
 
     public class KingController {
-        public static int minNumMice = 24;
+        public static int minNumMice = 12;
+        public static int lastCheeseCount = 2500;
         public static void run(RobotController rc) throws GameActionException {
             Communications.setKingLocation(Globals.location);
 
             int count = 0;
-
+            int kingMakerCount=0;
+            boolean producingKing=false;
             while(true) {
-                if(count % 5 == 0 && rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4)){
-                    if(rc.canBuildRat(Globals.location.add(Direction.EAST).add(Direction.EAST))) {
-                        Communications.setRatSpawnType(0);
+                // System.out.println("Current Cheese Count: "+rc.getGlobalCheese()+" Cheese Income: "+(rc.getGlobalCheese()-lastCheeseCount));
+                lastCheeseCount=rc.getGlobalCheese();
 
+                if(count % 1 == 0 && rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4)){
+                    if(rc.canBuildRat(Globals.location.add(Direction.EAST).add(Direction.EAST))) {
                         rc.buildRat(Globals.location.add(Direction.EAST).add(Direction.EAST));
                     }
                 }
@@ -177,7 +182,7 @@ public class RobotPlayer {
             return count;
         }
         public static boolean hearCheeseSqueak() throws GameActionException {
-            System.out.println("Cheese Listen");
+            // System.out.println("Cheese Listen");
             Message[] squeaks = rc.readSqueaks(-1);
 
             for(int i = 0; i < squeaks.length; i++) {
@@ -187,7 +192,7 @@ public class RobotPlayer {
                     MapLocation location = Communications.getCheeseSqueakOrigin(message);
 
                     targetLocation = location;
-                    System.out.println("Cheese Listen CHEEEESE FOUND");
+                    // System.out.println("Cheese Listen CHEEEESE FOUND");
                     discoveredCheese = true;
 
                     return true;
@@ -219,6 +224,10 @@ public class RobotPlayer {
                     }
 
                     senseEnvironment();
+                    if(rc.canPickUpCheese(Globals.location)) {
+                                rc.pickUpCheese(Globals.location);
+                                System.out.println("Explore Picked Cheese");
+                    }
 
                     if(rc.isMovementReady()) {
                         Direction direction = Pathfinding.getNextMove(targetLocation);
@@ -239,12 +248,44 @@ public class RobotPlayer {
                     }
 
                     MapInfo[] mapInfos = rc.senseNearbyMapInfos();
-
+                    boolean foundNewMine = true;
                     for(int i = 0; i < mapInfos.length; i++) {
                         cheeseMineLocation = mapInfos[i].getMapLocation();
 
                         if(mapInfos[i].hasCheeseMine() && !Communications.foundMine(cheeseMineLocation)) {
-                            goToState("communicateCheeseMineLocation");
+                            Message[] squeaks = rc.readSqueaks(rc.getRoundNum() - 1);
+
+                            int lastBytes = -1;
+                            int lastSqueakSource = -1;
+
+                            for(int j = 0; j < squeaks.length; j++) {
+
+                                int message = squeaks[j].getBytes();
+                                int sourceId = squeaks[j].getSenderID();
+
+                                // For some reason 8 squeaks are detected for every 1 squeak emitted
+                                if(message == lastBytes && sourceId == lastSqueakSource) continue;
+
+                                lastBytes = message;
+                                lastSqueakSource = sourceId;
+
+                                if(message >> 28 == 1) { //is mine squeak
+                                     MapLocation location = Communications.decodeMineSqueak(message & ((1 << 12) - 1));
+                                     if(location.equals(cheeseMineLocation)){
+                                         foundNewMine = false;
+                                                                             
+
+                                        break;
+                                     }
+
+                                    break;
+                                }
+                            }
+
+                            if(foundNewMine){
+                                goToState("communicateCheeseMineLocation");
+                            }
+                            
 
                             break;
                         }
@@ -255,12 +296,16 @@ public class RobotPlayer {
                     }
                 } else if(state.equals("communicateCheeseMineLocation")) {
                     MapLocation ratKingLocation = Communications.getKingLocation();
-                    
-                    if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
+                    if(rc.getRoundNum()%4==0||Utils.nearRatKing(Globals.location, ratKingLocation)){
                         int squeak= Communications.generateMineSqueak(cheeseMineLocation.x, cheeseMineLocation.y,rc.getLocation().x, rc.getLocation().y);
                         rc.squeak(squeak);
+                    }
 
-                       goToState("collectCheese");
+                    if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
+                        // int squeak= Communications.generateMineSqueak(cheeseMineLocation.x, cheeseMineLocation.y,rc.getLocation().x, rc.getLocation().y);
+                        // rc.squeak(squeak);
+
+                       goToState("returnCheese");
                     }
 
                     senseEnvironment();
@@ -315,7 +360,7 @@ public class RobotPlayer {
                         if(Globals.location.equals(targetLocation)) {
                             if(rc.canPickUpCheese(Globals.location)) {
                                 rc.pickUpCheese(Globals.location);
-                                System.out.println("");
+                                // System.out.println("");
                                 if(rc.getRawCheese() >= 200) {
                                     goToState("returnCheese");
 
@@ -371,15 +416,17 @@ public class RobotPlayer {
                     
                     if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
                         rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
-
-                        rc.transferCheese(ratKingLocation, rc.getRawCheese());
+                        int rawCheese=rc.getRawCheese();
+                        if(rawCheese>0){
+                            rc.transferCheese(ratKingLocation, rc.getRawCheese());
+                        }
 
                         goToState("collectCheese");
                     } else {
                         senseEnvironment();
                         int visCheese = getVisCheeseCount();
                         if(visCheese>1){
-                            System.out.println("Cheese Squeak");
+                            // System.out.println("Cheese Squeak");
                             int squeak= Communications.generateCheeseSqueak(Globals.location.x, Globals.location.y, visCheese);
                             rc.squeak(squeak);
                         }
@@ -442,18 +489,49 @@ public class RobotPlayer {
         }
     }
 
-    public class NothingController {
+    public class KingMakerController {
+        public static MapLocation targeLocation=null;
+        public static RobotController rc;
+
+        private static void senseEnvironment() throws GameActionException {
+            MapInfo[] mapInfos = rc.senseNearbyMapInfos(0);
+            if(mapInfos.length > 0 && !mapInfos[0].isPassable()) Map.update(mapInfos[0].getMapLocation(), false);
+            if(mapInfos.length > 1 && !mapInfos[1].isPassable()) Map.update(mapInfos[1].getMapLocation(), false);
+            if(mapInfos.length > 2 && !mapInfos[2].isPassable()) Map.update(mapInfos[2].getMapLocation(), false);
+            if(mapInfos.length > 3 && !mapInfos[3].isPassable()) Map.update(mapInfos[3].getMapLocation(), false);
+            if(mapInfos.length > 4 && !mapInfos[4].isPassable()) Map.update(mapInfos[4].getMapLocation(), false);
+            if(mapInfos.length > 5 && !mapInfos[5].isPassable()) Map.update(mapInfos[5].getMapLocation(), false);
+        }
+
         public static void run(RobotController rc) throws GameActionException {
+            targeLocation=Communications.getNextKingLocation(rc);
+            KingMakerController.rc = rc;
+
+
             while(true) {
-                if(rc.canMove(Direction.EAST)) {
-                    rc.move(Direction.EAST);
+                Globals.update(rc);
+                senseEnvironment();
+
+                if(rc.isMovementReady()) {
+                    Direction direction = Pathfinding.getNextMove(targeLocation);
+
+                    if(direction != null) {
+                        rc.turn(direction);
+
+                        if(rc.canMove(direction)) { 
+                            rc.move(direction);
+                        } else {
+                            Map.update(Globals.location.add(direction), false);
+                        }
+                    }
+ 
+                }
+                if(rc.canBecomeRatKing()){
+                        rc.becomeRatKing();
                 }
 
-                if(rc.canMove(Direction.SOUTH)) {
-                    rc.move(Direction.SOUTH);
-                }
 
-                rc.setIndicatorString("doing nothing...");
+                rc.setIndicatorString("Following the Way of Kings");
 
                 Clock.yield();
             }
