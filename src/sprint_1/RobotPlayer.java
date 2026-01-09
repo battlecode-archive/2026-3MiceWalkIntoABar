@@ -338,7 +338,19 @@ public class RobotPlayer {
 
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 
-                if (enemyInfos.length > 0 && Micro.cooldownTimer <= 0 && rc.getRawCheese() == 0) {
+                boolean microSqueak = false;
+
+                for (Message message : Globals.squeaks) {
+                    int data = message.getBytes();
+
+                    if(data >> 28 == 3) { // is micro squeak
+                        microSqueak = true;
+
+                        break;
+                    }
+                }
+
+                if ((enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0 && rc.getRawCheese() == 0) {
                     Micro.enterMicro();
                 }
 
@@ -392,7 +404,7 @@ public class RobotPlayer {
                     MapLocation ratKingLocation = Communications.getKingLocation();
                     
                     if(Utils.nearRatKing(Globals.location, ratKingLocation)) {
-                        int squeak= Communications.generateMineSqueak(cheeseMineLocation.x, cheeseMineLocation.y,rc.getLocation().x, rc.getLocation().y);
+                        int squeak = Communications.generateMineSqueak(cheeseMineLocation.x, cheeseMineLocation.y,rc.getLocation().x, rc.getLocation().y);
                         rc.squeak(squeak);
 
                         goToState("locateCheese");

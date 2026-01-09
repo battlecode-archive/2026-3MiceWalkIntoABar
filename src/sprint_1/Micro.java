@@ -4,6 +4,7 @@ import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
+import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
 import battlecode.common.TrapType;
@@ -136,26 +137,26 @@ public class Micro {
                     rc.move(moveDirection);
             }
 
+            Globals.update();
+
+            RobotInfo closestEnemy = null;
+            int closestEnemyDistance = 0;
+
+            for (RobotInfo info : enemyInfos) {
+                MapLocation enemyLocation = info.getLocation();
+                int enemyDistance = Globals.location.distanceSquaredTo(enemyLocation);
+
+                if (closestEnemy == null || enemyDistance < closestEnemyDistance) {
+                    closestEnemy = info;
+                    closestEnemyDistance = enemyDistance;
+                }
+            }
+
             if (rc.canThrowRat()) {
                 rc.throwRat();
 
                 exhaustTimer = EXHAUSTION_TIME;
             } else {
-                Globals.update();
-
-                RobotInfo closestEnemy = null;
-                int closestEnemyDistance = 0;
-
-                for (RobotInfo info : enemyInfos) {
-                    MapLocation enemyLocation = info.getLocation();
-                    int enemyDistance = Globals.location.distanceSquaredTo(enemyLocation);
-
-                    if (closestEnemy == null || enemyDistance < closestEnemyDistance) {
-                        closestEnemy = info;
-                        closestEnemyDistance = enemyDistance;
-                    }
-                }
-
                 if (closestEnemy != null) {
                     MapLocation closestEnemyLocation = closestEnemy.getLocation();
                     Direction closestEnemyDirection = Utils.getDirectionTo(Globals.location, closestEnemyLocation);
@@ -218,6 +219,10 @@ public class Micro {
                     }
                 }
             }
+
+            if(closestEnemy != null) {
+                rc.squeak(Communications.generateMicroSqueak(closestEnemy.getLocation()));
+            }
         }
 
         if(exhaustTimer <= 0) {
@@ -239,6 +244,28 @@ public class Micro {
 
         for (RobotInfo info : enemyInfos) {
             cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 3;
+        }
+
+        for (RobotInfo info : allyInfos) {
+            cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 2;
+        }
+
+        for (RobotInfo info : allyInfos) {
+            if(info.getLocation().isAdjacentTo(location)) {
+                cellHeuristics[access] -= 10;
+            }
+        }
+
+        for (Message message : Globals.squeaks) {
+            int data = message.getBytes();
+
+            if(data >> 28 == 3) { // is micro squeak
+                MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
+                MapLocation allyLocation = message.getSource();
+
+                cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
+                cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(allyLocation)) * 2;
+            }
         }
 
         MapLocation ratKingLocation = Communications.getKingLocation();

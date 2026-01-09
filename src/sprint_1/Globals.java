@@ -1,6 +1,7 @@
 package sprint_1;
 
 import battlecode.common.MapLocation;
+import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.Team;
 
@@ -12,6 +13,7 @@ public class Globals {
     public static RobotController rc;
     public static Team allyTeam;
     public static Team enemyTeam;
+    public static Message[] squeaks;
 
     public static void init(RobotController rc) {
         location = rc.getLocation();
@@ -30,5 +32,7 @@ public class Globals {
 
     public static void update() {
         location = rc.getLocation();
+
+        squeaks = rc.readSqueaks(-1);
     }
 }

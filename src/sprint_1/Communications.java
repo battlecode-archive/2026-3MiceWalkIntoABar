@@ -106,6 +106,20 @@ public class Communications {
         return new MapLocation(undiddleX(data), undiddleY(data));
     }
 
+    public static int generateMicroSqueak(MapLocation enemyLocation){
+        int packedLocation = diddleXY(enemyLocation.x, enemyLocation.y);
+
+        int squeak = (3<<28) + packedLocation;
+
+        return squeak;
+    }
+
+    public static MapLocation decodeMicroSqueak(int data) {
+        int locationData = data - ( 3 << 28 );
+
+        return new MapLocation(undiddleX(locationData), undiddleY(locationData));
+    }
+
     //mine indexes start at 0
     public static int addMine(MapLocation location) {
         int x = location.x;
