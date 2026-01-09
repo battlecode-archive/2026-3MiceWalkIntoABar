@@ -35,10 +35,8 @@ public class RobotPlayer {
         public static int minNumMice = 16;
         public static int lowCheeseMinNumMice = 8;
 
-        private static MapLocation getRandomSpawnLocation() {
-            int randomValue = random.nextInt(16);
-
-            switch (randomValue) {
+        private static MapLocation getSpawnLocationFromIndex(int index) {
+            switch (index) {
                 case 0:
                     return Globals.location.translate(0, 2);
 
@@ -91,6 +89,29 @@ public class RobotPlayer {
             return Globals.location.translate(2, 0);
         }
 
+        private static MapLocation getOptimizedSpawnLocation() {
+            MapLocation target = new MapLocation(Globals.mapWidth - Globals.location.x,
+                        Globals.mapHeight - Globals.location.y);
+
+            MapLocation bestSpawnLocation = null;
+
+            for(int i = 0; i < 16; i++) {
+                MapLocation spawnLocation = getSpawnLocationFromIndex(i);
+                
+                if(bestSpawnLocation == null || spawnLocation.distanceSquaredTo(target) < bestSpawnLocation.distanceSquaredTo(target)) {
+                    bestSpawnLocation = spawnLocation;
+                }
+            }
+
+            return bestSpawnLocation;
+        }
+
+        private static MapLocation getRandomSpawnLocation() {
+            int randomValue = random.nextInt(16);
+
+            return getSpawnLocationFromIndex(randomValue);
+        }
+
         public static void run(RobotController rc) throws GameActionException {
             Communications.setKingLocation(Globals.location);
 
@@ -102,12 +123,31 @@ public class RobotPlayer {
                 if ((rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4) && rc.getAllCheese() > 800)
                         || rc.getCurrentRatCost() < (10 + 10 * lowCheeseMinNumMice / 4)
                         || (rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0 && rc.getAllCheese() > 100)) {
-                    MapLocation spawnLocation = getRandomSpawnLocation();
+                            
+                    MapLocation spawnLocation = getOptimizedSpawnLocation();
 
                     if (rc.canBuildRat(spawnLocation)) {
                         Communications.setRatSpawnType(0);
 
                         rc.buildRat(spawnLocation);
+                    } else {
+                        spawnLocation = getRandomSpawnLocation();
+
+                        if (rc.canBuildRat(spawnLocation)) {
+                            Communications.setRatSpawnType(0);
+
+                            rc.buildRat(spawnLocation);
+                        } else {
+                            for(int i = 0; i < 16; i++) {
+                                spawnLocation = getSpawnLocationFromIndex(i);
+
+                                if (rc.canBuildRat(spawnLocation)) {
+                                    Communications.setRatSpawnType(0);
+
+                                    rc.buildRat(spawnLocation);
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -405,17 +445,11 @@ public class RobotPlayer {
                     Globals.update();
 
                     if(targetClosestCheese() || hearCheeseSqueak()) {
-                        // System.out.println("Saw cheese!");
-
                         goToState("pickupCheese");
                     } else if (Globals.location.equals(targetLocation)) {
                         if(rc.getRawCheese() > 0) {
-                            // System.out.println("Failed to find cheese but have cheese!");
-
                             goToState("returnCheese");
                         } else {
-                            // System.out.println("Failed to find cheese but have no cheese!");
-
                             targetLocation = getRandomNearMineLocation();
                         }
                     }
@@ -431,12 +465,8 @@ public class RobotPlayer {
 
                         if (Pathfinding.failed) {
                             if(rc.getRawCheese() > 0) {
-                                // System.out.println("Failed to pickup cheese (pathfinding) but have cheese!");
-
                                 goToState("returnCheese");
                             } else {
-                                // System.out.println("Failed to pickup cheese (pathfinding) but have no cheese!");
-
                                 goToState("locateCheese");
                             }
                         }
@@ -456,12 +486,8 @@ public class RobotPlayer {
 
                     if(rc.canSenseLocation(targetLocation) && rc.senseMapInfo(targetLocation).getCheeseAmount() == 0) {
                         if(rc.getRawCheese() > 0) {
-                            // System.out.println("Target no longer has cheese but have cheese!");
-
                             goToState("returnCheese");
                         } else {
-                            // System.out.println("Target no longer has cheese but have no cheese!");
-
                             goToState("locateCheese");
                         }
                     } else if (Globals.location.equals(targetLocation)) {
@@ -469,22 +495,14 @@ public class RobotPlayer {
                             rc.pickUpCheese(targetLocation);
 
                             if(rc.getRawCheese() >= 40) {
-                                // System.out.println("Picked up cheese and carrying max!");
-
                                 goToState("returnCheese");
                             } else {
-                                // System.out.println("Picked up cheese and not carrying max!");
-
                                 goToState("locateCheese");
                             }
                         } else {
                             if(rc.getRawCheese() > 0) {
-                                // System.out.println("There was no cheese to pickup but have cheese!");
-
                                 goToState("returnCheese");
                             } else {
-                                // System.out.println("There was no cheese to pickup but have no cheese!");
-
                                 goToState("locateCheese");
                             }
                         }
