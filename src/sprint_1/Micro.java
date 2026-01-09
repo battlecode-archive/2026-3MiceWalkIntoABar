@@ -12,7 +12,7 @@ import battlecode.common.UnitType;
 
 public class Micro {
     public static final int EXHAUSTION_TIME = 12;
-    public static final int COMBAT_TIME = 6;
+    public static final int COMBAT_TIME = 2;
     public static final int COOLDOWN_TIME = 5;
 
     public static int timer = 0;
@@ -247,11 +247,7 @@ public class Micro {
         int health = Globals.rc.getHealth();
 
         for (RobotInfo info : enemyInfos) {
-            if(health - info.health >= -10 || info.getType() == UnitType.RAT_KING) {
-                cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 3;
-            } else {
-                cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 3;
-            }
+            cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 3;
         }
 
         for (RobotInfo info : allyInfos) {
