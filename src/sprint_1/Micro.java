@@ -231,7 +231,11 @@ public class Micro {
             timer = 0;
         }
 
-        rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " NW: " + (int)cellHeuristics[0] + " N: " + (int)cellHeuristics[1] + " NE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " SW: " + (int)cellHeuristics[6] + " S: " + (int)cellHeuristics[7] + " SE: " + (int)cellHeuristics[9]);
+        if(cellHeuristics == null) {
+            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer);
+        } else {
+            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " NW: " + (int)cellHeuristics[0] + " N: " + (int)cellHeuristics[1] + " NE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " SW: " + (int)cellHeuristics[6] + " S: " + (int)cellHeuristics[7] + " SE: " + (int)cellHeuristics[9]);
+        }
     }
 
     private static void updateMicroAt(int dx, int dy) throws GameActionException {
