@@ -22,10 +22,10 @@ public class RobotPlayer {
         } else {
             int type = Communications.getRatSpawnType();
 
-            if(type == 1) {
-                NothingController.run(rc);
-            } else {
+            if(type == 0) {
                 BabyController.run(rc);
+            } else {
+                DefenseController.run(rc, type);
             }
         }
     }
@@ -36,9 +36,35 @@ public class RobotPlayer {
             Communications.setKingLocation(Globals.location);
 
             int count = 0;
+            boolean tl=false, tr=false, bl=false, br=false;
+
 
             while(true) {
-                if(count % 5 == 0 && rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4)){
+                if(!tl) {
+                    if(rc.canBuildRat(Globals.location.translate(2,0))) {
+                        Communications.setRatSpawnType(1);
+                        rc.buildRat(Globals.location.translate(2,0));
+                        tl = true;
+                    }
+                } else if(!tr) {
+                    if(rc.canBuildRat(Globals.location.translate(2,0))) {
+                        Communications.setRatSpawnType(2);
+                        rc.buildRat(Globals.location.translate(2,0));
+                        tr = true;
+                    }
+                } else if(!bl) {
+                    if(rc.canBuildRat(Globals.location.translate(2,0))) {
+                        Communications.setRatSpawnType(3);
+                        rc.buildRat(Globals.location.translate(2,0));
+                        bl = true;
+                    }
+                } else if(!br) {
+                    if(rc.canBuildRat(Globals.location.translate(2,0))) {
+                        Communications.setRatSpawnType(4);
+                        rc.buildRat(Globals.location.translate(2,0));
+                        br = true;
+                    }
+                } else if(count % 5 == 0 && rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4)){
                     if(rc.canBuildRat(Globals.location.add(Direction.EAST).add(Direction.EAST))) {
                         Communications.setRatSpawnType(0);
 
@@ -83,7 +109,7 @@ public class RobotPlayer {
 
     public class BabyController {
         public static Random random = new Random();
-        public static String state = "explore"; // Current state of the rate
+        public static String state = "explore"; // Current state of the rat
         public static String previousState = "explore"; // State to return to after fleeing
 
         public static MapLocation spawnLocation;
@@ -433,7 +459,7 @@ public class RobotPlayer {
                     rc.squeak(0);
 
                     fleeingCatTimer--;
-                }
+                } 
 
                 rc.setIndicatorString(state);
 
@@ -441,6 +467,80 @@ public class RobotPlayer {
             }
         }
     }
+
+    public class DefenseController {
+        public static Random random = new Random();
+        public static RobotController rc;
+        
+        public static MapLocation targetLocation;
+        
+        
+        private static void senseEnvironment() throws GameActionException {
+            MapInfo[] mapInfos = rc.senseNearbyMapInfos(0);
+            if(mapInfos.length > 0 && !mapInfos[0].isPassable()) Map.update(mapInfos[0].getMapLocation(), false);
+            if(mapInfos.length > 1 && !mapInfos[1].isPassable()) Map.update(mapInfos[1].getMapLocation(), false);
+            if(mapInfos.length > 2 && !mapInfos[2].isPassable()) Map.update(mapInfos[2].getMapLocation(), false);
+            if(mapInfos.length > 3 && !mapInfos[3].isPassable()) Map.update(mapInfos[3].getMapLocation(), false);
+            if(mapInfos.length > 4 && !mapInfos[4].isPassable()) Map.update(mapInfos[4].getMapLocation(), false);
+            if(mapInfos.length > 5 && !mapInfos[5].isPassable()) Map.update(mapInfos[5].getMapLocation(), false);
+        }
+        
+        public static void run(RobotController rc, int defenseType) throws GameActionException {
+            DefenseController.rc = rc;
+
+            while(true) {
+                Globals.update(rc);
+                switch(defenseType) {
+                    case 1:
+                        targetLocation = Communications.getKingLocation().translate(-3,3);
+                        rc.turn((rc.getRoundNum() % 2 == 0) ? Direction.NORTH : Direction.WEST);
+                        break;
+                    case 2:
+                        targetLocation = Communications.getKingLocation().translate(3,3);
+                        rc.turn((rc.getRoundNum() % 2 == 0) ? Direction.EAST : Direction.NORTH);
+                        break;
+
+                    case 3:
+                        targetLocation = Communications.getKingLocation().translate(-3,-3);
+                        rc.turn((rc.getRoundNum() % 2 == 0) ? Direction.WEST : Direction.SOUTH);
+                        break;
+
+                    case 4:
+                        targetLocation = Communications.getKingLocation().translate(3,-3);
+                        rc.turn((rc.getRoundNum() % 2 == 0) ? Direction.SOUTH : Direction.EAST);
+                        break;
+                }
+
+                senseEnvironment();
+
+                if(rc.getLocation().equals(targetLocation)) {
+                    Clock.yield();
+                    continue;
+                }
+
+                if(rc.isMovementReady()) {
+                    Direction direction = Pathfinding.getNextMove(targetLocation);
+
+                    if(Pathfinding.failed) {
+                        targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                    }
+
+                    if(direction != null) {
+
+                        if(rc.canMove(direction)) { 
+                            rc.move(direction);
+                        } else {
+                            Map.update(Globals.location.add(direction), false);
+                        }
+                    }
+                    
+                }
+
+                Clock.yield();
+            }
+        }
+    }
+
 
     public class NothingController {
         public static void run(RobotController rc) throws GameActionException {
