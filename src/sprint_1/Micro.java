@@ -231,7 +231,7 @@ public class Micro {
             timer = 0;
         }
 
-        rc.setIndicatorString("Micro NW: " + (int)cellHeuristics[0] + " N: " + (int)cellHeuristics[1] + " NE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " SW: " + (int)cellHeuristics[6] + " S: " + (int)cellHeuristics[7] + " SE: " + (int)cellHeuristics[9]);
+        rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " NW: " + (int)cellHeuristics[0] + " N: " + (int)cellHeuristics[1] + " NE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " SW: " + (int)cellHeuristics[6] + " S: " + (int)cellHeuristics[7] + " SE: " + (int)cellHeuristics[9]);
     }
 
     private static void updateMicroAt(int dx, int dy) throws GameActionException {
@@ -247,19 +247,19 @@ public class Micro {
         int health = Globals.rc.getHealth();
 
         for (RobotInfo info : enemyInfos) {
-            if(health - info.health > 0) {
+            if(health - info.health >= -10 || info.getType() == UnitType.RAT_KING) {
                 cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 3;
             } else {
-                cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 5;
+                cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 3;
             }
         }
 
         for (RobotInfo info : allyInfos) {
             cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 2;
 
-            // if(info.getLocation().isAdjacentTo(location)) {
-            //     cellHeuristics[access] -= 10;
-            // }
+            if(info.getLocation().isAdjacentTo(location)) {
+                cellHeuristics[access] -= 40;
+            }
         }
 
         for (Message message : Globals.squeaks) {
