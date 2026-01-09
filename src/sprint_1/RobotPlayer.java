@@ -104,7 +104,7 @@ public class RobotPlayer {
                         || (rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0 && rc.getAllCheese() > 100)) {
                     MapLocation spawnLocation = getRandomSpawnLocation();
 
-                    if (rc.canBuildRat(spawnLocation) && count <= 1) {
+                    if (rc.canBuildRat(spawnLocation)) {
                         Communications.setRatSpawnType(0);
 
                         rc.buildRat(spawnLocation);
@@ -244,33 +244,37 @@ public class RobotPlayer {
             return foundTarget;
         }
 
-        public static int getVisCheeseCount(){
+        public static void emitCheeseSqueak(){
             MapInfo[] mapInfos = rc.senseNearbyMapInfos();
-            int count=0;
+
             for(int i = 0; i < mapInfos.length; i++) {
                 if(mapInfos[i].getCheeseAmount() > 0 && mapInfos[i].isPassable()) {
-                    count++;
+                    try {
+                        rc.squeak(Communications.generateCheeseSqueak(mapInfos[i].getMapLocation()));
+                    } catch (Exception e) {
+                    }
 
-                    
+                    break;
                 }
             }
-            return count;
         }
 
         public static boolean hearCheeseSqueak() throws GameActionException {
-            // Message[] squeaks = rc.readSqueaks(-1);
+            Message[] squeaks = rc.readSqueaks(-1);
 
-            // for(int i = 0; i < squeaks.length; i++) {
-            //     int message = squeaks[i].getBytes();
+            for(int i = 0; i < squeaks.length; i++) {
+                int message = squeaks[i].getBytes();
 
-            //     if(message >> 28 == 2) { //is cheese squeak
-            //         MapLocation location = Communications.getCheeseSqueakOrigin(message);
+                if(message >> 28 == 2) { // is cheese squeak
+                    MapLocation location = Communications.readCheeseSqueak(message);
 
-            //         targetLocation = location;
+                    targetLocation = location;
 
-            //         return true;
-            //     }
-            // }
+                    System.out.println("Heard cheese squeak " + targetLocation);
+
+                    return true;
+                }
+            }
 
             return false;
         }
@@ -303,8 +307,6 @@ public class RobotPlayer {
                 if (Micro.inMicro()) {
                     Micro.runMicro(enemyInfos);
                 } else if (state.equals("explore")) {
-                    hearCheeseSqueak();
-
                     if (Globals.location.equals(targetLocation)) {
                         targetLocation = new MapLocation(random.nextInt(Globals.mapWidth),
                                 random.nextInt(Globals.mapHeight));
@@ -505,11 +507,7 @@ public class RobotPlayer {
                     } else {
                         senseEnvironment();
 
-                        // int visCheese = getVisCheeseCount();
-                        // if(visCheese>1){
-                        //     int squeak= Communications.generateCheeseSqueak(Globals.location.x, Globals.location.y, visCheese);
-                        //     rc.squeak(squeak);
-                        // }
+                        emitCheeseSqueak();
 
                         if(rc.isMovementReady()) {
                             Direction direction = Cats.avoid(Pathfinding.getNextMove(ratKingLocation));

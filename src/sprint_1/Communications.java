@@ -75,22 +75,24 @@ public class Communications {
         return generateMineSqueak(packed, rx, ry);
     }
     public static int generateMineSqueak( int packed, int rx,int ry) {
-        
-        
         int packedr = diddleXY(rx, ry);
-        int squeak = (1<<28)+(packedr<<12) +packed;
+        int squeak = (1<<28) + (packedr<<12) +packed;
         
         return squeak;
     }
-    public static int generateCheeseSqueak(int rx,int ry, int count){
-        int packeddr=diddleXY(rx, ry);
-        int squeak = (2<<28)+(packeddr<<12) +count;
+
+    public static int generateCheeseSqueak(MapLocation location){
+        int packedLocation = diddleXY(location.x, location.y);
+
+        int squeak = (2<<28) + packedLocation;
 
         return squeak;
     }
-    public static MapLocation getCheeseSqueakOrigin(int data) {
-        int locdata = ((data - (1<<28))>>12);
-        return new MapLocation(undiddleX(locdata), undiddleY(locdata));
+
+    public static MapLocation readCheeseSqueak(int data) {
+        int locationData = data - ( 2 << 28 );
+
+        return new MapLocation(undiddleX(locationData), undiddleY(locationData));
     }
        
     public static MapLocation getMineSqueakOrigin(int data) {
