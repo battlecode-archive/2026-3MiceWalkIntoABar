@@ -14,8 +14,7 @@ public class Cats {
         RobotInfo[] cats = Globals.rc.senseNearbyRobots(-1, Team.NEUTRAL);
 
         if(cats.length > 0) {
-            Cats.lastSeenLocation = cats[0].getLocation();
-            seenTimer = 20;
+            seeCat(cats[0].getLocation());
 
             return true;
         } else {
@@ -27,8 +26,7 @@ public class Cats {
         RobotInfo[] cats = Globals.rc.senseNearbyRobots(-1, Team.NEUTRAL);
 
         if(cats.length > 0) {
-            Cats.lastSeenLocation = cats[0].getLocation();
-            seenTimer = 20;
+            seeCat(cats[0].getLocation());
         }
     }
 
@@ -38,6 +36,11 @@ public class Cats {
         if(seenTimer <= 0) {
             lastSeenLocation = null;
         }
+    }
+
+    public static void seeCat(MapLocation location) {
+        Cats.lastSeenLocation = location;
+        seenTimer = 20;
     }
 
     public static Direction avoid(Direction direction) throws GameActionException {

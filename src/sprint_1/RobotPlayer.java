@@ -411,12 +411,16 @@ public class RobotPlayer {
                 for (Message message : Globals.squeaks) {
                     int data = message.getBytes();
 
-                    if(data >> 28 == 1) { // is micro squeak
+                    if(data >> 28 == 1) { // is cheese mine squeak
                         ignoreCheeseMineLocation = Communications.readMineSqueak(data);
                     }
 
                     if(data >> 28 == 3) { // is micro squeak
                         microSqueak = true;
+                    }
+
+                    if(data >> 28 == 4) { // is cat squeak
+                        Cats.seeCat(Communications.readCatSqueak(data));
                     }
                 }
 
@@ -661,7 +665,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    rc.squeak(0);
+                    rc.squeak(Communications.generateCatSqueak(Cats.lastSeenLocation));
 
                     fleeingCatTimer--;
                 }
