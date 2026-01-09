@@ -134,7 +134,6 @@ public class RobotPlayer {
                         if (!Communications.foundMine(location)) {
                             Communications.addMine(location);
 
-                            System.out.println("Located Mine " + location);
                             rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
                         }
                     }
@@ -198,7 +197,7 @@ public class RobotPlayer {
                 targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x,
                         Globals.mapHeight - spawnLocation.y);
 
-                fleeingCatTimer = 1;
+                fleeingCatTimer = 5;
             }
         }
 
@@ -489,30 +488,24 @@ public class RobotPlayer {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("fleeCat")) {
-                    if (targetLocation.distanceSquaredTo(Globals.location) <= 40) {
+                    Cats.lookForCat();
+
+                    if (targetLocation.distanceSquaredTo(Globals.location) <= 40 || fleeingCatTimer <= 0) {
                         goToState(previousState);
                     }
 
                     senseEnvironment();
 
                     if (rc.isMovementReady()) {
-                        if (fleeingCatTimer >= 0 || fleeingCatTimer % 2 == 0) {
-                            Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+                        Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
-                            if (direction != null) {
-                                rc.turn(direction);
+                        if (direction != null) {
+                            rc.turn(direction);
 
-                                if (rc.canMove(direction)) {
-                                    rc.move(direction);
-                                } else {
-                                    Map.update(Globals.location.add(direction), false);
-                                }
-                            }
-                        } else {
-                            rc.turn(Utils.getDirectionTo(Globals.location, Cats.lastSeenLocation));
-
-                            if (!Cats.canSeeCat()) {
-                                goToState(previousState);
+                            if (rc.canMove(direction)) {
+                                rc.move(direction);
+                            } else {
+                                Map.update(Globals.location.add(direction), false);
                             }
                         }
                     }

@@ -23,9 +23,6 @@ public class Micro {
     }
 
     public static void enterMicro() {
-        if (timer == 0)
-            System.out.println("Entered micro!");
-
         timer = 7;
     }
 
@@ -97,18 +94,6 @@ public class Micro {
                 value = cellHeuristics[8];
                 moveDirection = Direction.NORTHEAST;
             }
-
-            StringBuilder logBuilder = new StringBuilder();
-
-            for (int i = 0; i < 9; i++) {
-                logBuilder.append(i + " " + (int) cellHeuristics[i] + "  ");
-
-                // System.out.println(i + " " + (int) cellHeuristics[i]);
-            }
-
-            System.out.println(logBuilder.toString());
-
-            // System.out.println(moveDirection);
 
             if (moveDirection != Direction.CENTER) {
                 if (rc.canTurn() && rc.canMove(moveDirection)) {

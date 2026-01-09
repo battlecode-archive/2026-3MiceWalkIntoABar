@@ -134,8 +134,7 @@ public class RobotPlayer {
 
                         if (!Communications.foundMine(location)) {
                             Communications.addMine(location);
-
-                            System.out.println("Located Mine " + location);
+                            
                             rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
                         }
                     }

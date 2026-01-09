@@ -17,11 +17,18 @@ public class Cats {
             Cats.lastSeenLocation = cats[0].getLocation();
             seenTimer = 20;
 
-            System.out.println("Last saw cat " + Cats.lastSeenLocation);
-
             return true;
         } else {
             return false;
+        }
+    }
+
+    public static void lookForCat() throws GameActionException {
+        RobotInfo[] cats = Globals.rc.senseNearbyRobots(-1, Team.NEUTRAL);
+
+        if(cats.length > 0) {
+            Cats.lastSeenLocation = cats[0].getLocation();
+            seenTimer = 20;
         }
     }
 
