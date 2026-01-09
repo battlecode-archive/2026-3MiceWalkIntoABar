@@ -230,30 +230,36 @@ public class Micro {
 
             timer = 0;
         }
+
+        rc.setIndicatorString("Micro NW: " + (int)cellHeuristics[0] + " N: " + (int)cellHeuristics[1] + " NE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " SW: " + (int)cellHeuristics[6] + " S: " + (int)cellHeuristics[7] + " SE: " + (int)cellHeuristics[9]);
     }
 
     private static void updateMicroAt(int dx, int dy) throws GameActionException {
         int access = (dy + 1) * 3 + (dx + 1);
 
-        cellHeuristics[access] = (char) 100;
+        cellHeuristics[access] = (char) 200;
 
         if (dx == 0 && dy == 0)
-            cellHeuristics[access] = (char) 101;
+            cellHeuristics[access] = (char) 201;
 
         MapLocation location = Globals.location.translate(dx, dy);
 
+        int health = Globals.rc.getHealth();
+
         for (RobotInfo info : enemyInfos) {
-            cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 3;
+            if(health - info.health > 0) {
+                cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 3;
+            } else {
+                cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 5;
+            }
         }
 
         for (RobotInfo info : allyInfos) {
             cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 2;
-        }
 
-        for (RobotInfo info : allyInfos) {
-            if(info.getLocation().isAdjacentTo(location)) {
-                cellHeuristics[access] -= 10;
-            }
+            // if(info.getLocation().isAdjacentTo(location)) {
+            //     cellHeuristics[access] -= 10;
+            // }
         }
 
         for (Message message : Globals.squeaks) {
@@ -280,7 +286,7 @@ public class Micro {
         if (!rc.onTheMap(location))
             cellHeuristics[access] = (char) 0;
 
-        int displayValue = Math.max(((int) cellHeuristics[access] - 80) * 5, 0);
+        int displayValue = Math.max(((int) cellHeuristics[access] - 150) * 5, 0);
         if (rc.onTheMap(location))
             rc.setIndicatorDot(location, displayValue, displayValue, displayValue);
     }

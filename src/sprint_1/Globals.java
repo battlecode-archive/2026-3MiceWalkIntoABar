@@ -33,6 +33,6 @@ public class Globals {
     public static void update() {
         location = rc.getLocation();
 
-        squeaks = rc.readSqueaks(-1);
+        squeaks = rc.readSqueaks(rc.getRoundNum() - 1);
     }
 }

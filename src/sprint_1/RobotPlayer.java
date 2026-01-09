@@ -586,7 +586,7 @@ public class RobotPlayer {
                 }
 
                 if (Micro.inMicro()) {
-                    rc.setIndicatorString("micro " + Micro.timer + " " + Micro.exhaustTimer);
+                    // rc.setIndicatorString("micro " + Micro.timer + " " + Micro.exhaustTimer);
                 } else {
                     rc.setIndicatorString(state);
                 }
