@@ -126,6 +126,4 @@ public class Communications {
     public static MapLocation getKingLocation(RobotController rc) {
         return new MapLocation(read(96, 6), read(102, 6));
     }
-
-
 }

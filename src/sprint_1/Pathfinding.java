@@ -289,7 +289,7 @@ public class Pathfinding {
             
             // full boxed
             case 0b11110:
-                // System.out.println("\n\nStuck\n");
+                System.out.println("\n\nStuck\n");
                 Globals.rc.setTimelineMarker("Stuck " + data, 255, 125, 0);
                 break;
 
