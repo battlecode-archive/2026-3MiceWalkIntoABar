@@ -32,8 +32,8 @@ public class RobotPlayer {
     public class KingController {
         public static Random random = new Random();
 
-        public static int minNumMice = 12;
-        public static int lowCheeseMinNumMice = 6;
+        public static int minNumMice = 16;
+        public static int lowCheeseMinNumMice = 8;
 
         private static MapLocation getRandomSpawnLocation() {
             int randomValue = random.nextInt(16);
