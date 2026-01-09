@@ -385,7 +385,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (Cats.canSeeCat()) {
+                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("communicateCheeseMineLocation")) {
@@ -414,7 +414,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (Cats.canSeeCat()) {
+                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("locateCheese")) {
@@ -454,7 +454,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (Cats.canSeeCat()) {
+                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if(state.equals("pickupCheese")) {
@@ -508,7 +508,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (Cats.canSeeCat()) {
+                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("returnCheese")) {
@@ -542,7 +542,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (Cats.canSeeCat()) {
+                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("fleeCat")) {
