@@ -251,6 +251,8 @@ public class RobotPlayer {
 
         public static int fleeingCatTimer = 0;
 
+        public static boolean ecoOnly = false;
+
         private static MapLocation getRandomMinePosition() {
             int nMines = Communications.getMineCount();
 
@@ -293,7 +295,7 @@ public class RobotPlayer {
             if (newState.equals("explore")) {
                 if(random.nextInt(2) == 0 || rc.getRoundNum() < 25) {
                     targetLocation = new MapLocation(Globals.mapWidth - Globals.location.x,
-                        Globals.mapHeight - Globals.location.y);
+                        Globals.mapHeight - Globals.location.y).translate(random.nextInt(12) - 6, random.nextInt(12) - 6);
                 } else {
                     targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
                 }
@@ -381,6 +383,8 @@ public class RobotPlayer {
 
             spawnLocation = Globals.location;
 
+            ecoOnly = random.nextInt(3) == 0;
+
             enterState(state);
 
             int mineCount = Communications.getMineCount();
@@ -407,7 +411,7 @@ public class RobotPlayer {
                     }
                 }
 
-                if ((enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0 && rc.getRawCheese() == 0) {
+                if (!ecoOnly && (enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0 && rc.getRawCheese() == 0) {
                     Micro.enterMicro();
                 }
 
