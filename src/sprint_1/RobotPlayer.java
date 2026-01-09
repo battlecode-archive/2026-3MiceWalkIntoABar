@@ -291,7 +291,12 @@ public class RobotPlayer {
 
         private static void enterState(String newState) {
             if (newState.equals("explore")) {
-                targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                if(random.nextInt(2) == 0 || rc.getRoundNum() < 25) {
+                    targetLocation = new MapLocation(Globals.mapWidth - Globals.location.x,
+                        Globals.mapHeight - Globals.location.y);
+                } else {
+                    targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                }
             } else if (newState.equals("locateCheese")) {
                 targetLocation = getRandomNearMineLocation();
             } else if (newState.equals("fleeCat")) {
