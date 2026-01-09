@@ -89,9 +89,73 @@ public class RobotPlayer {
             return Globals.location.translate(2, 0);
         }
 
-        private static MapLocation getOptimizedSpawnLocation() {
+        private static void trySpawn(MapLocation location) throws GameActionException {
+            if (Globals.rc.canBuildRat(location)) Globals.rc.buildRat(location);
+        }
+
+        private static void trySpawnOptimized() throws GameActionException {
             MapLocation target = new MapLocation(Globals.mapWidth - Globals.location.x,
                         Globals.mapHeight - Globals.location.y);
+
+            Direction direction = Utils.getDirectionTo(Globals.location, target);
+
+            switch(direction) {
+                case Direction.NORTH:
+                    trySpawn(Globals.location.translate(0, 2));
+                    trySpawn(Globals.location.translate(-1, 2));
+                    trySpawn(Globals.location.translate(1, 2));
+                    
+                    break;
+
+                case Direction.NORTHEAST:
+                    trySpawn(Globals.location.translate(2, 2));
+                    trySpawn(Globals.location.translate(1, 2));
+                    trySpawn(Globals.location.translate(2, 1));
+                    
+                    break;
+
+                case Direction.EAST:
+                    trySpawn(Globals.location.translate(2, 0));
+                    trySpawn(Globals.location.translate(2, 1));
+                    trySpawn(Globals.location.translate(2, -1));
+                    
+                    break;
+
+                case Direction.SOUTHEAST:
+                    trySpawn(Globals.location.translate(2, -2));
+                    trySpawn(Globals.location.translate(2, -1));
+                    trySpawn(Globals.location.translate(1, -2));
+                    
+                    break;
+
+                case Direction.SOUTH:
+                    trySpawn(Globals.location.translate(0, -2));
+                    trySpawn(Globals.location.translate(-1, -2));
+                    trySpawn(Globals.location.translate(1, -2));
+                    
+                    break;
+
+                case Direction.SOUTHWEST:
+                    trySpawn(Globals.location.translate(-2, -2));
+                    trySpawn(Globals.location.translate(-2, -1));
+                    trySpawn(Globals.location.translate(-1, -2));
+                    
+                    break;
+
+                case Direction.WEST:
+                    trySpawn(Globals.location.translate(-2, 0));
+                    trySpawn(Globals.location.translate(-2, 1));
+                    trySpawn(Globals.location.translate(-2, -1));
+                    
+                    break;
+
+                case Direction.NORTHWEST:
+                    trySpawn(Globals.location.translate(-2, 2));
+                    trySpawn(Globals.location.translate(-2, 1));
+                    trySpawn(Globals.location.translate(-1, 2));
+                    
+                    break;
+            }
 
             MapLocation bestSpawnLocation = null;
 
@@ -102,8 +166,6 @@ public class RobotPlayer {
                     bestSpawnLocation = spawnLocation;
                 }
             }
-
-            return bestSpawnLocation;
         }
 
         private static MapLocation getRandomSpawnLocation() {
@@ -124,29 +186,19 @@ public class RobotPlayer {
                         || rc.getCurrentRatCost() < (10 + 10 * lowCheeseMinNumMice / 4)
                         || (rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0 && rc.getAllCheese() > 100)) {
                             
-                    MapLocation spawnLocation = getOptimizedSpawnLocation();
+                    Communications.setRatSpawnType(0);
+
+                    trySpawnOptimized();
+
+                    MapLocation spawnLocation = getRandomSpawnLocation();
 
                     if (rc.canBuildRat(spawnLocation)) {
-                        Communications.setRatSpawnType(0);
-
                         rc.buildRat(spawnLocation);
                     } else {
-                        spawnLocation = getRandomSpawnLocation();
+                        for(int i = 0; i < 16; i++) {
+                            spawnLocation = getSpawnLocationFromIndex(i);
 
-                        if (rc.canBuildRat(spawnLocation)) {
-                            Communications.setRatSpawnType(0);
-
-                            rc.buildRat(spawnLocation);
-                        } else {
-                            for(int i = 0; i < 16; i++) {
-                                spawnLocation = getSpawnLocationFromIndex(i);
-
-                                if (rc.canBuildRat(spawnLocation)) {
-                                    Communications.setRatSpawnType(0);
-
-                                    rc.buildRat(spawnLocation);
-                                }
-                            }
+                            if (rc.canBuildRat(spawnLocation)) rc.buildRat(spawnLocation);
                         }
                     }
                 }
