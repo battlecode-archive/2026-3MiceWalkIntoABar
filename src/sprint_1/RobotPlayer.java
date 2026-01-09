@@ -280,9 +280,11 @@ public class RobotPlayer {
 
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 
-                if (enemyInfos.length > 0 && rc.getRawCheese() == 0) {
+                if (enemyInfos.length > 0 && Micro.cooldownTimer <= 0 && rc.getRawCheese() == 0) {
                     Micro.enterMicro();
                 }
+
+                Micro.tickCooldown();
 
                 if (Micro.inMicro()) {
                     Micro.runMicro(enemyInfos);
@@ -516,7 +518,7 @@ public class RobotPlayer {
                 }
 
                 if (Micro.inMicro()) {
-                    rc.setIndicatorString("micro " + Micro.timer);
+                    rc.setIndicatorString("micro " + Micro.timer + " " + Micro.exhaustTimer);
                 } else {
                     rc.setIndicatorString(state);
                 }

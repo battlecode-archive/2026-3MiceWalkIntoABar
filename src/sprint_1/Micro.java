@@ -10,7 +10,13 @@ import battlecode.common.TrapType;
 import battlecode.common.UnitType;
 
 public class Micro {
+    public static final int EXHAUSTION_TIME = 6;
+    public static final int COMBAT_TIME = 6;
+    public static final int COOLDOWN_TIME = 20;
+
     public static int timer = 0;
+    public static int exhaustTimer = 0;
+    public static int cooldownTimer = 0;
 
     public static RobotInfo[] enemyInfos;
     public static RobotInfo[] allyInfos;
@@ -23,17 +29,26 @@ public class Micro {
     }
 
     public static void enterMicro() {
-        timer = 7;
+        timer = COMBAT_TIME;
+        
+        if(timer <= 0) {
+            exhaustTimer = EXHAUSTION_TIME;
+        }
     }
 
     public static boolean inMicro() {
         return timer > 0;
     }
 
+    public static void tickCooldown() {
+        cooldownTimer--;
+    }
+
     public static void runMicro(RobotInfo[] enemyInfos) throws GameActionException {
         Micro.enemyInfos = enemyInfos;
 
         timer--;
+        exhaustTimer--;
 
         if (rc.isMovementReady()) {
             allyInfos = rc.senseNearbyRobots(-1, Globals.allyTeam);
@@ -125,6 +140,8 @@ public class Micro {
 
             if (rc.canThrowRat()) {
                 rc.throwRat();
+
+                exhaustTimer = EXHAUSTION_TIME;
             } else {
                 Globals.update();
 
@@ -161,12 +178,20 @@ public class Micro {
                     if (closestEnemy.getType() != UnitType.RAT_KING && nearbyTrapCount < 2 && rc.getAllCheese() > 500) {
                         if (rc.canPlaceRatTrap(inFrontOfClosestEnemyLocation)) {
                             rc.placeRatTrap(inFrontOfClosestEnemyLocation);
+
+                            exhaustTimer = EXHAUSTION_TIME;
                         } else if (rc.canPlaceRatTrap(towardsEnemyLocation)) {
                             rc.placeRatTrap(towardsEnemyLocation);
+
+                            exhaustTimer = EXHAUSTION_TIME;
                         } else if (rc.canPlaceRatTrap(rightEnemyLocation)) {
                             rc.placeRatTrap(rightEnemyLocation);
+
+                            exhaustTimer = EXHAUSTION_TIME;
                         } else if (rc.canPlaceRatTrap(leftEnemyLocation)) {
                             rc.placeRatTrap(leftEnemyLocation);
+
+                            exhaustTimer = EXHAUSTION_TIME;
                         }
                     }
 
@@ -181,9 +206,13 @@ public class Micro {
                             if (rc.canCarryRat(enemyLocation)) {
                                 rc.carryRat(enemyLocation);
 
+                                exhaustTimer = EXHAUSTION_TIME;
+
                                 break;
                             } else if (rc.canAttack(enemyDirectionLocation)) {
                                 rc.attack(enemyDirectionLocation);
+
+                                exhaustTimer = EXHAUSTION_TIME;
 
                                 break;
                             }
@@ -191,6 +220,12 @@ public class Micro {
                     }
                 }
             }
+        }
+
+        if(exhaustTimer <= 0) {
+            cooldownTimer = COOLDOWN_TIME;
+
+            timer = 0;
         }
     }
 
