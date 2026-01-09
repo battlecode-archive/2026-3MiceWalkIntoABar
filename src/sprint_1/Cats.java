@@ -41,6 +41,9 @@ public class Cats {
     }
 
     public static Direction avoid(Direction direction) throws GameActionException {
+        if(direction == null) return null;
+        if(direction == Direction.CENTER) return null;
+
         if(Cats.lastSeenLocation != null) {
             int catDistance = Utils.manhatanDistance(Globals.location, Cats.lastSeenLocation);
 

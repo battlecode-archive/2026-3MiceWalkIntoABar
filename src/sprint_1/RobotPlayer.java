@@ -104,7 +104,7 @@ public class RobotPlayer {
                         || (rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0 && rc.getAllCheese() > 100)) {
                     MapLocation spawnLocation = getRandomSpawnLocation();
 
-                    if (rc.canBuildRat(spawnLocation)) {
+                    if (rc.canBuildRat(spawnLocation) && count <= 1) {
                         Communications.setRatSpawnType(0);
 
                         rc.buildRat(spawnLocation);
@@ -157,8 +157,6 @@ public class RobotPlayer {
         public static MapLocation targetLocation;
         public static RobotController rc;
 
-        public static boolean discoveredCheese = false;
-
         public static int fleeingCatTimer = 0;
 
         private static MapLocation getRandomMinePosition() {
@@ -171,6 +169,19 @@ public class RobotPlayer {
             } else {
                 return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
             }
+        }
+
+        private static MapLocation getRandomNearMineLocation() {
+            MapLocation mine = getRandomMinePosition();
+            int x = mine.x + random.nextInt(7) - 4;
+            int y = mine.y + random.nextInt(7) - 4;
+
+            if(x < 0) x = 0;
+            if(y < 0) y = 0;
+            if(x >= Globals.mapWidth) x = Globals.mapWidth - 1;
+            if(y >= Globals.mapHeight) y = Globals.mapHeight - 1;
+
+            return new MapLocation(x, y);
         }
 
         private static void goToState(String newState) {
@@ -189,10 +200,8 @@ public class RobotPlayer {
         private static void enterState(String newState) {
             if (newState.equals("explore")) {
                 targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-            } else if (newState.equals("collectCheese")) {
-                targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
-
-                discoveredCheese = false;
+            } else if (newState.equals("locateCheese")) {
+                targetLocation = getRandomNearMineLocation();
             } else if (newState.equals("fleeCat")) {
                 targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x,
                         Globals.mapHeight - spawnLocation.y);
@@ -217,19 +226,24 @@ public class RobotPlayer {
                 Map.update(mapInfos[5].getMapLocation(), false);
         }
 
-        public static void targetNextCheese() {
+        public static boolean targetClosestCheese() {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos();
+
+            boolean foundTarget = false;
 
             for (int i = 0; i < mapInfos.length; i++) {
                 if (mapInfos[i].getCheeseAmount() > 0 && mapInfos[i].isPassable()
-                        && mapInfos[i].getMapLocation().distanceSquaredTo(Globals.location) < mapInfos[i]
-                                .getMapLocation().distanceSquaredTo(targetLocation)) {
+                        && (!foundTarget || mapInfos[i].getMapLocation().distanceSquaredTo(Globals.location) < mapInfos[i]
+                                .getMapLocation().distanceSquaredTo(targetLocation))) {
                     targetLocation = mapInfos[i].getMapLocation();
 
-                    discoveredCheese = true;
+                    foundTarget = true;
                 }
             }
+
+            return foundTarget;
         }
+
         public static int getVisCheeseCount(){
             MapInfo[] mapInfos = rc.senseNearbyMapInfos();
             int count=0;
@@ -242,21 +256,21 @@ public class RobotPlayer {
             }
             return count;
         }
+
         public static boolean hearCheeseSqueak() throws GameActionException {
-            Message[] squeaks = rc.readSqueaks(-1);
+            // Message[] squeaks = rc.readSqueaks(-1);
 
-            for(int i = 0; i < squeaks.length; i++) {
-                int message = squeaks[i].getBytes();
+            // for(int i = 0; i < squeaks.length; i++) {
+            //     int message = squeaks[i].getBytes();
 
-                if(message >> 28 == 2) { //is cheese squeak
-                    MapLocation location = Communications.getCheeseSqueakOrigin(message);
+            //     if(message >> 28 == 2) { //is cheese squeak
+            //         MapLocation location = Communications.getCheeseSqueakOrigin(message);
 
-                    targetLocation = location;
-                    discoveredCheese = true;
+            //         targetLocation = location;
 
-                    return true;
-                }
-            }
+            //         return true;
+            //     }
+            // }
 
             return false;
         }
@@ -269,8 +283,8 @@ public class RobotPlayer {
             enterState(state);
 
             int mineCount = Communications.getMineCount();
-            if (mineCount >= 8 || random.nextInt(8) < mineCount)
-                goToState("collectCheese");
+            if (mineCount >= 8 || random.nextInt(8) < mineCount || rc.getRoundNum() >= 1000)
+                goToState("locateCheese");
 
             Micro.init(rc);
 
@@ -339,7 +353,7 @@ public class RobotPlayer {
                         int squeak= Communications.generateMineSqueak(cheeseMineLocation.x, cheeseMineLocation.y,rc.getLocation().x, rc.getLocation().y);
                         rc.squeak(squeak);
 
-                        goToState("collectCheese");
+                        goToState("locateCheese");
                     }
 
                     senseEnvironment();
@@ -361,20 +375,17 @@ public class RobotPlayer {
                     if (Cats.canSeeCat()) {
                         goToStateTemporary("fleeCat");
                     }
-                } else if (state.equals("collectCheese")) {
+                } else if (state.equals("locateCheese")) {
                     senseEnvironment();
 
                     if (rc.isMovementReady()) {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
                         if (Pathfinding.failed) {
-                            if (discoveredCheese) {
-                                discoveredCheese = false;
-
-                                targetLocation = new MapLocation(random.nextInt(Globals.mapWidth),
-                                        random.nextInt(Globals.mapHeight));
+                            if(rc.getRawCheese() > 0) {
+                                goToState("returnCheese");
                             } else {
-                                targetLocation = getRandomMinePosition();
+                                targetLocation = getRandomNearMineLocation();
                             }
                         }
 
@@ -391,63 +402,90 @@ public class RobotPlayer {
 
                     Globals.update();
 
-                    if (discoveredCheese) {
-                        if (Globals.location.equals(targetLocation)) {
-                            if (rc.canPickUpCheese(Globals.location)) {
-                                rc.pickUpCheese(Globals.location);
+                    if(targetClosestCheese() || hearCheeseSqueak()) {
+                        // System.out.println("Saw cheese!");
 
-                                if (rc.getRawCheese() >= 30) {
-                                    goToState("returnCheese");
+                        goToState("pickupCheese");
+                    } else if (Globals.location.equals(targetLocation)) {
+                        if(rc.getRawCheese() > 0) {
+                            // System.out.println("Failed to find cheese but have cheese!");
 
-                                } else {
-                                    discoveredCheese = false;
+                            goToState("returnCheese");
+                        } else {
+                            // System.out.println("Failed to find cheese but have no cheese!");
 
-                                    targetNextCheese();
-                                    
-                                    if(!discoveredCheese){
-                                        hearCheeseSqueak();
-                                    }
-                                    
-                                    if(!discoveredCheese){
-                                        targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
-                                    }
+                            targetLocation = getRandomNearMineLocation();
+                        }
+                    }
 
-                                }
+                    if (Cats.canSeeCat()) {
+                        goToStateTemporary("fleeCat");
+                    }
+                } else if(state.equals("pickupCheese")) {
+                    senseEnvironment();
+
+                    if (rc.isMovementReady()) {
+                        Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+
+                        if (Pathfinding.failed) {
+                            if(rc.getRawCheese() > 0) {
+                                // System.out.println("Failed to pickup cheese (pathfinding) but have cheese!");
+
+                                goToState("returnCheese");
                             } else {
-                                if (rc.getRawCheese() >= 0) {
-                                    goToState("returnCheese");
-                                } else {
-                                    discoveredCheese = false;
+                                // System.out.println("Failed to pickup cheese (pathfinding) but have no cheese!");
 
-                                    targetNextCheese();
-                                    
-                                    if(!discoveredCheese){
-                                        hearCheeseSqueak();
-                                    }                       
-                                             
-                                    if(!discoveredCheese){
-                                        targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-                                    }
-                                }
+                                goToState("locateCheese");
                             }
                         }
-                    } else {
-                        if (Globals.location.equals(targetLocation)) {
-                            discoveredCheese = false;
-                            
-                            targetNextCheese();
 
-                            if(!discoveredCheese){
-                                 hearCheeseSqueak();
+                        if (direction != null) {
+                            rc.turn(direction);
+
+                            if (rc.canMove(direction)) {
+                                rc.move(direction);
+                            } else {
+                                Map.update(Globals.location.add(direction), false);
                             }
-
-                            if(!discoveredCheese){
-                                targetLocation = getRandomMinePosition().translate(random.nextInt(7) - 4, random.nextInt(7) - 4);
-                            }
-
                         }
+                    }
 
-                        targetNextCheese();
+                    Globals.update();
+
+                    if(rc.canSenseLocation(targetLocation) && rc.senseMapInfo(targetLocation).getCheeseAmount() == 0) {
+                        if(rc.getRawCheese() > 0) {
+                            // System.out.println("Target no longer has cheese but have cheese!");
+
+                            goToState("returnCheese");
+                        } else {
+                            // System.out.println("Target no longer has cheese but have no cheese!");
+
+                            goToState("locateCheese");
+                        }
+                    } else if (Globals.location.equals(targetLocation)) {
+                        if(rc.canPickUpCheese(targetLocation)) {
+                            rc.pickUpCheese(targetLocation);
+
+                            if(rc.getRawCheese() >= 40) {
+                                // System.out.println("Picked up cheese and carrying max!");
+
+                                goToState("returnCheese");
+                            } else {
+                                // System.out.println("Picked up cheese and not carrying max!");
+
+                                goToState("locateCheese");
+                            }
+                        } else {
+                            if(rc.getRawCheese() > 0) {
+                                // System.out.println("There was no cheese to pickup but have cheese!");
+
+                                goToState("returnCheese");
+                            } else {
+                                // System.out.println("There was no cheese to pickup but have no cheese!");
+
+                                goToState("locateCheese");
+                            }
+                        }
                     }
 
                     if (Cats.canSeeCat()) {
@@ -457,20 +495,22 @@ public class RobotPlayer {
                     MapLocation ratKingLocation = Communications.getKingLocation();
 
                     if (rc.getRawCheese() == 0) {
-                        goToState("collectCheese");
+                        goToState("locateCheese");
                     } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
                         rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
 
                         rc.transferCheese(ratKingLocation, rc.getRawCheese());
 
-                        goToState("collectCheese");
+                        goToState("locateCheese");
                     } else {
                         senseEnvironment();
-                        int visCheese = getVisCheeseCount();
-                        if(visCheese>1){
-                            int squeak= Communications.generateCheeseSqueak(Globals.location.x, Globals.location.y, visCheese);
-                            rc.squeak(squeak);
-                        }
+
+                        // int visCheese = getVisCheeseCount();
+                        // if(visCheese>1){
+                        //     int squeak= Communications.generateCheeseSqueak(Globals.location.x, Globals.location.y, visCheese);
+                        //     rc.squeak(squeak);
+                        // }
+
                         if(rc.isMovementReady()) {
                             Direction direction = Cats.avoid(Pathfinding.getNextMove(ratKingLocation));
 
