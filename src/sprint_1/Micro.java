@@ -2,9 +2,11 @@ package sprint_1;
 
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
+import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
+import battlecode.common.TrapType;
 import battlecode.common.UnitType;
 
 public class Micro {
@@ -163,7 +165,15 @@ public class Micro {
                     MapLocation rightEnemyLocation = Globals.location.add(closestEnemyDirection.rotateRight());
                     MapLocation leftEnemyLocation = Globals.location.add(closestEnemyDirection.rotateLeft());
 
-                    if (closestEnemy.getType() != UnitType.RAT_KING) {
+                    MapInfo[] mapInfos = rc.senseNearbyMapInfos(Globals.location);
+                    int nearbyTrapCount = 0;
+
+                    for (MapInfo info : mapInfos) {
+                        if (info.getTrap() == TrapType.RAT_TRAP)
+                            nearbyTrapCount++;
+                    }
+
+                    if (closestEnemy.getType() != UnitType.RAT_KING && nearbyTrapCount < 2 || rc.getAllCheese() > 300) {
                         if (rc.canPlaceRatTrap(inFrontOfClosestEnemyLocation)) {
                             rc.placeRatTrap(inFrontOfClosestEnemyLocation);
                         } else if (rc.canPlaceRatTrap(towardsEnemyLocation)) {
