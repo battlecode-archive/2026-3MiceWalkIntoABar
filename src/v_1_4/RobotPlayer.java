@@ -371,7 +371,7 @@ public class RobotPlayer {
                             if (rc.canPickUpCheese(Globals.location)) {
                                 rc.pickUpCheese(Globals.location);
 
-                                if (rc.getRawCheese() >= 30*(1+2*rc.getGlobalCheese()/1000)) {
+                                if (rc.getRawCheese() >= 30) {
                                     goToState("returnCheese");
                                 } else {
                                     discoveredCheese = false;

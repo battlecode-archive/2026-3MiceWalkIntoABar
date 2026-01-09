@@ -34,7 +34,7 @@ public class RobotPlayer {
         public static Random random = new Random();
        
         public static int minNumMice = 12;
-        public static int lowCheeseMinNumMice = 8;
+        public static int lowCheeseMinNumMice = 12;
 
         private static MapLocation getRandomSpawnLocation() {
             int randomValue = random.nextInt(16);
