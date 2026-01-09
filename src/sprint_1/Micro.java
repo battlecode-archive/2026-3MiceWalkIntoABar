@@ -15,6 +15,8 @@ public class Micro {
     public static final int COMBAT_TIME = 2;
     public static final int COOLDOWN_TIME = 5;
 
+    public static final int TRAP_MIN_CHEESE = 800;
+
     public static int timer = 0;
     public static int exhaustTimer = 0;
     public static int cooldownTimer = 0;
@@ -174,7 +176,7 @@ public class Micro {
                             nearbyTrapCount++;
                     }
 
-                    if (closestEnemy.getType() != UnitType.RAT_KING && nearbyTrapCount < 2 && rc.getAllCheese() > 500) {
+                    if (closestEnemy.getType() != UnitType.RAT_KING && nearbyTrapCount < 2 && rc.getAllCheese() > TRAP_MIN_CHEESE) {
                         if (rc.canPlaceRatTrap(inFrontOfClosestEnemyLocation)) {
                             rc.placeRatTrap(inFrontOfClosestEnemyLocation);
 

@@ -32,7 +32,7 @@ public class RobotPlayer {
     public class KingController {
         public static Random random = new Random();
 
-        public static int minNumMice = 16;
+        public static int minNumMice = 12;
         public static int lowCheeseMinNumMice = 8;
 
         private static MapLocation getSpawnLocationFromIndex(int index) {
