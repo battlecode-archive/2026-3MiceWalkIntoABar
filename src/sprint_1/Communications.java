@@ -67,18 +67,16 @@ public class Communications {
         }
     }
 
-    // x,y location of mine, rx,ry location of sqeaker
-    public static int generateMineSqueak( int x, int y, int rx,int ry) {
-        if (x < 0 || x >= 60 || y < 0 || y >= 60) return -1;
-        int packed = diddleXY(x, y);
+    public static int generateMineSqueak(MapLocation location) {
+        int packed = diddleXY(location.x, location.y);
        
-        return generateMineSqueak(packed, rx, ry);
+        return (1<<28) + packed;
     }
-    public static int generateMineSqueak( int packed, int rx,int ry) {
-        int packedr = diddleXY(rx, ry);
-        int squeak = (1<<28) + (packedr<<12) +packed;
-        
-        return squeak;
+
+    public static MapLocation readMineSqueak(int data) {
+        int locationData = data - ( 1 << 28 );
+
+        return new MapLocation(undiddleX(locationData), undiddleY(locationData));
     }
 
     public static int generateCheeseSqueak(MapLocation location){
@@ -93,17 +91,6 @@ public class Communications {
         int locationData = data - ( 2 << 28 );
 
         return new MapLocation(undiddleX(locationData), undiddleY(locationData));
-    }
-       
-    public static MapLocation getMineSqueakOrigin(int data) {
-        int locdata = ((data - (1<<28))>>12);
-
-        return new MapLocation(undiddleX(locdata), undiddleY(locdata));
-        
-    }
-
-    public static MapLocation decodeMineSqueak(int data) {
-        return new MapLocation(undiddleX(data), undiddleY(data));
     }
 
     public static int generateMicroSqueak(MapLocation enemyLocation){
