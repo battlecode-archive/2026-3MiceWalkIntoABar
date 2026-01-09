@@ -1,6 +1,9 @@
 package sprint_1;
 
+import java.util.Random;
+
 import battlecode.common.Direction;
+import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 
 
@@ -34,7 +37,9 @@ public class Pathfinding {
     private static int backupModeDistance;
     private static int backupModeTimer;
 
-    private static void addLocationToQueue(MapLocation location, int depth) {
+    private static Random random = new Random();
+
+    private static void addLocationToQueue(MapLocation location, int depth) throws GameActionException {
         queue[queueHead] = (char)location.x;
         queue[queueHead + 1] = (char)location.y;
 
@@ -43,10 +48,13 @@ public class Pathfinding {
         queueHead += 2;
 
         int distance = location.distanceSquaredTo(target);
+
         if(closestGoal == null || distance < closestGoalDistance) {
             closestGoal = location;
             closestGoalDistance = distance;
         }
+
+        // Globals.rc.setIndicatorDot(location, (int)(data[location.y * Globals.mapWidth + location.x] & 0b111111111111111) * 2, 0, 0);
     }
 
     private static MapLocation popLocationFromQueue() {
@@ -63,13 +71,10 @@ public class Pathfinding {
         return data[location.y * Globals.mapWidth + location.x] & 0b0111111111111111;
     }
 
-    public static Direction getNextMove(MapLocation target) {
+    public static Direction getNextMove(MapLocation target) throws GameActionException {
         failed = false;
 
-        try {
-            Globals.rc.setIndicatorDot(target, 0, 255, 0);
-        } catch (Exception e) {
-        }
+        Globals.rc.setIndicatorDot(target, 0, 255, 0);
 
         // int startByteCode = Clock.getBytecodeNum();
 
@@ -177,7 +182,7 @@ public class Pathfinding {
         return moveDirection;
     }
 
-    private static void iterate(int depth) {
+    private static void iterate(int depth) throws GameActionException {
         if(complete) return;
 
         if(queueBase == queueHead) return;

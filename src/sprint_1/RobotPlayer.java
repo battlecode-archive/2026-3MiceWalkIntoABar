@@ -10,7 +10,6 @@ import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
-import battlecode.common.Team;
 import battlecode.common.UnitType;
 
 public class RobotPlayer {
@@ -163,15 +162,6 @@ public class RobotPlayer {
 
         public static int fleeingCatTimer = 0;
 
-        private static boolean canSeeCat() {
-            try {
-                return rc.senseNearbyRobots(-1, Team.NEUTRAL).length > 0;
-            } catch (GameActionException e) {
-            }
-
-            return false;
-        }
-
         private static MapLocation getRandomMinePosition() {
             int nMines = Communications.getMineCount();
 
@@ -208,7 +198,7 @@ public class RobotPlayer {
                 targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x,
                         Globals.mapHeight - spawnLocation.y);
 
-                fleeingCatTimer = 4;
+                fleeingCatTimer = 1;
             }
         }
 
@@ -254,7 +244,6 @@ public class RobotPlayer {
             return count;
         }
         public static boolean hearCheeseSqueak() throws GameActionException {
-            System.out.println("Cheese Listen");
             Message[] squeaks = rc.readSqueaks(-1);
 
             for(int i = 0; i < squeaks.length; i++) {
@@ -264,7 +253,6 @@ public class RobotPlayer {
                     MapLocation location = Communications.getCheeseSqueakOrigin(message);
 
                     targetLocation = location;
-                    System.out.println("Cheese Listen CHEEEESE FOUND");
                     discoveredCheese = true;
 
                     return true;
@@ -289,6 +277,7 @@ public class RobotPlayer {
 
             while (true) {
                 Globals.update();
+                Cats.tick();
 
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 
@@ -309,7 +298,7 @@ public class RobotPlayer {
                     senseEnvironment();
 
                     if (rc.isMovementReady()) {
-                        Direction direction = Pathfinding.getNextMove(targetLocation);
+                        Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
                         if (Pathfinding.failed) {
                             targetLocation = new MapLocation(random.nextInt(Globals.mapWidth),
@@ -339,7 +328,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (canSeeCat()) {
+                    if (Cats.canSeeCat()) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("communicateCheeseMineLocation")) {
@@ -355,7 +344,7 @@ public class RobotPlayer {
                     senseEnvironment();
 
                     if (rc.isMovementReady()) {
-                        Direction direction = Pathfinding.getNextMove(ratKingLocation);
+                        Direction direction = Cats.avoid(Pathfinding.getNextMove(ratKingLocation));
 
                         if (direction != null) {
                             rc.turn(direction);
@@ -368,14 +357,14 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (canSeeCat()) {
+                    if (Cats.canSeeCat()) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("collectCheese")) {
                     senseEnvironment();
 
                     if (rc.isMovementReady()) {
-                        Direction direction = Pathfinding.getNextMove(targetLocation);
+                        Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
                         if (Pathfinding.failed) {
                             if (discoveredCheese) {
@@ -460,7 +449,7 @@ public class RobotPlayer {
                         targetNextCheese();
                     }
 
-                    if (canSeeCat()) {
+                    if (Cats.canSeeCat()) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("returnCheese")) {
@@ -478,12 +467,11 @@ public class RobotPlayer {
                         senseEnvironment();
                         int visCheese = getVisCheeseCount();
                         if(visCheese>1){
-                            System.out.println("Cheese Squeak");
                             int squeak= Communications.generateCheeseSqueak(Globals.location.x, Globals.location.y, visCheese);
                             rc.squeak(squeak);
                         }
                         if(rc.isMovementReady()) {
-                            Direction direction = Pathfinding.getNextMove(ratKingLocation);
+                            Direction direction = Cats.avoid(Pathfinding.getNextMove(ratKingLocation));
 
                             if (direction != null) {
                                 rc.turn(direction);
@@ -497,7 +485,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (canSeeCat()) {
+                    if (Cats.canSeeCat()) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("fleeCat")) {
@@ -509,7 +497,7 @@ public class RobotPlayer {
 
                     if (rc.isMovementReady()) {
                         if (fleeingCatTimer >= 0 || fleeingCatTimer % 2 == 0) {
-                            Direction direction = Pathfinding.getNextMove(targetLocation);
+                            Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
                             if (direction != null) {
                                 rc.turn(direction);
@@ -521,9 +509,9 @@ public class RobotPlayer {
                                 }
                             }
                         } else {
-                            rc.turn(Utils.flip(rc.getDirection()));
+                            rc.turn(Utils.getDirectionTo(Globals.location, Cats.lastSeenLocation));
 
-                            if (!canSeeCat()) {
+                            if (!Cats.canSeeCat()) {
                                 goToState(previousState);
                             }
                         }
