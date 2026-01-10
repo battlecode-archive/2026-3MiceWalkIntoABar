@@ -10,6 +10,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
+import battlecode.common.Team;
 import battlecode.common.UnitType;
 
 public class RobotPlayer {
@@ -665,7 +666,8 @@ public class RobotPlayer {
                     if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
                         goToStateTemporary("fleeCat");
                     }
-                    if((rc.getRoundNum()> 2000-Math.max(Globals.mapWidth, Globals.mapHeight)||rc.getGlobalCheese()<400)&&rc.getRawCheese() > 0){
+                    MapLocation ratKingLocation = Communications.getKingLocation();
+                    if((rc.getRoundNum()> 2000-((rc.getRawCheese()>>6)*3*Math.sqrt(Globals.location.distanceSquaredTo(ratKingLocation)))||rc.getGlobalCheese()<400)&&rc.getRawCheese() > 0){
                         goToState("returnCheese");
                     }
                 } else if (state.equals("returnCheese")) {
@@ -698,8 +700,11 @@ public class RobotPlayer {
                     pickupClosestCheese();
                     Cats.lookForCat();
 
-                    if(rc.canAttack(Cats.lastSeenLocation)){
-                        rc.attack(Cats.lastSeenLocation);
+                    RobotInfo[] cat = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+                    for(int i=0;i<cat.length;i++){
+                        if(rc.canAttack(cat[i].getLocation())){
+                            rc.attack(cat[i].getLocation());
+                        }
                     }
 
                     if (targetLocation.distanceSquaredTo(Globals.location) <= 40 || fleeingCatTimer <= 0) {
