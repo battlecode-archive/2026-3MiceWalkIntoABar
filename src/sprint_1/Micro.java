@@ -10,7 +10,7 @@ import battlecode.common.UnitType;
 
 public class Micro {
     public static final int EXHAUSTION_TIME = 12;
-    public static final int COMBAT_TIME = 3;
+    public static final int COMBAT_TIME = 5;
     public static final int COOLDOWN_TIME = 5;
 
     public static int timer = 0;
@@ -148,8 +148,12 @@ public class Micro {
             }
         }
 
-        if(closestEnemy != null && rc.canTurn()) {
-            rc.turn(Utils.getDirectionTo(Globals.location, closestEnemy.getLocation()));
+        if(rc.canTurn()) {
+            if(closestEnemy != null){
+                rc.turn(Utils.getDirectionTo(Globals.location, closestEnemy.getLocation()));
+            } else {
+                rc.turn(rc.getDirection().rotateLeft().rotateLeft());
+            }
         }
 
         if (rc.canThrowRat()) {
