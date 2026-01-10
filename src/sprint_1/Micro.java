@@ -110,27 +110,25 @@ public class Micro {
         }
 
         if (moveDirection != Direction.CENTER) {
-            if (rc.canTurn() && rc.canMove(moveDirection)) {
-                MapLocation targetSquare = Globals.location.add(moveDirection);
+            boolean dontTurn = false;
 
-                Direction turnForBetterMicro = null;
+            if (rc.canTurn() && rc.canMove(moveDirection)) {
+                MapLocation targetSquare = Globals.location.add(moveDirection);    
 
                 for (RobotInfo info : enemyInfos) {
                     MapLocation enemyLocation = info.getLocation();
 
                     if (enemyLocation.isAdjacentTo(targetSquare)) {
-                        turnForBetterMicro = Utils.getDirectionTo(targetSquare, enemyLocation);
+                        dontTurn = true;
 
                         break;
                     }
                 }
-
-                if (turnForBetterMicro != null) {
-                    rc.turn(turnForBetterMicro);
-                }
             }
 
-            if (rc.canTurn())
+            if(rc.canThrowRat()) dontTurn = true;
+
+            if (!dontTurn && rc.canTurn())
                 rc.turn(moveDirection);
 
             if (rc.canMove(moveDirection))
@@ -150,6 +148,10 @@ public class Micro {
                 closestEnemy = info;
                 closestEnemyDistance = enemyDistance;
             }
+        }
+
+        if(closestEnemy != null && rc.canTurn()) {
+            rc.turn(Utils.getDirectionTo(Globals.location, closestEnemy.getLocation()));
         }
 
         if (rc.canThrowRat()) {
