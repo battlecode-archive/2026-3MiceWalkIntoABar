@@ -166,6 +166,16 @@ public class Micro {
                         Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
                         MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
 
+                        RobotPlayer.BabyController.pickupClosestCheese();
+
+                        if (rc.canAttack(enemyDirectionLocation) && rc.getRawCheese() > 25) {
+                            rc.attack(enemyDirectionLocation, rc.getRawCheese());
+
+                            exhaustTimer = EXHAUSTION_TIME;
+
+                            break;
+                        }
+
                         if (rc.canCarryRat(enemyLocation)) {
                             rc.carryRat(enemyLocation);
 
@@ -175,11 +185,7 @@ public class Micro {
                         }
                         
                         if (rc.canAttack(enemyDirectionLocation)) {
-                            if(rc.getHealth() < 50) {
-                                rc.attack(enemyDirectionLocation, rc.getRawCheese());
-                            } else {
-                                rc.attack(enemyDirectionLocation);
-                            }
+                            rc.attack(enemyDirectionLocation, rc.getRawCheese());
 
                             exhaustTimer = EXHAUSTION_TIME;
 
