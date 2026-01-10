@@ -2,12 +2,10 @@ package sprint_1;
 
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
-import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
-import battlecode.common.TrapType;
 import battlecode.common.UnitType;
 
 public class Micro {
@@ -160,42 +158,6 @@ public class Micro {
             exhaustTimer = EXHAUSTION_TIME;
         } else {
             if (closestEnemy != null) {
-                MapLocation closestEnemyLocation = closestEnemy.getLocation();
-                Direction closestEnemyDirection = Utils.getDirectionTo(Globals.location, closestEnemyLocation);
-
-                MapLocation inFrontOfClosestEnemyLocation = closestEnemyLocation.add(closestEnemy.getDirection());
-                MapLocation towardsEnemyLocation = Globals.location.add(closestEnemyDirection);
-                MapLocation rightEnemyLocation = Globals.location.add(closestEnemyDirection.rotateRight());
-                MapLocation leftEnemyLocation = Globals.location.add(closestEnemyDirection.rotateLeft());
-
-                MapInfo[] mapInfos = rc.senseNearbyMapInfos(Globals.location);
-                int nearbyTrapCount = 0;
-
-                for (MapInfo info : mapInfos) {
-                    if (info.getTrap() == TrapType.RAT_TRAP)
-                        nearbyTrapCount++;
-                }
-
-                if (closestEnemy.getType() != UnitType.RAT_KING && nearbyTrapCount < 2 && rc.getAllCheese() > TRAP_MIN_CHEESE) {
-                    if (rc.canPlaceRatTrap(inFrontOfClosestEnemyLocation)) {
-                        rc.placeRatTrap(inFrontOfClosestEnemyLocation);
-
-                        exhaustTimer = EXHAUSTION_TIME;
-                    } else if (rc.canPlaceRatTrap(towardsEnemyLocation)) {
-                        rc.placeRatTrap(towardsEnemyLocation);
-
-                        exhaustTimer = EXHAUSTION_TIME;
-                    } else if (rc.canPlaceRatTrap(rightEnemyLocation)) {
-                        rc.placeRatTrap(rightEnemyLocation);
-
-                        exhaustTimer = EXHAUSTION_TIME;
-                    } else if (rc.canPlaceRatTrap(leftEnemyLocation)) {
-                        rc.placeRatTrap(leftEnemyLocation);
-
-                        exhaustTimer = EXHAUSTION_TIME;
-                    }
-                }
-
                 for (RobotInfo info : enemyInfos) {
                     MapLocation enemyLocation = info.getLocation();
 
@@ -237,7 +199,7 @@ public class Micro {
         if(cellHeuristics == null) {
             rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer);
         } else {
-            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " NW: " + (int)cellHeuristics[0] + " N: " + (int)cellHeuristics[1] + " NE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " SW: " + (int)cellHeuristics[6] + " S: " + (int)cellHeuristics[7] + " SE: " + (int)cellHeuristics[9]);
+            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9]);
         }
     }
 
@@ -254,7 +216,19 @@ public class Micro {
         int health = Globals.rc.getHealth();
 
         for (RobotInfo info : enemyInfos) {
-            cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 3;
+            MapLocation enemyLocation = info.getLocation();
+
+            cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
+
+            Direction enemyFacing = info.getDirection();
+
+            if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing))) {
+                cellHeuristics[access] += 5;
+            }
+
+            if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing)) && !location.equals(enemyLocation.add(enemyFacing.rotateLeft())) && !location.equals(enemyLocation.add(enemyFacing.rotateRight()))) {
+                cellHeuristics[access] += 30;
+            }
         }
 
         for (RobotInfo info : allyInfos) {
