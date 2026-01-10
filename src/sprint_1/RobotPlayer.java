@@ -10,7 +10,6 @@ import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
-import battlecode.common.Team;
 import battlecode.common.UnitType;
 
 public class RobotPlayer {
@@ -706,12 +705,11 @@ public class RobotPlayer {
                 } else if (state.equals("fleeCat")) {
                     pickupClosestCheese();
                     Cats.lookForCat();
-                    RobotInfo[] cat = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-                    for(int i=0;i<cat.length;i++){
-                        if(rc.canAttack(cat[i].getLocation())){
-                            rc.attack(cat[i].getLocation());
-                        }
+
+                    if(rc.canAttack(Cats.lastSeenLocation)){
+                        rc.attack(Cats.lastSeenLocation);
                     }
+
                     if (targetLocation.distanceSquaredTo(Globals.location) <= 40 || fleeingCatTimer <= 0) {
                         goToState(previousState);
                     }
