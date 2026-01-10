@@ -351,6 +351,7 @@ public class RobotPlayer {
 
             return foundTarget;
         }
+
         public static void pickupClosestCheese() throws GameActionException {
             MapLocation currMapLocation = rc.getLocation();
             MapLocation mapLocation;
@@ -397,19 +398,6 @@ public class RobotPlayer {
 
             mapLocation = currMapLocation.translate(0, -2);
             if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
-
-
-
-            // for (int i = 0; i < mapInfos.length; i++) {
-            //     if (mapInfos[i].getCheeseAmount() > 0 && mapInfos[i].isPassable()) {
-            //         if(rc.canPickUpCheese(mapInfos[i].getMapLocation())){
-            //             rc.pickUpCheese(mapInfos[i].getMapLocation());
-            //             // foundTarget = true;
-            //         }
-            //     }
-            // }
-
-            
         }
 
         public static void emitCheeseSqueak(){
@@ -502,6 +490,7 @@ public class RobotPlayer {
 
                     senseEnvironment();
                     pickupClosestCheese();
+
                     if (rc.isMovementReady()) {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
@@ -523,9 +512,6 @@ public class RobotPlayer {
 
                     Globals.update();
                     pickupClosestCheese();
-                    if(targetClosestCheese() || hearCheeseSqueak()) {
-                        goToState("pickupCheese");
-                    }
 
                     MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
@@ -553,6 +539,12 @@ public class RobotPlayer {
                         int squeak = Communications.generateMineSqueak(cheeseMineLocation);
 
                         rc.squeak(squeak);
+
+                        if(rc.getRawCheese() > 0) {
+                            rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
+
+                            rc.transferCheese(ratKingLocation, rc.getRawCheese());
+                        }
 
                         goToState("locateCheese");
                     }
