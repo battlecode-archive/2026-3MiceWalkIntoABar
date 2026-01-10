@@ -298,7 +298,7 @@ public class RobotPlayer {
                     MapLocation location = new MapLocation(Globals.mapWidth - Globals.location.x,
                         Globals.mapHeight - Globals.location.y).translate(random.nextInt(30) - 15, random.nextInt(30) - 15);
 
-                        if(!rc.onTheMap(targetLocation)) {
+                        if(!rc.onTheMap(location)) {
                             return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
                         }
 
