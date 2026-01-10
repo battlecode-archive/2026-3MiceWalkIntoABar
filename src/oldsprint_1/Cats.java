@@ -1,0 +1,84 @@
+package oldsprint_1;
+
+import battlecode.common.Direction;
+import battlecode.common.GameActionException;
+import battlecode.common.MapLocation;
+import battlecode.common.RobotInfo;
+import battlecode.common.Team;
+
+public class Cats {
+    public static MapLocation lastSeenLocation;
+    public static int seenTimer = 0;
+
+    public static boolean canSeeCat() throws GameActionException {
+        RobotInfo[] cats = Globals.rc.senseNearbyRobots(-1, Team.NEUTRAL);
+
+        if(cats.length > 0) {
+            seeCat(cats[0].getLocation());
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public static void lookForCat() throws GameActionException {
+        RobotInfo[] cats = Globals.rc.senseNearbyRobots(-1, Team.NEUTRAL);
+
+        if(cats.length > 0) {
+            seeCat(cats[0].getLocation());
+        }
+    }
+
+    public static void tick() {
+        seenTimer--;
+
+        if(seenTimer <= 0) {
+            lastSeenLocation = null;
+        }
+    }
+
+    public static void seeCat(MapLocation location) {
+        Cats.lastSeenLocation = location;
+        seenTimer = 20;
+    }
+
+    public static Direction avoid(Direction direction) throws GameActionException {
+        if(direction == null) return null;
+        if(direction == Direction.CENTER) return null;
+
+        if(Cats.lastSeenLocation != null) {
+            int catDistance = Utils.manhatanDistance(Globals.location, Cats.lastSeenLocation);
+
+            if(catDistance < 6) {
+                Globals.rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 255, 255, 255);
+
+                Direction right = direction.rotateRight().rotateRight();
+
+                Direction catDireciton = Utils.getDirectionTo(Globals.location, lastSeenLocation);
+                
+                int dot = right.dx * catDireciton.dx + right.dy * catDireciton.dy;
+
+                Globals.rc.setIndicatorLine(Globals.location, Globals.location.add(right), 0, 0, 255);
+
+                MapLocation leftLocation = Globals.location.add(direction.rotateLeft());
+
+                if(dot > 0 && Globals.rc.canSenseLocation(leftLocation) && Globals.rc.sensePassability(leftLocation)) {
+                    Globals.rc.setIndicatorLine(Globals.location, Globals.location.add(catDireciton), 0, 255, 0);
+
+                    return direction.rotateLeft();
+                }
+
+                MapLocation rightLocation = Globals.location.add(direction.rotateRight());
+
+                if(dot < 0 && Globals.rc.canSenseLocation(rightLocation) && Globals.rc.sensePassability(rightLocation)) {
+                    Globals.rc.setIndicatorLine(Globals.location, Globals.location.add(catDireciton), 255, 0, 0);
+
+                    return direction.rotateRight();
+                }
+            }
+        }
+
+        return direction;
+    }
+}
