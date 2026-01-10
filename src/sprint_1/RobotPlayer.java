@@ -297,7 +297,7 @@ public class RobotPlayer {
 
         private static void enterState(String newState) {
             if (newState.equals("explore")) {
-                if(random.nextInt(2) == 0 || rc.getRoundNum() < 25) {
+                if(random.nextInt(3) == 0 || rc.getRoundNum() < 25) {
                     targetLocation = new MapLocation(Globals.mapWidth - Globals.location.x,
                         Globals.mapHeight - Globals.location.y).translate(random.nextInt(30) - 15, random.nextInt(30) - 15);
 
