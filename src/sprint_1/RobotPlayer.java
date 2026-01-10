@@ -308,6 +308,8 @@ public class RobotPlayer {
         }
 
         private static void attemptPlaceRatTrapNearby() throws GameActionException {
+            if(rc.getGlobalCheese() < TRAP_MIN_CHEESE) return;
+
             if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTH))) {
                 if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTHWEST))) {
                     if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTHEAST))) {
