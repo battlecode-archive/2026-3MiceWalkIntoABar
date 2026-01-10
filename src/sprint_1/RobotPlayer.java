@@ -258,6 +258,8 @@ public class RobotPlayer {
 
         public static boolean ecoOnly = false;
 
+        public static boolean lookLeft = false;
+
         private static MapLocation getRandomMinePosition() {
             int nMines = Communications.getMineCount();
 
@@ -438,6 +440,40 @@ public class RobotPlayer {
             return false;
         }
 
+        public static void moveSmart(Direction direction) throws GameActionException {
+            if (direction != null) {
+                if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
+
+                if (rc.canMove(direction)) {
+                    rc.move(direction);
+                } else {
+                    Map.update(Globals.location.add(direction), false);
+                }
+
+                if(rc.canTurn()) {
+                    if(lookLeft) {
+                        rc.turn(direction.rotateLeft().rotateLeft());
+                    } else {
+                        rc.turn(direction.rotateRight().rotateRight());
+                    }
+
+                    lookLeft = !lookLeft;
+                }
+            }
+        }
+
+        public static void moveDumb(Direction direction) throws GameActionException {
+            if (direction != null) {
+                if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
+
+                if (rc.canMove(direction)) {
+                    rc.move(direction);
+                } else {
+                    Map.update(Globals.location.add(direction), false);
+                }
+            }
+        }
+
         public static void run(RobotController rc) throws GameActionException {
             BabyController.rc = rc;
 
@@ -502,15 +538,7 @@ public class RobotPlayer {
                                     random.nextInt(Globals.mapHeight));
                         }
 
-                        if (direction != null) {
-                            if(rc.canTurn(direction)) rc.turn(direction);
-
-                            if (rc.canMove(direction)) {
-                                rc.move(direction);
-                            } else {
-                                Map.update(Globals.location.add(direction), false);
-                            }
-                        }
+                        moveSmart(direction);   
                     }
 
                     Globals.update();
@@ -557,15 +585,7 @@ public class RobotPlayer {
                     if (rc.isMovementReady()) {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(ratKingLocation));
 
-                        if (direction != null) {
-                            if(rc.canTurn(direction)) rc.turn(direction);
-
-                            if (rc.canMove(direction)) {
-                                rc.move(direction);
-                            } else {
-                                Map.update(Globals.location.add(direction), false);
-                            }
-                        }
+                        moveDumb(direction);
                     }
 
                     if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
@@ -585,19 +605,12 @@ public class RobotPlayer {
                             }
                         }
 
-                        if (direction != null) {
-                            if(rc.canTurn(direction)) rc.turn(direction);
-
-                            if (rc.canMove(direction)) {
-                                rc.move(direction);
-                            } else {
-                                Map.update(Globals.location.add(direction), false);
-                            }
-                        }
+                        moveSmart(direction);   
                     }
 
                     Globals.update();
                     pickupClosestCheese();
+                    
                     if(targetClosestCheese() || hearCheeseSqueak()) {
                         goToState("pickupCheese");
                     } else if (Globals.location.equals(targetLocation)) {
@@ -625,15 +638,7 @@ public class RobotPlayer {
                             }
                         }
 
-                        if (direction != null) {
-                            if(rc.canTurn(direction)) rc.turn(direction);
-
-                            if (rc.canMove(direction)) {
-                                rc.move(direction);
-                            } else {
-                                Map.update(Globals.location.add(direction), false);
-                            }
-                        }
+                        moveDumb(direction);
                     }
                     pickupClosestCheese();
                     Globals.update();
@@ -682,15 +687,7 @@ public class RobotPlayer {
                         if(rc.isMovementReady()) {
                             Direction direction = Cats.avoid(Pathfinding.getNextMove(ratKingLocation));
 
-                            if (direction != null) {
-                                if(rc.canTurn(direction)) rc.turn(direction);
-
-                                if (rc.canMove(direction)) {
-                                    rc.move(direction);
-                                } else {
-                                    Map.update(Globals.location.add(direction), false);
-                                }
-                            }
+                            moveDumb(direction);
                         }
                     }
                     pickupClosestCheese();
@@ -714,15 +711,7 @@ public class RobotPlayer {
                     if (rc.isMovementReady()) {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
-                        if (direction != null) {
-                            if(rc.canTurn(direction)) rc.turn(direction);
-
-                            if (rc.canMove(direction)) {
-                                rc.move(direction);
-                            } else {
-                                Map.update(Globals.location.add(direction), false);
-                            }
-                        }
+                        moveSmart(direction);
                     }
 
                     rc.squeak(Communications.generateCatSqueak(Cats.lastSeenLocation));
