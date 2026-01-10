@@ -1,6 +1,7 @@
 package sprint_1;
 
 import battlecode.common.Direction;
+import battlecode.common.GameConstants;
 import battlecode.common.MapLocation;
 
 
@@ -10,7 +11,7 @@ public class Utils {
     }
 
     public static boolean nearRatKing(MapLocation location, MapLocation ratKingLocation) {
-        return Math.abs(ratKingLocation.x - location.x) <= 2 && Math.abs(ratKingLocation.y - location.y) <= 2;
+        return location.distanceSquaredTo(ratKingLocation)<GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED;
     }
 
     public static Direction getDirectionTo(MapLocation from, MapLocation to) {
