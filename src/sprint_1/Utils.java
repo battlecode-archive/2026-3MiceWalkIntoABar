@@ -113,4 +113,8 @@ public class Utils {
 
         return Direction.CENTER;
     }
+
+    public static MapLocation clampOnMap(MapLocation location) {
+        return new MapLocation(Math.clamp(location.x, 0, Globals.mapWidth - 1), Math.clamp(location.y, 0, Globals.mapHeight - 1));
+    }
 }

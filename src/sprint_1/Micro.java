@@ -383,8 +383,6 @@ public class Micro {
             if (rc.canTurn())
                 rc.turn(moveDirection);
 
-            System.out.println(moveDirection + " " + rc.canMove(moveDirection));
-
             if (rc.canMove(moveDirection))
                 rc.move(moveDirection);
         }

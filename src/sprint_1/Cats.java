@@ -40,6 +40,7 @@ public class Cats {
 
     public static void seeCat(MapLocation location) {
         Cats.lastSeenLocation = location;
+        
         seenTimer = 20;
     }
 

@@ -483,6 +483,22 @@ public class RobotPlayer {
             }
         }
 
+        public static void moveSmartFleeing(Direction direction) throws GameActionException {
+            if (direction != null) {
+                if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
+
+                if (rc.canMove(direction)) {
+                    rc.move(direction);
+                } else {
+                    Map.update(Globals.location.add(direction), false);
+                }
+
+                if(rc.canTurn()) {
+                    rc.turn(direction.opposite());
+                }
+            }
+        }
+
         public static void moveDumb(Direction direction) throws GameActionException {
             if (direction != null) {
                 if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
@@ -717,27 +733,25 @@ public class RobotPlayer {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("fleeCat")) {
-                    pickupClosestCheese();
                     Cats.lookForCat();
 
-                    RobotInfo[] cat = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-                    for(int i=0;i<cat.length;i++){
-                        if(rc.canAttack(cat[i].getLocation())){
-                            rc.attack(cat[i].getLocation());
-                        }
-                    }
+                    rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 255, 0, 0);
 
-                    if (targetLocation.distanceSquaredTo(Globals.location) <= 40 || fleeingCatTimer <= 0) {
+                    targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate((Globals.location.x - Cats.lastSeenLocation.x) * 10, (Globals.location.y - Cats.lastSeenLocation.y) * 10));
+
+                    if (fleeingCatTimer <= 0) {
                         goToState(previousState);
                     }
 
                     senseEnvironment();
-                    pickupClosestCheese();
+
                     if (rc.isMovementReady()) {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
-                        moveSmart(direction);
+                        moveSmartFleeing(direction);
                     }
+
+                    Cats.lookForCat();
 
                     rc.squeak(Communications.generateCatSqueak(Cats.lastSeenLocation));
 
