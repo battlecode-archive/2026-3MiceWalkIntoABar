@@ -265,7 +265,7 @@ public class RobotPlayer {
 
     public class BabyController {
         private static final int RETURN_CHEESE_AMOUNT = 80;
-        public static final int TRAP_MIN_CHEESE = 300;
+        public static final int TRAP_MIN_CHEESE = 600;
 
         public static Random random = new Random();
         public static String state = "explore"; // Current state of the rate
@@ -279,6 +279,8 @@ public class RobotPlayer {
         public static RobotController rc;
 
         public static int fleeingCatTimer = 0;
+        public static int justFleedCatTimer = 0;
+        public static int refleeingCat = 0;
 
         public static boolean ecoOnly = false;
 
@@ -372,6 +374,12 @@ public class RobotPlayer {
                         Globals.mapHeight - spawnLocation.y);
 
                 fleeingCatTimer = 5;
+
+                if(justFleedCatTimer > 0) {
+                    refleeingCat++;
+                } else {
+                    refleeingCat = 0;
+                }
             }
         }
 
@@ -686,7 +694,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
+                    if (Cats.canSeeCat() && refleeingCat <= 1) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("communicateCheeseMineLocation")) {
@@ -714,7 +722,7 @@ public class RobotPlayer {
                         moveDumb(direction);
                     }
 
-                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
+                    if (Cats.canSeeCat() && refleeingCat <= 1) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("locateCheese")) {
@@ -748,7 +756,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
+                    if (Cats.canSeeCat() && refleeingCat <= 1) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if(state.equals("pickupCheese")) {
@@ -785,7 +793,7 @@ public class RobotPlayer {
                         attemptPlaceRatTrapNearby();
                     }
 
-                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
+                    if (Cats.canSeeCat() && refleeingCat <= 1) {
                         goToStateTemporary("fleeCat");
                     }
 
@@ -819,7 +827,7 @@ public class RobotPlayer {
 
                     if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
+                    if (Cats.canSeeCat() && refleeingCat <= 1) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("fleeCat")) {
@@ -830,6 +838,8 @@ public class RobotPlayer {
                     targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate((Globals.location.x - Cats.lastSeenLocation.x) * 10, (Globals.location.y - Cats.lastSeenLocation.y) * 10));
 
                     if (fleeingCatTimer <= 0) {
+                        justFleedCatTimer = 6;
+
                         goToState(previousState);
                     }
 
@@ -846,6 +856,10 @@ public class RobotPlayer {
                     rc.squeak(Communications.generateCatSqueak(Cats.lastSeenLocation));
 
                     fleeingCatTimer--;
+                }
+
+                if(!state.equals("fleeCat")) {
+                    justFleedCatTimer--;
                 }
 
                 if (Micro.inMicro()) {
