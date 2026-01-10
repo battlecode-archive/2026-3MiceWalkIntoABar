@@ -198,7 +198,7 @@ public class RobotPlayer {
                     trySpawnOptimized(direction);
                 }
 
-                int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
+                int targetMiceCount = 8 + rc.getGlobalCheese() / (200);
 
                 if (rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100) || catInfos.length > 0) {
                             
@@ -735,7 +735,7 @@ public class RobotPlayer {
 
                     if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                    if(rc.getRawCheese() >= 0) {
+                    if(rc.getRawCheese() >= 40) {
                             goToState("returnCheese");
                     } else {
                         if(rc.canSenseLocation(targetLocation) && rc.senseMapInfo(targetLocation).getCheeseAmount() == 0) {
@@ -744,7 +744,7 @@ public class RobotPlayer {
                         } else if (Globals.location.equals(targetLocation)) {
                             if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                            if(rc.getRawCheese() >= 0) {
+                            if(rc.getRawCheese() >= 40) {
                                 goToState("returnCheese");
                             } else {
                                 goToState("locateCheese");
@@ -753,6 +753,7 @@ public class RobotPlayer {
                     }
 
                     if (Cats.canSeeCat() && Cats.lastSeenLocation != null && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 16 && refleeingCat <= 1) {
+
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("returnCheese")) {
