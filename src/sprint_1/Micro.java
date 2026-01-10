@@ -15,6 +15,8 @@ public class Micro {
     public static final int COMBAT_TIME = 2;
     public static final int COOLDOWN_TIME = 5;
 
+    public static final int TRAP_MIN_CHEESE = 800;
+
     public static int timer = 0;
     public static int exhaustTimer = 0;
     public static int cooldownTimer = 0;
@@ -174,7 +176,7 @@ public class Micro {
                             nearbyTrapCount++;
                     }
 
-                    if (closestEnemy.getType() != UnitType.RAT_KING && nearbyTrapCount < 2 && rc.getAllCheese() > 500) {
+                    if (closestEnemy.getType() != UnitType.RAT_KING && nearbyTrapCount < 2 && rc.getAllCheese() > TRAP_MIN_CHEESE) {
                         if (rc.canPlaceRatTrap(inFrontOfClosestEnemyLocation)) {
                             rc.placeRatTrap(inFrontOfClosestEnemyLocation);
 
@@ -231,7 +233,11 @@ public class Micro {
             timer = 0;
         }
 
-        rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " NW: " + (int)cellHeuristics[0] + " N: " + (int)cellHeuristics[1] + " NE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " SW: " + (int)cellHeuristics[6] + " S: " + (int)cellHeuristics[7] + " SE: " + (int)cellHeuristics[9]);
+        if(cellHeuristics == null) {
+            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer);
+        } else {
+            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " NW: " + (int)cellHeuristics[0] + " N: " + (int)cellHeuristics[1] + " NE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " SW: " + (int)cellHeuristics[6] + " S: " + (int)cellHeuristics[7] + " SE: " + (int)cellHeuristics[9]);
+        }
     }
 
     private static void updateMicroAt(int dx, int dy) throws GameActionException {
