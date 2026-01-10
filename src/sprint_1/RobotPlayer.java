@@ -713,7 +713,7 @@ public class RobotPlayer {
                         targetLocation = getLookForCheeseLocation();
                     }
 
-                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 16 && refleeingCat <= 1) {
+                    if (Cats.canSeeCat() && Cats.lastSeenLocation != null && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 16 && refleeingCat <= 1) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if(state.equals("pickupCheese")) {
@@ -752,7 +752,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 16 && refleeingCat <= 1) {
+                    if (Cats.canSeeCat() && Cats.lastSeenLocation != null && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 16 && refleeingCat <= 1) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("returnCheese")) {
@@ -792,15 +792,17 @@ public class RobotPlayer {
 
                     if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                    if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 16 && refleeingCat <= 1) {
+                    if (Cats.canSeeCat() && Cats.lastSeenLocation != null && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 16 && refleeingCat <= 1) {
                         goToStateTemporary("fleeCat");
                     }
                 } else if (state.equals("fleeCat")) {
                     Cats.lookForCat();
 
-                    rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 255, 0, 0);
+                    if(Cats.lastSeenLocation != null) {
+                        rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 255, 0, 0);
 
-                    targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate((Globals.location.x - Cats.lastSeenLocation.x) * 10, (Globals.location.y - Cats.lastSeenLocation.y) * 10));
+                        targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate((Globals.location.x - Cats.lastSeenLocation.x) * 10, (Globals.location.y - Cats.lastSeenLocation.y) * 10));
+                    }
 
                     if (fleeingCatTimer <= 0) {
                         justFleedCatTimer = 6;
