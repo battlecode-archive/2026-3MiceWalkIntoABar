@@ -210,8 +210,10 @@ public class Micro {
                             exhaustTimer = EXHAUSTION_TIME;
 
                             break;
-                        } else if (rc.canAttack(enemyDirectionLocation)) {
-                            rc.attack(enemyDirectionLocation);
+                        }
+                        
+                        if (rc.canAttack(enemyDirectionLocation)) {
+                            rc.attack(enemyDirectionLocation, rc.getRawCheese());
 
                             exhaustTimer = EXHAUSTION_TIME;
 
