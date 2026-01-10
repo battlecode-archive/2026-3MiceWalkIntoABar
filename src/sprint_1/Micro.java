@@ -10,7 +10,7 @@ import battlecode.common.UnitType;
 
 public class Micro {
     public static final int EXHAUSTION_TIME = 12;
-    public static final int COMBAT_TIME = 2;
+    public static final int COMBAT_TIME = 3;
     public static final int COOLDOWN_TIME = 5;
 
     public static final int TRAP_MIN_CHEESE = 800;
