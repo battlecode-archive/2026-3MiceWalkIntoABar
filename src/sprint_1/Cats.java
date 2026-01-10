@@ -58,12 +58,12 @@ public class Cats {
                 
                 int dot = right.dx * catDireciton.dx + right.dy * catDireciton.dy;
 
-                Globals.rc.setIndicatorLine(Globals.location, Globals.location.add(right), 0, 0, 255);
+                if(Globals.rc.onTheMap(Globals.location.add(right))) Globals.rc.setIndicatorLine(Globals.location, Globals.location.add(right), 0, 0, 255);
 
                 MapLocation leftLocation = Globals.location.add(direction.rotateLeft());
 
                 if(dot > 0 && Globals.rc.canSenseLocation(leftLocation) && Globals.rc.sensePassability(leftLocation)) {
-                    Globals.rc.setIndicatorLine(Globals.location, Globals.location.add(catDireciton), 0, 255, 0);
+                    if(Globals.rc.onTheMap(Globals.location.add(catDireciton))) Globals.rc.setIndicatorLine(Globals.location, Globals.location.add(catDireciton), 0, 255, 0);
 
                     return direction.rotateLeft();
                 }
@@ -71,7 +71,7 @@ public class Cats {
                 MapLocation rightLocation = Globals.location.add(direction.rotateRight());
 
                 if(dot < 0 && Globals.rc.canSenseLocation(rightLocation) && Globals.rc.sensePassability(rightLocation)) {
-                    Globals.rc.setIndicatorLine(Globals.location, Globals.location.add(catDireciton), 255, 0, 0);
+                    if(Globals.rc.onTheMap(Globals.location.add(catDireciton))) Globals.rc.setIndicatorLine(Globals.location, Globals.location.add(catDireciton), 255, 0, 0);
 
                     return direction.rotateRight();
                 }
