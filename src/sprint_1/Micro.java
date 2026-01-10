@@ -52,180 +52,178 @@ public class Micro {
         timer--;
         exhaustTimer--;
 
-        if (rc.isMovementReady()) {
-            allyInfos = rc.senseNearbyRobots(-1, Globals.allyTeam);
+        allyInfos = rc.senseNearbyRobots(-1, Globals.allyTeam);
 
-            cellHeuristics = Constants.nullString4096.toCharArray();
+        cellHeuristics = Constants.nullString4096.toCharArray();
 
-            updateMicroAt(-1, 0);
-            updateMicroAt(-1, 1);
-            updateMicroAt(-1, -1);
+        updateMicroAt(-1, 0);
+        updateMicroAt(-1, 1);
+        updateMicroAt(-1, -1);
 
-            updateMicroAt(0, 0);
-            updateMicroAt(0, 1);
-            updateMicroAt(0, -1);
+        updateMicroAt(0, 0);
+        updateMicroAt(0, 1);
+        updateMicroAt(0, -1);
 
-            updateMicroAt(1, 0);
-            updateMicroAt(1, 1);
-            updateMicroAt(1, -1);
+        updateMicroAt(1, 0);
+        updateMicroAt(1, 1);
+        updateMicroAt(1, -1);
 
-            int value = cellHeuristics[4];
-            Direction moveDirection = Direction.CENTER;
+        int value = cellHeuristics[4];
+        Direction moveDirection = Direction.CENTER;
 
-            if (cellHeuristics[0] > value) {
-                value = cellHeuristics[0];
-                moveDirection = Direction.SOUTHWEST;
+        if (cellHeuristics[0] > value) {
+            value = cellHeuristics[0];
+            moveDirection = Direction.SOUTHWEST;
+        }
+
+        if (cellHeuristics[1] > value) {
+            value = cellHeuristics[1];
+            moveDirection = Direction.SOUTH;
+        }
+
+        if (cellHeuristics[2] > value) {
+            value = cellHeuristics[2];
+            moveDirection = Direction.SOUTHEAST;
+        }
+
+        if (cellHeuristics[3] > value) {
+            value = cellHeuristics[3];
+            moveDirection = Direction.WEST;
+        }
+
+        if (cellHeuristics[5] > value) {
+            value = cellHeuristics[5];
+            moveDirection = Direction.EAST;
+        }
+
+        if (cellHeuristics[6] > value) {
+            value = cellHeuristics[6];
+            moveDirection = Direction.NORTHWEST;
+        }
+
+        if (cellHeuristics[7] > value) {
+            value = cellHeuristics[7];
+            moveDirection = Direction.NORTH;
+        }
+
+        if (cellHeuristics[8] > value) {
+            value = cellHeuristics[8];
+            moveDirection = Direction.NORTHEAST;
+        }
+
+        if (moveDirection != Direction.CENTER) {
+            if (rc.canTurn() && rc.canMove(moveDirection)) {
+                MapLocation targetSquare = Globals.location.add(moveDirection);
+
+                Direction turnForBetterMicro = null;
+
+                for (RobotInfo info : enemyInfos) {
+                    MapLocation enemyLocation = info.getLocation();
+
+                    if (enemyLocation.isAdjacentTo(targetSquare)) {
+                        turnForBetterMicro = Utils.getDirectionTo(targetSquare, enemyLocation);
+
+                        break;
+                    }
+                }
+
+                if (turnForBetterMicro != null) {
+                    rc.turn(turnForBetterMicro);
+                }
             }
 
-            if (cellHeuristics[1] > value) {
-                value = cellHeuristics[1];
-                moveDirection = Direction.SOUTH;
+            if (rc.canTurn())
+                rc.turn(moveDirection);
+
+            if (rc.canMove(moveDirection))
+                rc.move(moveDirection);
+        }
+
+        Globals.update();
+
+        RobotInfo closestEnemy = null;
+        int closestEnemyDistance = 0;
+
+        for (RobotInfo info : enemyInfos) {
+            MapLocation enemyLocation = info.getLocation();
+            int enemyDistance = Globals.location.distanceSquaredTo(enemyLocation);
+
+            if (closestEnemy == null || enemyDistance < closestEnemyDistance) {
+                closestEnemy = info;
+                closestEnemyDistance = enemyDistance;
             }
+        }
 
-            if (cellHeuristics[2] > value) {
-                value = cellHeuristics[2];
-                moveDirection = Direction.SOUTHEAST;
-            }
+        if (rc.canThrowRat()) {
+            rc.throwRat();
 
-            if (cellHeuristics[3] > value) {
-                value = cellHeuristics[3];
-                moveDirection = Direction.WEST;
-            }
+            exhaustTimer = EXHAUSTION_TIME;
+        } else {
+            if (closestEnemy != null) {
+                MapLocation closestEnemyLocation = closestEnemy.getLocation();
+                Direction closestEnemyDirection = Utils.getDirectionTo(Globals.location, closestEnemyLocation);
 
-            if (cellHeuristics[5] > value) {
-                value = cellHeuristics[5];
-                moveDirection = Direction.EAST;
-            }
+                MapLocation inFrontOfClosestEnemyLocation = closestEnemyLocation.add(closestEnemy.getDirection());
+                MapLocation towardsEnemyLocation = Globals.location.add(closestEnemyDirection);
+                MapLocation rightEnemyLocation = Globals.location.add(closestEnemyDirection.rotateRight());
+                MapLocation leftEnemyLocation = Globals.location.add(closestEnemyDirection.rotateLeft());
 
-            if (cellHeuristics[6] > value) {
-                value = cellHeuristics[6];
-                moveDirection = Direction.NORTHWEST;
-            }
+                MapInfo[] mapInfos = rc.senseNearbyMapInfos(Globals.location);
+                int nearbyTrapCount = 0;
 
-            if (cellHeuristics[7] > value) {
-                value = cellHeuristics[7];
-                moveDirection = Direction.NORTH;
-            }
+                for (MapInfo info : mapInfos) {
+                    if (info.getTrap() == TrapType.RAT_TRAP)
+                        nearbyTrapCount++;
+                }
 
-            if (cellHeuristics[8] > value) {
-                value = cellHeuristics[8];
-                moveDirection = Direction.NORTHEAST;
-            }
+                if (closestEnemy.getType() != UnitType.RAT_KING && nearbyTrapCount < 2 && rc.getAllCheese() > TRAP_MIN_CHEESE) {
+                    if (rc.canPlaceRatTrap(inFrontOfClosestEnemyLocation)) {
+                        rc.placeRatTrap(inFrontOfClosestEnemyLocation);
 
-            if (moveDirection != Direction.CENTER) {
-                if (rc.canTurn() && rc.canMove(moveDirection)) {
-                    MapLocation targetSquare = Globals.location.add(moveDirection);
+                        exhaustTimer = EXHAUSTION_TIME;
+                    } else if (rc.canPlaceRatTrap(towardsEnemyLocation)) {
+                        rc.placeRatTrap(towardsEnemyLocation);
 
-                    Direction turnForBetterMicro = null;
+                        exhaustTimer = EXHAUSTION_TIME;
+                    } else if (rc.canPlaceRatTrap(rightEnemyLocation)) {
+                        rc.placeRatTrap(rightEnemyLocation);
 
-                    for (RobotInfo info : enemyInfos) {
-                        MapLocation enemyLocation = info.getLocation();
+                        exhaustTimer = EXHAUSTION_TIME;
+                    } else if (rc.canPlaceRatTrap(leftEnemyLocation)) {
+                        rc.placeRatTrap(leftEnemyLocation);
 
-                        if (enemyLocation.isAdjacentTo(targetSquare)) {
-                            turnForBetterMicro = Utils.getDirectionTo(targetSquare, enemyLocation);
+                        exhaustTimer = EXHAUSTION_TIME;
+                    }
+                }
+
+                for (RobotInfo info : enemyInfos) {
+                    MapLocation enemyLocation = info.getLocation();
+
+                    if (enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING
+                            && Utils.nearRatKing(Globals.location, enemyLocation))) {
+                        Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
+                        MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
+
+                        if (rc.canCarryRat(enemyLocation)) {
+                            rc.carryRat(enemyLocation);
+
+                            exhaustTimer = EXHAUSTION_TIME;
+
+                            break;
+                        } else if (rc.canAttack(enemyDirectionLocation)) {
+                            rc.attack(enemyDirectionLocation);
+
+                            exhaustTimer = EXHAUSTION_TIME;
 
                             break;
                         }
                     }
-
-                    if (turnForBetterMicro != null) {
-                        rc.turn(turnForBetterMicro);
-                    }
-                }
-
-                if (rc.canTurn())
-                    rc.turn(moveDirection);
-
-                if (rc.canMove(moveDirection))
-                    rc.move(moveDirection);
-            }
-
-            Globals.update();
-
-            RobotInfo closestEnemy = null;
-            int closestEnemyDistance = 0;
-
-            for (RobotInfo info : enemyInfos) {
-                MapLocation enemyLocation = info.getLocation();
-                int enemyDistance = Globals.location.distanceSquaredTo(enemyLocation);
-
-                if (closestEnemy == null || enemyDistance < closestEnemyDistance) {
-                    closestEnemy = info;
-                    closestEnemyDistance = enemyDistance;
                 }
             }
+        }
 
-            if (rc.canThrowRat()) {
-                rc.throwRat();
-
-                exhaustTimer = EXHAUSTION_TIME;
-            } else {
-                if (closestEnemy != null) {
-                    MapLocation closestEnemyLocation = closestEnemy.getLocation();
-                    Direction closestEnemyDirection = Utils.getDirectionTo(Globals.location, closestEnemyLocation);
-
-                    MapLocation inFrontOfClosestEnemyLocation = closestEnemyLocation.add(closestEnemy.getDirection());
-                    MapLocation towardsEnemyLocation = Globals.location.add(closestEnemyDirection);
-                    MapLocation rightEnemyLocation = Globals.location.add(closestEnemyDirection.rotateRight());
-                    MapLocation leftEnemyLocation = Globals.location.add(closestEnemyDirection.rotateLeft());
-
-                    MapInfo[] mapInfos = rc.senseNearbyMapInfos(Globals.location);
-                    int nearbyTrapCount = 0;
-
-                    for (MapInfo info : mapInfos) {
-                        if (info.getTrap() == TrapType.RAT_TRAP)
-                            nearbyTrapCount++;
-                    }
-
-                    if (closestEnemy.getType() != UnitType.RAT_KING && nearbyTrapCount < 2 && rc.getAllCheese() > TRAP_MIN_CHEESE) {
-                        if (rc.canPlaceRatTrap(inFrontOfClosestEnemyLocation)) {
-                            rc.placeRatTrap(inFrontOfClosestEnemyLocation);
-
-                            exhaustTimer = EXHAUSTION_TIME;
-                        } else if (rc.canPlaceRatTrap(towardsEnemyLocation)) {
-                            rc.placeRatTrap(towardsEnemyLocation);
-
-                            exhaustTimer = EXHAUSTION_TIME;
-                        } else if (rc.canPlaceRatTrap(rightEnemyLocation)) {
-                            rc.placeRatTrap(rightEnemyLocation);
-
-                            exhaustTimer = EXHAUSTION_TIME;
-                        } else if (rc.canPlaceRatTrap(leftEnemyLocation)) {
-                            rc.placeRatTrap(leftEnemyLocation);
-
-                            exhaustTimer = EXHAUSTION_TIME;
-                        }
-                    }
-
-                    for (RobotInfo info : enemyInfos) {
-                        MapLocation enemyLocation = info.getLocation();
-
-                        if (enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING
-                                && Utils.nearRatKing(Globals.location, enemyLocation))) {
-                            Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
-                            MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
-
-                            if (rc.canCarryRat(enemyLocation)) {
-                                rc.carryRat(enemyLocation);
-
-                                exhaustTimer = EXHAUSTION_TIME;
-
-                                break;
-                            } else if (rc.canAttack(enemyDirectionLocation)) {
-                                rc.attack(enemyDirectionLocation);
-
-                                exhaustTimer = EXHAUSTION_TIME;
-
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            if(closestEnemy != null) {
-                rc.squeak(Communications.generateMicroSqueak(closestEnemy.getLocation()));
-            }
+        if(closestEnemy != null) {
+            rc.squeak(Communications.generateMicroSqueak(closestEnemy.getLocation()));
         }
 
         if(exhaustTimer <= 0) {
