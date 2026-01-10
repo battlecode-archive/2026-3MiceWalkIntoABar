@@ -293,7 +293,7 @@ public class RobotPlayer {
         private static MapLocation getLookForCheeseLocation() {
             int mineCount = Communications.getMineCount();
 
-            if(mineCount == 0 || random.nextInt(mineCount) == 0) {
+            if(mineCount <= 2 || random.nextInt(mineCount * 2) == 0) {
                 if(random.nextInt(3) == 0) {
                     MapLocation location = new MapLocation(Globals.mapWidth - Globals.location.x,
                         Globals.mapHeight - Globals.location.y).translate(random.nextInt(30) - 15, random.nextInt(30) - 15);

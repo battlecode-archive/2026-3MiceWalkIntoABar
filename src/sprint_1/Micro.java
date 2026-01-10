@@ -160,41 +160,35 @@ public class Micro {
             rc.throwRat();
 
             exhaustTimer = EXHAUSTION_TIME;
-        } else {
-            if (closestEnemy != null) {
-                for (RobotInfo info : enemyInfos) {
-                    MapLocation enemyLocation = info.getLocation();
+        }
 
-                    if (enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING
-                            && Utils.nearRatKing(Globals.location, enemyLocation))) {
-                        Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
-                        MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
+        if (closestEnemy != null) {
+            for (RobotInfo info : enemyInfos) {
+                MapLocation enemyLocation = info.getLocation();
 
-                        RobotPlayer.BabyController.pickupClosestCheese();
+                if (enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING
+                        && Utils.nearRatKing(Globals.location, enemyLocation))) {
+                    Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
+                    MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
 
-                        if (rc.canAttack(enemyDirectionLocation) && rc.getRawCheese() > 25) {
-                            rc.attack(enemyDirectionLocation, rc.getRawCheese());
+                    RobotPlayer.BabyController.pickupClosestCheese();
 
-                            exhaustTimer = EXHAUSTION_TIME;
+                    if (rc.canCarryRat(enemyLocation)) {
+                        rc.carryRat(enemyLocation);
 
-                            break;
-                        }
+                        exhaustTimer = EXHAUSTION_TIME;
+                    }
 
-                        if (rc.canCarryRat(enemyLocation)) {
-                            rc.carryRat(enemyLocation);
+                    if (rc.canThrowRat()) {
+                        rc.throwRat();
 
-                            exhaustTimer = EXHAUSTION_TIME;
+                        exhaustTimer = EXHAUSTION_TIME;
+                    }
 
-                            break;
-                        }
-                        
-                        if (rc.canAttack(enemyDirectionLocation)) {
-                            rc.attack(enemyDirectionLocation, rc.getRawCheese());
+                    if (rc.canAttack(enemyDirectionLocation)) {
+                        rc.attack(enemyDirectionLocation, rc.getRawCheese());
 
-                            exhaustTimer = EXHAUSTION_TIME;
-
-                            break;
-                        }
+                        exhaustTimer = EXHAUSTION_TIME;
                     }
                 }
             }
@@ -390,39 +384,43 @@ public class Micro {
             rc.turn(Utils.getDirectionTo(Globals.location, closestEnemy.getLocation()));
         }
 
+        if(closestEnemy == null) {
+            timer = 0;
+        }
+
         if (rc.canThrowRat()) {
             rc.throwRat();
 
             exhaustTimer = EXHAUSTION_TIME;
-        } else {
-            if (closestEnemy != null) {
-                for (RobotInfo info : enemyInfos) {
-                    MapLocation enemyLocation = info.getLocation();
+        }
 
-                    if (enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING
-                            && Utils.nearRatKing(Globals.location, enemyLocation))) {
-                        Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
-                        MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
+        if (closestEnemy != null) {
+            for (RobotInfo info : enemyInfos) {
+                MapLocation enemyLocation = info.getLocation();
 
-                        if (rc.canCarryRat(enemyLocation)) {
-                            rc.carryRat(enemyLocation);
+                if (enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING
+                        && Utils.nearRatKing(Globals.location, enemyLocation))) {
+                    Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
+                    MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
 
-                            exhaustTimer = EXHAUSTION_TIME;
+                    RobotPlayer.BabyController.pickupClosestCheese();
 
-                            break;
-                        }
-                        
-                        if (rc.canAttack(enemyDirectionLocation)) {
-                            if(rc.getHealth() < 50) {
-                                rc.attack(enemyDirectionLocation, rc.getRawCheese());
-                            } else {
-                                rc.attack(enemyDirectionLocation);
-                            }
+                    if (rc.canCarryRat(enemyLocation)) {
+                        rc.carryRat(enemyLocation);
 
-                            exhaustTimer = EXHAUSTION_TIME;
+                        exhaustTimer = EXHAUSTION_TIME;
+                    }
 
-                            break;
-                        }
+                    if (rc.canThrowRat()) {
+                        rc.throwRat();
+
+                        exhaustTimer = EXHAUSTION_TIME;
+                    }
+
+                    if (rc.canAttack(enemyDirectionLocation)) {
+                        rc.attack(enemyDirectionLocation, rc.getRawCheese());
+
+                        exhaustTimer = EXHAUSTION_TIME;
                     }
                 }
             }
