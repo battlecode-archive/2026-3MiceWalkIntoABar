@@ -261,7 +261,7 @@ public class RobotPlayer {
 
     public class BabyController {
         private static final int RETURN_CHEESE_AMOUNT = 80;
-        public static final int TRAP_MIN_CHEESE = 600;
+        public static final int TRAP_MIN_CHEESE = 800;
 
         public static Random random = new Random();
         public static String state = "explore"; // Current state of the rate
