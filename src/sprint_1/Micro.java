@@ -23,6 +23,7 @@ public class Micro {
 
     public static RobotInfo[] enemyInfos;
     public static RobotInfo[] allyInfos;
+    public static RobotInfo[] catInfos;
     public static char[] cellHeuristics;
 
     private static RobotController rc;
@@ -289,6 +290,194 @@ public class Micro {
             cellHeuristics[access] = (char) 0;
 
         int displayValue = Math.max(((int) cellHeuristics[access] - 150) * 5, 0);
+        if (rc.onTheMap(location))
+            rc.setIndicatorDot(location, displayValue, displayValue, displayValue);
+    }
+
+    public static void runKingMicro(RobotInfo[] enemyInfos, RobotInfo[] catInfos) throws GameActionException {
+        Micro.enemyInfos = enemyInfos;
+        Micro.catInfos = catInfos;
+
+        timer--;
+
+        allyInfos = rc.senseNearbyRobots(-1, Globals.allyTeam);
+
+        cellHeuristics = Constants.nullString4096.toCharArray();
+
+        updateKingMicroAt(-1, 0);
+        updateKingMicroAt(-1, 1);
+        updateKingMicroAt(-1, -1);
+
+        updateKingMicroAt(0, 0);
+        updateKingMicroAt(0, 1);
+        updateKingMicroAt(0, -1);
+
+        updateKingMicroAt(1, 0);
+        updateKingMicroAt(1, 1);
+        updateKingMicroAt(1, -1);
+
+        int value = cellHeuristics[4];
+        Direction moveDirection = Direction.CENTER;
+
+        if (cellHeuristics[0] > value) {
+            value = cellHeuristics[0];
+            moveDirection = Direction.SOUTHWEST;
+        }
+
+        if (cellHeuristics[1] > value) {
+            value = cellHeuristics[1];
+            moveDirection = Direction.SOUTH;
+        }
+
+        if (cellHeuristics[2] > value) {
+            value = cellHeuristics[2];
+            moveDirection = Direction.SOUTHEAST;
+        }
+
+        if (cellHeuristics[3] > value) {
+            value = cellHeuristics[3];
+            moveDirection = Direction.WEST;
+        }
+
+        if (cellHeuristics[5] > value) {
+            value = cellHeuristics[5];
+            moveDirection = Direction.EAST;
+        }
+
+        if (cellHeuristics[6] > value) {
+            value = cellHeuristics[6];
+            moveDirection = Direction.NORTHWEST;
+        }
+
+        if (cellHeuristics[7] > value) {
+            value = cellHeuristics[7];
+            moveDirection = Direction.NORTH;
+        }
+
+        if (cellHeuristics[8] > value) {
+            value = cellHeuristics[8];
+            moveDirection = Direction.NORTHEAST;
+        }
+
+        if (moveDirection != Direction.CENTER) {
+            if (rc.canTurn() && rc.canMove(moveDirection)) {
+                MapLocation targetSquare = Globals.location.add(moveDirection);
+
+                Direction turnForBetterMicro = null;
+
+                for (RobotInfo info : enemyInfos) {
+                    MapLocation enemyLocation = info.getLocation();
+
+                    if (enemyLocation.isAdjacentTo(targetSquare)) {
+                        turnForBetterMicro = Utils.getDirectionTo(targetSquare, enemyLocation);
+
+                        break;
+                    }
+                }
+
+                if (turnForBetterMicro != null) {
+                    rc.turn(turnForBetterMicro);
+                }
+            }
+
+            if (rc.canTurn())
+                rc.turn(moveDirection);
+
+            System.out.println(moveDirection + " " + rc.canMove(moveDirection));
+
+            if (rc.canMove(moveDirection))
+                rc.move(moveDirection);
+        }
+
+        Globals.update();
+
+        RobotInfo closestEnemy = null;
+        int closestEnemyDistance = 0;
+
+        for (RobotInfo info : enemyInfos) {
+            MapLocation enemyLocation = info.getLocation();
+            int enemyDistance = Globals.location.distanceSquaredTo(enemyLocation);
+
+            if (closestEnemy == null || enemyDistance < closestEnemyDistance) {
+                closestEnemy = info;
+                closestEnemyDistance = enemyDistance;
+            }
+        }
+
+        if (rc.canThrowRat()) {
+            rc.throwRat();
+        } else {
+            if (closestEnemy != null) {
+                MapLocation closestEnemyLocation = closestEnemy.getLocation();
+                Direction closestEnemyDirection = Utils.getDirectionTo(Globals.location, closestEnemyLocation);
+
+                MapLocation inFrontOfClosestEnemyLocation = closestEnemyLocation.add(closestEnemy.getDirection());
+                MapLocation towardsEnemyLocation = Globals.location.add(closestEnemyDirection).add(closestEnemyDirection);
+                MapLocation rightEnemyLocation = Globals.location.add(closestEnemyDirection.rotateRight()).add(closestEnemyDirection.rotateRight());
+                MapLocation leftEnemyLocation = Globals.location.add(closestEnemyDirection.rotateLeft()).add(closestEnemyDirection.rotateLeft());
+
+                if (closestEnemy.getType() != UnitType.RAT_KING) {
+                    if (rc.canPlaceRatTrap(inFrontOfClosestEnemyLocation)) {
+                        rc.placeRatTrap(inFrontOfClosestEnemyLocation);
+                    } else if (rc.canPlaceRatTrap(towardsEnemyLocation)) {
+                        rc.placeRatTrap(towardsEnemyLocation);
+                    } else if (rc.canPlaceRatTrap(rightEnemyLocation)) {
+                        rc.placeRatTrap(rightEnemyLocation);
+                    } else if (rc.canPlaceRatTrap(leftEnemyLocation)) {
+                        rc.placeRatTrap(leftEnemyLocation);
+                    }
+                }
+            }
+        }
+
+        if(closestEnemy != null) {
+            rc.squeak(Communications.generateMicroSqueak(closestEnemy.getLocation()));
+        }
+
+        if(cellHeuristics == null) {
+            rc.setIndicatorString("Micro timer: " + timer);
+        } else {
+            rc.setIndicatorString("Micro timer: " + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9]);
+        }
+    }
+
+    private static void updateKingMicroAt(int dx, int dy) throws GameActionException {
+        int access = (dy + 1) * 3 + (dx + 1);
+
+        cellHeuristics[access] = (char) 200;
+
+        if (dx == 0 && dy == 0)
+            cellHeuristics[access] = (char) 201;
+
+        MapLocation location = Globals.location.translate(dx * 2, dy * 2);
+
+        for (RobotInfo info : enemyInfos) {
+            cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 3;
+        }
+
+        for (RobotInfo info : catInfos) {
+            cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 7;
+        }
+
+        for (Message message : Globals.squeaks) {
+            int data = message.getBytes();
+
+            if(data >> 28 == 3) { // is micro squeak
+                MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
+
+                cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
+            }
+        }
+
+        if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && rc.senseRobotAtLocation(location) != null)
+            cellHeuristics[access] += -30;
+        if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && !rc.sensePassability(location))
+            cellHeuristics[access] = (char) 0;
+        if (!rc.onTheMap(location))
+            cellHeuristics[access] = (char) 0;
+
+        int displayValue = Math.max(((int) cellHeuristics[access] - 150) * 2, 0);
+
         if (rc.onTheMap(location))
             rc.setIndicatorDot(location, displayValue, displayValue, displayValue);
     }

@@ -178,14 +178,26 @@ public class RobotPlayer {
         public static void run(RobotController rc) throws GameActionException {
             Communications.setKingLocation(Globals.location);
 
+            Micro.init(rc);
+
             int count = 0;
 
             while (true) {
                 Globals.update();
-                minNumMice=12+2*(Math.max(0,Communications.getMineCount()-1));
+
+                minNumMice = 12 + 2 * (Math.max(0,Communications.getMineCount() - 1));
+
+                RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
+                RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+                boolean microSqueak = false;
+
+                if (enemyInfos.length > 0 || catInfos.length > 0 || microSqueak) {
+                    Micro.enterMicro();
+                }
+
                 if ((rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4) && rc.getAllCheese() > 800)
                         || rc.getCurrentRatCost() < (10 + 10 * lowCheeseMinNumMice / 4)
-                        || (rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0 && rc.getAllCheese() > 100)) {
+                        || (enemyInfos.length > 0 && rc.getAllCheese() > 100) || catInfos.length > 0) {
                             
                     Communications.setRatSpawnType(0);
 
@@ -222,16 +234,24 @@ public class RobotPlayer {
                     lastSqueakSource = sourceId;
 
                     if((message >> 28) == 1) { //is mine squeak
-                        
-                        
                         MapLocation location = Communications.readMineSqueak(message);
-                        System.out.println("Heard mine squeak "+location);
+
                         if (!Communications.foundMine(location)) {
                             Communications.addMine(location);
 
                             rc.setTimelineMarker("Logitcated Mine " + location, 0, 0, 255);
                         }
                     }
+                }
+
+                if (Micro.inMicro()) {
+                    Micro.runKingMicro(enemyInfos, catInfos);
+                }
+
+                Communications.setKingLocation(Globals.location);
+
+                if(!Micro.inMicro()) {
+                    rc.setIndicatorString("Cheese: " + rc.getGlobalCheese());
                 }
 
                 Clock.yield();
