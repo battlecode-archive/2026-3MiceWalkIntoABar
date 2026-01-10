@@ -173,4 +173,17 @@ public class Communications {
     public static int getRatSpawnType() {
         return read(108, 3);
     }
+
+    // bit 111
+    public static void setPanicMode(boolean panic) {
+        if(panic) {
+            write(111, 1, 1);
+        } else{
+            write(111, 1, 0);
+        }
+    }
+
+    public static boolean getPanicMode() {
+        return read(111, 1) > 0;
+    }
 }

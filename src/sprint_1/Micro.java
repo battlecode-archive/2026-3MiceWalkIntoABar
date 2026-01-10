@@ -615,11 +615,7 @@ public class Micro {
                 }
             }
         }
-
-        if(closestEnemy != null) {
-            rc.squeak(Communications.generateMicroSqueak(closestEnemy.getLocation()));
-        }
-
+        
         if(cellHeuristics == null) {
             rc.setIndicatorString("Micro timer: " + timer + " Cheese: " + rc.getAllCheese());
         } else {

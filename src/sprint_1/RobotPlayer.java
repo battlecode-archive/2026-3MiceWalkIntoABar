@@ -32,7 +32,9 @@ public class RobotPlayer {
     }
 
     public class KingController {
-        public static Random random = new Random();
+        private static Random random = new Random();
+
+        private static boolean panicMode = false;
 
         private static MapLocation getSpawnLocationFromIndex(int index) {
             switch (index) {
@@ -171,6 +173,14 @@ public class RobotPlayer {
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
                 RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
                 boolean microSqueak = false;
+
+                if(catInfos.length > 0 && Utils.manhatanDistance(Globals.location, catInfos[0].getLocation()) <= 3) {
+                    panicMode = true;
+                } else {
+                    panicMode = false;
+                }
+                
+                Communications.setPanicMode(panicMode);
 
                 if (enemyInfos.length > 0 || catInfos.length > 0 || microSqueak) {
                     Micro.enterMicro();
@@ -547,8 +557,6 @@ public class RobotPlayer {
 
                     targetLocation = location;
 
-                    System.out.println("Heard cheese squeak " + targetLocation);
-
                     return true;
                 }
             }
@@ -655,7 +663,24 @@ public class RobotPlayer {
 
                 Micro.tickCooldown();
 
-                if (Micro.inMicro()) {
+                boolean panicMode = Communications.getPanicMode();
+                MapLocation kingLocation = Communications.getKingLocation();
+
+                if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
+                    senseEnvironment();
+
+                    emitCheeseSqueak();
+
+                    if(rc.isMovementReady()) {
+                        targetLocation = Utils.clampOnMap(kingLocation.translate((Globals.location.x - kingLocation.x) * 10, (Globals.location.y - kingLocation.y) * 10));
+
+                        rc.setIndicatorLine(Globals.location, targetLocation, 0, 255, 255);
+
+                        Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+
+                        moveSmart(direction);
+                    }
+                } else if (Micro.inMicro()) {
                     if(rc.getRawCheese() > 20) {
                         Micro.runDefensiveMicro(enemyInfos);
                     } else {
