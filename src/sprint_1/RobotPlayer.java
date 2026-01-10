@@ -10,6 +10,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
+import battlecode.common.Team;
 import battlecode.common.UnitType;
 
 public class RobotPlayer {
@@ -181,7 +182,7 @@ public class RobotPlayer {
 
             while (true) {
                 Globals.update();
-
+                minNumMice=12+2*(Math.max(0,Communications.getMineCount()-1));
                 if ((rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4) && rc.getAllCheese() > 800)
                         || rc.getCurrentRatCost() < (10 + 10 * lowCheeseMinNumMice / 4)
                         || (rc.senseNearbyRobots(-1, Globals.enemyTeam).length > 0 && rc.getAllCheese() > 100)) {
@@ -558,31 +559,29 @@ public class RobotPlayer {
                     Globals.update();
 
                     if(rc.canSenseLocation(targetLocation) && rc.senseMapInfo(targetLocation).getCheeseAmount() == 0) {
-                        if(rc.getRawCheese() > 0) {
-                            goToState("returnCheese");
-                        } else {
-                            goToState("locateCheese");
-                        }
+                        goToState("locateCheese");
+
                     } else if (Globals.location.equals(targetLocation)) {
                         if(rc.canPickUpCheese(targetLocation)) {
                             rc.pickUpCheese(targetLocation);
 
-                            if(rc.getRawCheese() >= 40) {
+                            if(rc.getRawCheese() >= 30*(1+2*rc.getGlobalCheese()/1000)) {
                                 goToState("returnCheese");
                             } else {
                                 goToState("locateCheese");
                             }
                         } else {
-                            if(rc.getRawCheese() > 0) {
-                                goToState("returnCheese");
-                            } else {
-                                goToState("locateCheese");
-                            }
+ 
+                            goToState("locateCheese");
+                            
                         }
                     }
 
                     if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
                         goToStateTemporary("fleeCat");
+                    }
+                    if((rc.getRoundNum()> 2000-Math.max(Globals.mapWidth, Globals.mapHeight)||rc.getGlobalCheese()<400)&&rc.getRawCheese() > 0){
+                        goToState("returnCheese");
                     }
                 } else if (state.equals("returnCheese")) {
                     MapLocation ratKingLocation = Communications.getKingLocation();
@@ -620,7 +619,12 @@ public class RobotPlayer {
                     }
                 } else if (state.equals("fleeCat")) {
                     Cats.lookForCat();
-
+                    RobotInfo[] cat = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+                    for(int i=0;i<cat.length;i++){
+                        if(rc.canAttack(cat[i].getLocation())){
+                            rc.attack(cat[i].getLocation());
+                        }
+                    }
                     if (targetLocation.distanceSquaredTo(Globals.location) <= 40 || fleeingCatTimer <= 0) {
                         goToState(previousState);
                     }
