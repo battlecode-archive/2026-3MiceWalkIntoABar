@@ -229,7 +229,7 @@ public class RobotPlayer {
                         if (!Communications.foundMine(location)) {
                             Communications.addMine(location);
 
-                            rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
+                            rc.setTimelineMarker("Logitcated Mine " + location, 0, 0, 255);
                         }
                     }
                 }
@@ -310,7 +310,10 @@ public class RobotPlayer {
                     targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
                 }
             } else if (newState.equals("locateCheese")) {
-                targetLocation = getRandomNearMineLocation();
+                if(!targetClosestCheese()){
+                    targetLocation = getRandomNearMineLocation();
+                }
+                
             } else if (newState.equals("fleeCat")) {
                 targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x,
                         Globals.mapHeight - spawnLocation.y);
