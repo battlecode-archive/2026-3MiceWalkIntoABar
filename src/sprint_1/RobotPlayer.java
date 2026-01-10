@@ -619,14 +619,6 @@ public class RobotPlayer {
                 }
             }
         }
-
-        public static int getCheeseReturnLimit() {
-            if(rc.getGlobalCheese() < 100) return 0;
-
-            int distanceCost = (int)Math.sqrt(Globals.location.distanceSquaredTo(Communications.getKingLocation())) * 8;
-
-            return distanceCost;
-        }   
  
         public static void run(RobotController rc) throws GameActionException {
             BabyController.rc = rc;
@@ -676,11 +668,7 @@ public class RobotPlayer {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
                         if (Pathfinding.failed) {
-                            if(rc.getRawCheese() > 0) {
-                                goToState("returnCheese");
-                            } else {
-                                targetLocation = getLookForCheeseLocation();
-                            }
+                            targetLocation = getLookForCheeseLocation();
                         }
 
                         moveSmart(direction);   
@@ -691,15 +679,13 @@ public class RobotPlayer {
                     lookForCheeseMine();
 
                     if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
-                    
-                    if(targetClosestCheese() || hearCheeseSqueak()) {
+
+                    if(rc.getRawCheese() > 0) {
+                            goToState("returnCheese");
+                    } else if(targetClosestCheese() || hearCheeseSqueak()) {
                         goToState("pickupCheese");
                     } else if (Globals.location.equals(targetLocation)) {
-                        if(rc.getRawCheese() > 0) {
-                            goToState("returnCheese");
-                        } else {
-                            targetLocation = getLookForCheeseLocation();
-                        }
+                        targetLocation = getLookForCheeseLocation();
                     }
 
                     if (Cats.canSeeCat() && refleeingCat <= 1) {
@@ -712,11 +698,7 @@ public class RobotPlayer {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
                         if (Pathfinding.failed) {
-                            if(rc.getRawCheese() > 0) {
-                                goToState("returnCheese");
-                            } else {
-                                goToState("locateCheese");
-                            }
+                            goToState("locateCheese");
                         }
 
                         moveSmart(direction);
@@ -728,33 +710,25 @@ public class RobotPlayer {
 
                     if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                    if(rc.getRawCheese() >= getCheeseReturnLimit()) {
+                    if(rc.getRawCheese() >= 0) {
                             goToState("returnCheese");
                     } else {
                         if(rc.canSenseLocation(targetLocation) && rc.senseMapInfo(targetLocation).getCheeseAmount() == 0) {
                             goToState("locateCheese");
 
                         } else if (Globals.location.equals(targetLocation)) {
-                            pickupClosestCheese();
+                            if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                            if(rc.getRawCheese() >= getCheeseReturnLimit()) {
+                            if(rc.getRawCheese() >= 0) {
                                 goToState("returnCheese");
                             } else {
                                 goToState("locateCheese");
                             }
-
-                            attemptPlaceRatTrapNearby();
                         }
                     }
 
                     if (Cats.canSeeCat() && refleeingCat <= 1) {
                         goToStateTemporary("fleeCat");
-                    }
-
-                    MapLocation ratKingLocation = Communications.getKingLocation();
-
-                    if((rc.getRoundNum()> 2000-((rc.getRawCheese()>>6)*3*Math.sqrt(Globals.location.distanceSquaredTo(ratKingLocation)))||rc.getGlobalCheese()<400)&&rc.getRawCheese() > 0){
-                        goToState("returnCheese");
                     }
                 } else if (state.equals("returnCheese")) {
                     MapLocation ratKingLocation = Communications.getKingLocation();
