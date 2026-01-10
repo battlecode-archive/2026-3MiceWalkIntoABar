@@ -175,7 +175,11 @@ public class Micro {
                         }
                         
                         if (rc.canAttack(enemyDirectionLocation)) {
-                            rc.attack(enemyDirectionLocation, rc.getRawCheese());
+                            if(rc.getHealth() < 50) {
+                                rc.attack(enemyDirectionLocation, rc.getRawCheese());
+                            } else {
+                                rc.attack(enemyDirectionLocation);
+                            }
 
                             exhaustTimer = EXHAUSTION_TIME;
 
@@ -212,8 +216,6 @@ public class Micro {
             cellHeuristics[access] = (char) 201;
 
         MapLocation location = Globals.location.translate(dx, dy);
-
-        int health = Globals.rc.getHealth();
 
         for (RobotInfo info : enemyInfos) {
             MapLocation enemyLocation = info.getLocation();
@@ -264,6 +266,210 @@ public class Micro {
             cellHeuristics[access] = (char) 0;
 
         int displayValue = Math.max(((int) cellHeuristics[access] - 150) * 5, 0);
+        if (rc.onTheMap(location))
+            rc.setIndicatorDot(location, displayValue, displayValue, displayValue);
+    }
+
+    public static void runDefensiveMicro(RobotInfo[] enemyInfos) throws GameActionException {
+        Micro.enemyInfos = enemyInfos;
+
+        timer--;
+        exhaustTimer--;
+
+        allyInfos = rc.senseNearbyRobots(-1, Globals.allyTeam);
+
+        cellHeuristics = Constants.nullString4096.toCharArray();
+
+        updateDefensiveMicroAt(-1, 0);
+        updateDefensiveMicroAt(-1, 1);
+        updateDefensiveMicroAt(-1, -1);
+
+        updateDefensiveMicroAt(0, 0);
+        updateDefensiveMicroAt(0, 1);
+        updateDefensiveMicroAt(0, -1);
+
+        updateDefensiveMicroAt(1, 0);
+        updateDefensiveMicroAt(1, 1);
+        updateDefensiveMicroAt(1, -1);
+
+        int value = cellHeuristics[4];
+        Direction moveDirection = Direction.CENTER;
+
+        if (cellHeuristics[0] > value) {
+            value = cellHeuristics[0];
+            moveDirection = Direction.SOUTHWEST;
+        }
+
+        if (cellHeuristics[1] > value) {
+            value = cellHeuristics[1];
+            moveDirection = Direction.SOUTH;
+        }
+
+        if (cellHeuristics[2] > value) {
+            value = cellHeuristics[2];
+            moveDirection = Direction.SOUTHEAST;
+        }
+
+        if (cellHeuristics[3] > value) {
+            value = cellHeuristics[3];
+            moveDirection = Direction.WEST;
+        }
+
+        if (cellHeuristics[5] > value) {
+            value = cellHeuristics[5];
+            moveDirection = Direction.EAST;
+        }
+
+        if (cellHeuristics[6] > value) {
+            value = cellHeuristics[6];
+            moveDirection = Direction.NORTHWEST;
+        }
+
+        if (cellHeuristics[7] > value) {
+            value = cellHeuristics[7];
+            moveDirection = Direction.NORTH;
+        }
+
+        if (cellHeuristics[8] > value) {
+            value = cellHeuristics[8];
+            moveDirection = Direction.NORTHEAST;
+        }
+
+        if (moveDirection != Direction.CENTER) {
+            boolean dontTurn = false;
+
+            if (rc.canTurn() && rc.canMove(moveDirection)) {
+                MapLocation targetSquare = Globals.location.add(moveDirection);    
+
+                for (RobotInfo info : enemyInfos) {
+                    MapLocation enemyLocation = info.getLocation();
+
+                    if (enemyLocation.isAdjacentTo(targetSquare)) {
+                        dontTurn = true;
+
+                        break;
+                    }
+                }
+            }
+
+            if(rc.canThrowRat()) dontTurn = true;
+
+            if (!dontTurn && rc.canTurn())
+                rc.turn(moveDirection);
+
+            if (rc.canMove(moveDirection))
+                rc.move(moveDirection);
+        }
+
+        Globals.update();
+
+        RobotInfo closestEnemy = null;
+        int closestEnemyDistance = 0;
+
+        for (RobotInfo info : enemyInfos) {
+            MapLocation enemyLocation = info.getLocation();
+            int enemyDistance = Globals.location.distanceSquaredTo(enemyLocation);
+
+            if (closestEnemy == null || enemyDistance < closestEnemyDistance) {
+                closestEnemy = info;
+                closestEnemyDistance = enemyDistance;
+            }
+        }
+
+        if(closestEnemy != null && rc.canTurn()) {
+            rc.turn(Utils.getDirectionTo(Globals.location, closestEnemy.getLocation()));
+        }
+
+        if (rc.canThrowRat()) {
+            rc.throwRat();
+
+            exhaustTimer = EXHAUSTION_TIME;
+        } else {
+            if (closestEnemy != null) {
+                for (RobotInfo info : enemyInfos) {
+                    MapLocation enemyLocation = info.getLocation();
+
+                    if (enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING
+                            && Utils.nearRatKing(Globals.location, enemyLocation))) {
+                        Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
+                        MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
+
+                        if (rc.canCarryRat(enemyLocation)) {
+                            rc.carryRat(enemyLocation);
+
+                            exhaustTimer = EXHAUSTION_TIME;
+
+                            break;
+                        }
+                        
+                        if (rc.canAttack(enemyDirectionLocation)) {
+                            if(rc.getHealth() < 50) {
+                                rc.attack(enemyDirectionLocation, rc.getRawCheese());
+                            } else {
+                                rc.attack(enemyDirectionLocation);
+                            }
+
+                            exhaustTimer = EXHAUSTION_TIME;
+
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        if(closestEnemy != null) {
+            rc.squeak(Communications.generateMicroSqueak(closestEnemy.getLocation()));
+        }
+
+        if(exhaustTimer <= 0) {
+            cooldownTimer = COOLDOWN_TIME;
+
+            timer = 0;
+        }
+
+        if(cellHeuristics == null) {
+            rc.setIndicatorString("Defensive Micro timer: " + timer + " exhaust: " + exhaustTimer);
+        } else {
+            rc.setIndicatorString("Defensive Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9]);
+        }
+    }
+
+    private static void updateDefensiveMicroAt(int dx, int dy) throws GameActionException {
+        int access = (dy + 1) * 3 + (dx + 1);
+
+        cellHeuristics[access] = (char) 200;
+
+        if (dx == 0 && dy == 0)
+            cellHeuristics[access] = (char) 201;
+
+        MapLocation location = Globals.location.translate(dx, dy);
+
+        for (RobotInfo info : enemyInfos) {
+            MapLocation enemyLocation = info.getLocation();
+
+            cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
+        }
+
+        for (Message message : Globals.squeaks) {
+            int data = message.getBytes();
+
+            if(data >> 28 == 3) { // is micro squeak
+                MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
+
+                cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
+            }
+        }
+
+        if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && rc.senseRobotAtLocation(location) != null)
+            cellHeuristics[access] += -30;
+        if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && !rc.sensePassability(location))
+            cellHeuristics[access] = (char) 0;
+        if (!rc.onTheMap(location))
+            cellHeuristics[access] = (char) 0;
+
+        int displayValue = Math.max(((int) cellHeuristics[access] - 150) * 5, 0);
+
         if (rc.onTheMap(location))
             rc.setIndicatorDot(location, displayValue, displayValue, displayValue);
     }

@@ -637,14 +637,18 @@ public class RobotPlayer {
                     }
                 }
 
-                if (!ecoOnly && (enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0 && rc.getRawCheese() == 0) {
+                if (!ecoOnly && (enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0) {
                     Micro.enterMicro();
                 }
 
                 Micro.tickCooldown();
 
                 if (Micro.inMicro()) {
-                    Micro.runMicro(enemyInfos);
+                    if(rc.getRawCheese() > 20) {
+                        Micro.runDefensiveMicro(enemyInfos);
+                    } else {
+                        Micro.runMicro(enemyInfos);
+                    }
                 } else if (state.equals("explore")) {
                     if (Globals.location.equals(targetLocation)) {
                         targetLocation = new MapLocation(random.nextInt(Globals.mapWidth),
@@ -761,7 +765,7 @@ public class RobotPlayer {
                             }
                         }
 
-                        moveDumb(direction);
+                        moveSmart(direction);
                     }
 
                     Globals.update();
@@ -809,7 +813,7 @@ public class RobotPlayer {
                         if(rc.isMovementReady()) {
                             Direction direction = Cats.avoid(Pathfinding.getNextMove(ratKingLocation));
 
-                            moveDumb(direction);
+                            moveSmart(direction);
                         }
                     }
 
