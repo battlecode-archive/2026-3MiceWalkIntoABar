@@ -260,7 +260,6 @@ public class RobotPlayer {
     }
 
     public class BabyController {
-        private static final int RETURN_CHEESE_AMOUNT = 80;
         public static final int TRAP_MIN_CHEESE = 800;
 
         public static Random random = new Random();
@@ -269,7 +268,6 @@ public class RobotPlayer {
 
         public static MapLocation spawnLocation;
         public static MapLocation cheeseMineLocation = null;
-        public static MapLocation ignoreCheeseMineLocation = null;
 
         public static MapLocation targetLocation;
         public static RobotController rc;
@@ -325,6 +323,8 @@ public class RobotPlayer {
 
         private static void attemptPlaceRatTrapNearby() throws GameActionException {
             if(rc.getGlobalCheese() < TRAP_MIN_CHEESE) return;
+            if(rc.getGlobalCheese() < 1000 && random.nextInt(5) != 0) return;
+            if(rc.getGlobalCheese() >= 1000 && random.nextInt(3) != 0) return;
 
             if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTH))) {
                 if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTHWEST))) {
@@ -610,20 +610,24 @@ public class RobotPlayer {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
             for (int i = 0; i < mapInfos.length; i++) {
-                if (mapInfos[i].hasCheeseMine() && (ignoreCheeseMineLocation == null || !cheeseMineLocation.equals(ignoreCheeseMineLocation)) && (cheeseMineLocation == null || !Communications.foundMine(cheeseMineLocation))) {
+                if (mapInfos[i].hasCheeseMine() && (cheeseMineLocation == null || !Communications.foundMine(cheeseMineLocation))) {
                     cheeseMineLocation = mapInfos[i].getMapLocation();
-                    
-                    int squeak = Communications.generateMineSqueak(cheeseMineLocation);
-                
-                    rc.squeak(squeak);
 
-                    rc.setTimelineMarker("Discovered cheese mine! " + cheeseMineLocation, 0, 255, 0);
+                    // rc.setTimelineMarker("Discovered cheese mine! " + cheeseMineLocation, 0, 255, 0);
 
                     break;
                 }
             }
         }
 
+        public static int getCheeseReturnLimit() {
+            if(rc.getGlobalCheese() < 100) return 0;
+
+            int distanceCost = (int)Math.sqrt(Globals.location.distanceSquaredTo(Communications.getKingLocation())) * 8;
+
+            return distanceCost;
+        }   
+ 
         public static void run(RobotController rc) throws GameActionException {
             BabyController.rc = rc;
 
@@ -643,10 +647,6 @@ public class RobotPlayer {
 
                 for (Message message : Globals.squeaks) {
                     int data = message.getBytes();
-
-                    if(data >> 28 == 1) { // is cheese mine squeak
-                        ignoreCheeseMineLocation = Communications.readMineSqueak(data);
-                    }
 
                     if(data >> 28 == 3) { // is micro squeak
                         microSqueak = true;
@@ -726,19 +726,25 @@ public class RobotPlayer {
 
                     lookForCheeseMine();
 
-                    if(rc.canSenseLocation(targetLocation) && rc.senseMapInfo(targetLocation).getCheeseAmount() == 0) {
-                        goToState("locateCheese");
+                    if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                    } else if (Globals.location.equals(targetLocation)) {
-                        pickupClosestCheese();
-
-                        if(rc.getRawCheese() >= RETURN_CHEESE_AMOUNT*(1+2*rc.getGlobalCheese()/1000)) {
+                    if(rc.getRawCheese() >= getCheeseReturnLimit()) {
                             goToState("returnCheese");
-                        } else {
+                    } else {
+                        if(rc.canSenseLocation(targetLocation) && rc.senseMapInfo(targetLocation).getCheeseAmount() == 0) {
                             goToState("locateCheese");
-                        }
 
-                        attemptPlaceRatTrapNearby();
+                        } else if (Globals.location.equals(targetLocation)) {
+                            pickupClosestCheese();
+
+                            if(rc.getRawCheese() >= getCheeseReturnLimit()) {
+                                goToState("returnCheese");
+                            } else {
+                                goToState("locateCheese");
+                            }
+
+                            attemptPlaceRatTrapNearby();
+                        }
                     }
 
                     if (Cats.canSeeCat() && refleeingCat <= 1) {
