@@ -5,6 +5,7 @@ import java.util.Random;
 import battlecode.common.Clock;
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
+import battlecode.common.GameConstants;
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
@@ -32,9 +33,6 @@ public class RobotPlayer {
 
     public class KingController {
         public static Random random = new Random();
-
-        public static int minNumMice = 12;
-        public static int lowCheeseMinNumMice = 8;
 
         private static MapLocation getSpawnLocationFromIndex(int index) {
             switch (index) {
@@ -170,8 +168,6 @@ public class RobotPlayer {
             while (true) {
                 Globals.update();
 
-                minNumMice = 12 + 2 * (Math.max(0,Communications.getMineCount() - 1));
-
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
                 RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
                 boolean microSqueak = false;
@@ -192,9 +188,9 @@ public class RobotPlayer {
                     trySpawnOptimized(direction);
                 }
 
-                if ((rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4) && rc.getAllCheese() > 800)
-                        || rc.getCurrentRatCost() < (10 + 10 * lowCheeseMinNumMice / 4)
-                        || (enemyInfos.length > 0 && rc.getAllCheese() > 100) || catInfos.length > 0) {
+                int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
+
+                if (rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100) || catInfos.length > 0) {
                             
                     Communications.setRatSpawnType(0);
 
