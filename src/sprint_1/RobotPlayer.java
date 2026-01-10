@@ -265,6 +265,7 @@ public class RobotPlayer {
 
     public class BabyController {
         private static final int RETURN_CHEESE_AMOUNT = 80;
+        public static final int TRAP_MIN_CHEESE = 300;
 
         public static Random random = new Random();
         public static String state = "explore"; // Current state of the rate
@@ -306,6 +307,34 @@ public class RobotPlayer {
             if(y >= Globals.mapHeight) y = Globals.mapHeight - 1;
 
             return new MapLocation(x, y);
+        }
+
+        private static void attemptPlaceRatTrapNearby() throws GameActionException {
+            if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTH))) {
+                if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTHWEST))) {
+                    if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTHEAST))) {
+                        if(!attemptPlaceRatTrap(Globals.location.add(Direction.WEST))) {
+                            if(!attemptPlaceRatTrap(Globals.location.add(Direction.EAST))) {
+                                if(!attemptPlaceRatTrap(Globals.location.add(Direction.SOUTH))) {
+                                    if(!attemptPlaceRatTrap(Globals.location.add(Direction.SOUTHWEST))) {
+                                        attemptPlaceRatTrap(Globals.location.add(Direction.SOUTHEAST));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private static boolean attemptPlaceRatTrap(MapLocation location) throws GameActionException {
+            if(rc.canPlaceRatTrap(location)) {
+                rc.placeRatTrap(location);
+
+                return true;
+            }
+
+            return false;
         }
 
         private static void goToState(String newState) {
@@ -380,52 +409,108 @@ public class RobotPlayer {
             return foundTarget;
         }
 
-        public static void pickupClosestCheese() throws GameActionException {
+        public static boolean  pickupClosestCheese() throws GameActionException {
             MapLocation currMapLocation = rc.getLocation();
             MapLocation mapLocation;
 
+            boolean pickedUp = false;
+
             // center (optional – remove if you don't want current tile)
             mapLocation = currMapLocation;
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             // distance 1 (cardinal)
             mapLocation = currMapLocation.translate(1, 0);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             mapLocation = currMapLocation.translate(-1, 0);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             mapLocation = currMapLocation.translate(0, 1);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             mapLocation = currMapLocation.translate(0, -1);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             // distance √2 (diagonals)
             mapLocation = currMapLocation.translate(1, 1);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             mapLocation = currMapLocation.translate(1, -1);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             mapLocation = currMapLocation.translate(-1, 1);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             mapLocation = currMapLocation.translate(-1, -1);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             // distance 2 (cardinal)
             mapLocation = currMapLocation.translate(2, 0);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             mapLocation = currMapLocation.translate(-2, 0);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             mapLocation = currMapLocation.translate(0, 2);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
 
             mapLocation = currMapLocation.translate(0, -2);
-            if (rc.canPickUpCheese(mapLocation)) rc.pickUpCheese(mapLocation);
+            if (rc.canPickUpCheese(mapLocation)) {
+                rc.pickUpCheese(mapLocation);
+
+                pickedUp = true;    
+            }
+
+            return pickedUp;
         }
 
         public static void emitCheeseSqueak(){
@@ -567,7 +652,6 @@ public class RobotPlayer {
                     }
 
                     senseEnvironment();
-                    pickupClosestCheese();
 
                     if (rc.isMovementReady()) {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
@@ -581,7 +665,6 @@ public class RobotPlayer {
                     }
 
                     Globals.update();
-                    pickupClosestCheese();
 
                     MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
@@ -632,7 +715,7 @@ public class RobotPlayer {
                     }
                 } else if (state.equals("locateCheese")) {
                     senseEnvironment();
-                    pickupClosestCheese();
+
                     if (rc.isMovementReady()) {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
@@ -648,7 +731,8 @@ public class RobotPlayer {
                     }
 
                     Globals.update();
-                    pickupClosestCheese();
+
+                    if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
                     
                     if(targetClosestCheese() || hearCheeseSqueak()) {
                         goToState("pickupCheese");
@@ -665,7 +749,7 @@ public class RobotPlayer {
                     }
                 } else if(state.equals("pickupCheese")) {
                     senseEnvironment();
-                    pickupClosestCheese();
+
                     if (rc.isMovementReady()) {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
@@ -679,38 +763,36 @@ public class RobotPlayer {
 
                         moveDumb(direction);
                     }
-                    pickupClosestCheese();
+
                     Globals.update();
 
                     if(rc.canSenseLocation(targetLocation) && rc.senseMapInfo(targetLocation).getCheeseAmount() == 0) {
                         goToState("locateCheese");
 
                     } else if (Globals.location.equals(targetLocation)) {
-                        if(rc.canPickUpCheese(targetLocation)) {
-                            rc.pickUpCheese(targetLocation);
+                        pickupClosestCheese();
 
-                            if(rc.getRawCheese() >= RETURN_CHEESE_AMOUNT*(1+2*rc.getGlobalCheese()/1000)) {
-                                goToState("returnCheese");
-                            } else {
-                                goToState("locateCheese");
-                            }
+                        if(rc.getRawCheese() >= RETURN_CHEESE_AMOUNT*(1+2*rc.getGlobalCheese()/1000)) {
+                            goToState("returnCheese");
                         } else {
- 
                             goToState("locateCheese");
-                            
                         }
+
+                        attemptPlaceRatTrapNearby();
                     }
 
                     if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
                         goToStateTemporary("fleeCat");
                     }
+
                     MapLocation ratKingLocation = Communications.getKingLocation();
+
                     if((rc.getRoundNum()> 2000-((rc.getRawCheese()>>6)*3*Math.sqrt(Globals.location.distanceSquaredTo(ratKingLocation)))||rc.getGlobalCheese()<400)&&rc.getRawCheese() > 0){
                         goToState("returnCheese");
                     }
                 } else if (state.equals("returnCheese")) {
                     MapLocation ratKingLocation = Communications.getKingLocation();
-                    pickupClosestCheese();
+
                     if (rc.getRawCheese() == 0) {
                         goToState("locateCheese");
                     } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
@@ -730,7 +812,9 @@ public class RobotPlayer {
                             moveDumb(direction);
                         }
                     }
-                    pickupClosestCheese();
+
+                    if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
+
                     if (Cats.canSeeCat() && Globals.location.distanceSquaredTo(spawnLocation) < 15 * 15) {
                         goToStateTemporary("fleeCat");
                     }

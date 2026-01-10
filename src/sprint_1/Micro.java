@@ -13,8 +13,6 @@ public class Micro {
     public static final int COMBAT_TIME = 3;
     public static final int COOLDOWN_TIME = 5;
 
-    public static final int TRAP_MIN_CHEESE = 800;
-
     public static int timer = 0;
     public static int exhaustTimer = 0;
     public static int cooldownTimer = 0;
@@ -409,9 +407,9 @@ public class Micro {
         }
 
         if(cellHeuristics == null) {
-            rc.setIndicatorString("Micro timer: " + timer);
+            rc.setIndicatorString("Micro timer: " + timer + " Cheese: " + rc.getAllCheese());
         } else {
-            rc.setIndicatorString("Micro timer: " + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9]);
+            rc.setIndicatorString("Micro timer: " + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9] + " Cheese: " + rc.getAllCheese());
         }
     }
 
