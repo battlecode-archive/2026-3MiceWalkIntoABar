@@ -94,12 +94,7 @@ public class RobotPlayer {
             if (Globals.rc.canBuildRat(location)) Globals.rc.buildRat(location);
         }
 
-        private static void trySpawnOptimized() throws GameActionException {
-            MapLocation target = new MapLocation(Globals.mapWidth - Globals.location.x,
-                        Globals.mapHeight - Globals.location.y);
-
-            Direction direction = Utils.getDirectionTo(Globals.location, target);
-
+        private static void trySpawnOptimized(Direction direction) throws GameActionException {
             switch(direction) {
                 case Direction.NORTH:
                     trySpawn(Globals.location.translate(0, 2));
@@ -157,16 +152,6 @@ public class RobotPlayer {
                     
                     break;
             }
-
-            MapLocation bestSpawnLocation = null;
-
-            for(int i = 0; i < 16; i++) {
-                MapLocation spawnLocation = getSpawnLocationFromIndex(i);
-                
-                if(bestSpawnLocation == null || spawnLocation.distanceSquaredTo(target) < bestSpawnLocation.distanceSquaredTo(target)) {
-                    bestSpawnLocation = spawnLocation;
-                }
-            }
         }
 
         private static MapLocation getRandomSpawnLocation() {
@@ -195,13 +180,30 @@ public class RobotPlayer {
                     Micro.enterMicro();
                 }
 
+                if(catInfos.length > 0) {
+                    Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
+
+                    trySpawnOptimized(direction);
+                }
+
+                if(enemyInfos.length > 0) {
+                    Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
+
+                    trySpawnOptimized(direction);
+                }
+
                 if ((rc.getCurrentRatCost() < (10 + 10 * minNumMice / 4) && rc.getAllCheese() > 800)
                         || rc.getCurrentRatCost() < (10 + 10 * lowCheeseMinNumMice / 4)
                         || (enemyInfos.length > 0 && rc.getAllCheese() > 100) || catInfos.length > 0) {
                             
                     Communications.setRatSpawnType(0);
 
-                    trySpawnOptimized();
+                    MapLocation target = new MapLocation(Globals.mapWidth - Globals.location.x,
+                        Globals.mapHeight - Globals.location.y);
+
+                    Direction direction = Utils.getDirectionTo(Globals.location, target);
+
+                    trySpawnOptimized(direction);
 
                     MapLocation spawnLocation = getRandomSpawnLocation();
 
