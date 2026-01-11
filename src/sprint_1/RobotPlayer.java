@@ -334,7 +334,9 @@ public class RobotPlayer {
     }
 
     public class BabyController {
-        public static final int TRAP_MIN_CHEESE = 800;
+        public static final int TRAP_MIN_CHEESE = 800; // min cheese to be able to place trap
+        public static final float TRAP_BASE_CHANCE = 0.40f;          // Base chance to place trap (or effective chance when rat is on top of king)
+        public static final float TRAP_DISTANCE_BONUS_MULT = 1.0f;   // how much distance from king boosts chance to place trap (0 = no distance effect)
 
         public static Random random = new Random();
         public static String state = "locateCheese"; // Current state of the rate
@@ -389,9 +391,23 @@ public class RobotPlayer {
         }
 
         private static void attemptPlaceRatTrapNearby() throws GameActionException {
-            if(rc.getGlobalCheese() < TRAP_MIN_CHEESE) return;
-            if(rc.getGlobalCheese() < 1000 && random.nextInt(5) != 0) return;
-            if(rc.getGlobalCheese() >= 1000 && random.nextInt(3) != 0) return;
+            if (rc.getGlobalCheese() < TRAP_MIN_CHEESE) return;
+
+            // dist to RichardTheLionheart normalized by max possible distance on this map (Manhatten)
+            MapLocation RichardTheLionheart = Communications.getKingLocation();
+            int dist = Utils.manhatanDistance(Globals.location, RichardTheLionheart);
+            int maxDist = (Globals.mapWidth - 1) + (Globals.mapHeight - 1);
+            float normalizedDist = (maxDist > 0) ? (dist / (float) maxDist) : 0f; // 0..1
+
+            // increase chance with distance
+            float chance = TRAP_BASE_CHANCE * (1f + TRAP_DISTANCE_BONUS_MULT * normalizedDist);
+
+            // If we want a limiter so tuning can't make it basically guaranteed
+            //if (chance > 0.95f) chance = 0.95f;
+            //if (chance < 0f) chance = 0f;
+
+            // Randomfdsfadfs
+            if (random.nextFloat() >= chance) return;
 
             if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTH))) {
                 if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTHWEST))) {
