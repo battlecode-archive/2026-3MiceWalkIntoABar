@@ -21,55 +21,49 @@ public class Communications {
     }
 
     // reads the "bitLength" bits starting at "bitIndex" index as an int
-    static int read(int bitIndex, int bitLength) throws GameActionException {
+    static int read(int bitIndex, int bitLength) {
         int result = 0;
 
-        int firstWord = bitIndex / WORD_LENGTH;
-        int lastWord = (bitIndex + bitLength - 1) / WORD_LENGTH;
+        try {
+            for (int k = 0; k < bitLength; k++) {
+                int globalBit = bitIndex + k;
 
-        for (int wordIndex = firstWord; wordIndex <= lastWord; wordIndex++) {
-            int word = Globals.rc.readSharedArray(wordIndex);
+                int wordIndex = globalBit / WORD_LENGTH;
+                int bitInWord = globalBit % WORD_LENGTH;
 
-            int wordBit = wordIndex * WORD_LENGTH;
+                int actualBit = (WORD_LENGTH - 1) - bitInWord;
 
-            if(wordIndex == lastWord) {
-                int maskBits = WORD_LENGTH - (bitIndex + bitLength - wordBit);
+                int word = Globals.rc.readSharedArray(wordIndex) & WORD_MASK;
+                int bit = (word >>> actualBit) & 1;
 
-                word = ((word << maskBits) & WORD_MASK) >>> maskBits;
+                result = (result << 1) | bit;
             }
-            
-            if(wordIndex == firstWord) {
-                word = word >>> (bitIndex - wordBit);
-            }
-
-            result |= word << Math.max(0, (wordBit - bitIndex));
+        } catch (GameActionException e) {
         }
 
         return result;
     }
 
     // writes "value" into the "bitLength" bits starting at "bitIndex" index
-    static void write(int bitIndex, int bitLength, int value) throws GameActionException {
-        int firstWord = bitIndex / WORD_LENGTH;
-        int lastWord = (bitIndex + bitLength - 1) / WORD_LENGTH;
+    static void write(int bitIndex, int bitLength, int value) {
+        try {
+            for (int k = 0; k < bitLength; k++) {
+                int globalBit = bitIndex + k;
 
-        for (int wordIndex = firstWord; wordIndex <= lastWord; wordIndex++) {
-            int word = 0;
+                int wordIndex = globalBit / WORD_LENGTH;
+                int bitInWord = globalBit % WORD_LENGTH;
 
-            if(wordIndex == firstWord || wordIndex == lastWord) {
-                word |= Globals.rc.readSharedArray(wordIndex);
+                int actualBit = (WORD_LENGTH - 1) - bitInWord;
+
+                int shiftFromValue = (bitLength - 1) - k;
+                int bit = (value >>> shiftFromValue) & 1;
+
+                int word = Globals.rc.readSharedArray(wordIndex) & WORD_MASK;
+                word = (word & ~(1 << actualBit)) | (bit << actualBit);
+
+                Globals.rc.writeSharedArray(wordIndex, word & WORD_MASK);
             }
-
-            int wordBit = wordIndex * WORD_LENGTH;
-
-            int mask = (1 << Math.min((bitIndex + bitLength - wordBit), WORD_LENGTH)) - 1;
-            mask = mask << Math.max(0, bitIndex - wordBit);
-
-            word &= ~mask;
-
-            word |= ((value >> Math.max(0, wordBit - bitIndex)) << Math.max(0, bitIndex - wordBit)) & WORD_MASK;
-
-            Globals.rc.writeSharedArray(wordIndex, word);
+        } catch (GameActionException e) {
         }
     }
 
@@ -113,8 +107,22 @@ public class Communications {
         return new MapLocation(undiddleX(locationData), undiddleY(locationData));
     }
 
+    public static int generateCatSqueak(MapLocation location){
+        int packedLocation = diddleXY(location.x, location.y);
+
+        int squeak = (4<<28) + packedLocation;
+
+        return squeak;
+    }
+
+    public static MapLocation readCatSqueak(int data) {
+        int locationData = data - ( 4 << 28 );
+
+        return new MapLocation(undiddleX(locationData), undiddleY(locationData));
+    }
+
     //mine indexes start at 0
-    public static int addMine(MapLocation location) throws GameActionException {
+    public static int addMine(MapLocation location) {
         int x = location.x;
         int y = location.y;
 
@@ -131,7 +139,7 @@ public class Communications {
         return count;
     }
 
-    public static MapLocation getMine(int i) throws GameActionException {
+    public static MapLocation getMine(int i) {
         int count = read(634, 6);
         if (i < 0 || i >= count) return null;
 
@@ -139,35 +147,35 @@ public class Communications {
         return new MapLocation(undiddleX(packed), undiddleY(packed));
     }
 
-    public static boolean foundMine(MapLocation location) throws GameActionException {
+    public static boolean foundMine(MapLocation location) {
         return location.equals(getMine(0)) || location.equals(getMine(1)) || location.equals(getMine(2)) || location.equals(getMine(3)) || location.equals(getMine(4)) || location.equals(getMine(5)) || location.equals(getMine(6)) || location.equals(getMine(7));
     }
 
-    public static int getMineCount() throws GameActionException {
+    public static int getMineCount() {
         return read(634, 6);
     }
 
     // bits 96 - 108
-    public static void setKingLocation(MapLocation location) throws GameActionException {
+    public static void setKingLocation(MapLocation location) {
         write(96, 6, location.x);
         write(102, 6, location.y);
     }
 
-    public static MapLocation getKingLocation() throws GameActionException {
+    public static MapLocation getKingLocation() {
         return new MapLocation(read(96, 6), read(102, 6));
     }
 
     // bits 108 - 111
-    public static void setRatSpawnType(int type) throws GameActionException {
+    public static void setRatSpawnType(int type) {
         write(108, 3, type);
     }
 
-    public static int getRatSpawnType() throws GameActionException {
+    public static int getRatSpawnType() {
         return read(108, 3);
     }
 
     // bit 111
-    public static void setPanicMode(boolean panic) throws GameActionException {
+    public static void setPanicMode(boolean panic) {
         if(panic) {
             write(111, 1, 1);
         } else{
@@ -175,7 +183,7 @@ public class Communications {
         }
     }
 
-    public static boolean getPanicMode() throws GameActionException {
+    public static boolean getPanicMode() {
         return read(111, 1) > 0;
     }
 }

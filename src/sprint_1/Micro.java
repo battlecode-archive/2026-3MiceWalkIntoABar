@@ -42,6 +42,10 @@ public class Micro {
         cooldownTimer--;
     }
 
+    private static boolean safeToThrow() throws GameActionException {
+        return Globals.location.directionTo(Communications.getKingLocation()) != rc.getDirection() || Utils.manhatanDistance(Globals.location, Communications.getKingLocation()) > 3;
+    }
+
     public static void runMicro(RobotInfo[] enemyInfos) throws GameActionException {
         Micro.enemyInfos = enemyInfos;
 
@@ -156,7 +160,7 @@ public class Micro {
             }
         }
 
-        if (rc.canThrowRat()) {
+        if (rc.canThrowRat() && safeToThrow()) {
             rc.throwRat();
 
             exhaustTimer = EXHAUSTION_TIME;
@@ -179,7 +183,7 @@ public class Micro {
                         exhaustTimer = EXHAUSTION_TIME;
                     }
 
-                    if (rc.canThrowRat()) {
+                    if (rc.canThrowRat() && safeToThrow()) {
                         rc.throwRat();
 
                         exhaustTimer = EXHAUSTION_TIME;
@@ -388,7 +392,7 @@ public class Micro {
             timer = 0;
         }
 
-        if (rc.canThrowRat()) {
+        if (rc.canThrowRat() && safeToThrow()) {
             rc.throwRat();
 
             exhaustTimer = EXHAUSTION_TIME;
@@ -411,8 +415,9 @@ public class Micro {
                         exhaustTimer = EXHAUSTION_TIME;
                     }
 
-                    if (rc.canThrowRat()) {
+                    if (rc.canThrowRat() && safeToThrow()) {
                         rc.throwRat();
+                        
 
                         exhaustTimer = EXHAUSTION_TIME;
                     }
@@ -590,7 +595,7 @@ public class Micro {
             }
         }
 
-        if (rc.canThrowRat()) {
+        if (rc.canThrowRat() && safeToThrow()) {
             rc.throwRat();
         } else {
             if (closestEnemy != null) {
