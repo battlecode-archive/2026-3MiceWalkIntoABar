@@ -34,6 +34,9 @@ public class RobotPlayer {
     public class KingController {
         private static Random random = new Random();
 
+        public static RobotController rc;
+        private static MapLocation spawnLocation;
+
         private static boolean panicMode = false;
 
         private static MapLocation getSpawnLocationFromIndex(int index) {
@@ -160,10 +163,35 @@ public class RobotPlayer {
             return getSpawnLocationFromIndex(randomValue);
         }
 
+        private static void senseEnvironment() throws GameActionException {
+            MapInfo[] mapInfos = rc.senseNearbyMapInfos(10);
+
+            for(MapInfo mapInfo: mapInfos) {
+                if(!mapInfo.isPassable()) {
+                    MapLocation location = mapInfo.getMapLocation();
+
+                    Map.update(location, false);
+
+                    if(rc.onTheMap(location.translate(-1, 1))) Map.update(location.translate(-1, 1), false);
+                    if(rc.onTheMap(location.translate(0, 1))) Map.update(location.translate(0, 1), false);
+                    if(rc.onTheMap(location.translate(1, 1))) Map.update(location.translate(1, 1), false);
+
+                    if(rc.onTheMap(location.translate(-1, 0))) Map.update(location.translate(-1, 0), false);
+                    if(rc.onTheMap(location.translate(1, 0))) Map.update(location.translate(1, 0), false);
+
+                    if(rc.onTheMap(location.translate(-1, -1))) Map.update(location.translate(-1, -1), false);
+                    if(rc.onTheMap(location.translate(0, -1))) Map.update(location.translate(0, -1), false);
+                    if(rc.onTheMap(location.translate(1, -1))) Map.update(location.translate(1, -1), false);
+                }
+            }
+        }
+
         public static void run(RobotController rc) throws GameActionException {
-            Communications.setKingLocation(Globals.location);
+            KingController.rc = rc;
 
             Micro.init(rc);
+
+            spawnLocation = Globals.location;
 
             int count = 0;
 
@@ -198,6 +226,76 @@ public class RobotPlayer {
                     trySpawnOptimized(direction);
                 }
 
+                Message[] squeaks = rc.readSqueaks(rc.getRoundNum() - 1);
+
+                int lastBytes = -1;
+                int lastSqueakSource = -1;
+
+                for (int i = 0; i < squeaks.length; i++) {
+                    int message = squeaks[i].getBytes();
+                    int sourceId = squeaks[i].getSenderID();
+
+                    // For some reason 8 squeaks are detected for every 1 squeak emitted
+                    if (message == lastBytes && sourceId == lastSqueakSource)
+                        continue;
+
+                    lastBytes = message;
+                    lastSqueakSource = sourceId;
+
+                    if((message >> 28) == 1) { //is mine squeak
+                        MapLocation location = Communications.readMineSqueak(message);
+
+                        if (!Communications.foundMine(location)) {
+                            Communications.addMine(location);
+
+                            rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
+                        }
+                    }
+                }
+
+                if (Micro.inMicro()) {
+                    Micro.runKingMicro(enemyInfos, catInfos);
+                } else {
+                    senseEnvironment();
+
+                    if (rc.isMovementReady()) {
+                        MapLocation targetLocation = spawnLocation;
+                        int counter = 1;
+
+                        int mineCount = Communications.getMineCount();
+
+                        rc.setIndicatorLine(Globals.location, spawnLocation, 255, 255, 0);
+
+                        for(int i = 0; i < mineCount; i++) {
+                            MapLocation mine = Communications.getMine(i);
+
+                            rc.setIndicatorLine(Globals.location, mine, 0, 255, 255);
+
+                            targetLocation = targetLocation.translate(mine.x, mine.y);
+                            
+                            counter++;
+                        }
+
+                        targetLocation = new MapLocation(targetLocation.x / counter, targetLocation.y / counter);
+
+                        rc.setIndicatorLine(Globals.location, targetLocation, 255, 255, 255);
+
+                        if(Utils.manhatanDistance(Globals.location, targetLocation) > 3) {
+                            Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+
+                            if (direction != null) {
+                                if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
+
+                                if (rc.canMove(direction)) rc.move(direction);
+                            }
+                        }
+                    }
+                }
+
+                Globals.update();
+
+                Communications.setKingLocation(Globals.location);
+
                 int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
 
                 if (rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100) || catInfos.length > 0) {
@@ -223,40 +321,6 @@ public class RobotPlayer {
                         }
                     }
                 }
-
-                Message[] squeaks = rc.readSqueaks(rc.getRoundNum() - 1);
-
-                int lastBytes = -1;
-                int lastSqueakSource = -1;
-
-                for (int i = 0; i < squeaks.length; i++) {
-
-                    int message = squeaks[i].getBytes();
-                    int sourceId = squeaks[i].getSenderID();
-
-                    // For some reason 8 squeaks are detected for every 1 squeak emitted
-                    if (message == lastBytes && sourceId == lastSqueakSource)
-                        continue;
-
-                    lastBytes = message;
-                    lastSqueakSource = sourceId;
-
-                    if((message >> 28) == 1) { //is mine squeak
-                        MapLocation location = Communications.readMineSqueak(message);
-
-                        if (!Communications.foundMine(location)) {
-                            Communications.addMine(location);
-
-                            rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
-                        }
-                    }
-                }
-
-                if (Micro.inMicro()) {
-                    Micro.runKingMicro(enemyInfos, catInfos);
-                }
-
-                Communications.setKingLocation(Globals.location);
 
                 if(!Micro.inMicro()) {
                     rc.setIndicatorString("Cheese: " + rc.getGlobalCheese());
@@ -288,7 +352,7 @@ public class RobotPlayer {
 
         public static boolean lookLeft = false;
 
-        private static MapLocation getRandomMinePosition() {
+        private static MapLocation getRandomMinePosition() throws GameActionException {
             int nMines = Communications.getMineCount();
 
             if (nMines > 0) {
@@ -300,7 +364,7 @@ public class RobotPlayer {
             }
         }
 
-        private static MapLocation getLookForCheeseLocation() {
+        private static MapLocation getLookForCheeseLocation() throws GameActionException {
             int mineCount = Communications.getMineCount();
 
             if(mineCount <= 2 || random.nextInt(mineCount * 2) == 0) {
@@ -363,20 +427,20 @@ public class RobotPlayer {
             return false;
         }
 
-        private static void goToState(String newState) {
+        private static void goToState(String newState) throws GameActionException {
             state = newState;
             previousState = newState;
 
             enterState(newState);
         }
 
-        private static void goToStateTemporary(String newState) {
+        private static void goToStateTemporary(String newState) throws GameActionException {
             state = newState;
 
             enterState(newState);
         }
 
-        private static void enterState(String newState) {
+        private static void enterState(String newState) throws GameActionException {
             if (newState.equals("locateCheese")) {
                 targetLocation = getLookForCheeseLocation();
             } else if (newState.equals("fleeCat")) {
@@ -607,7 +671,7 @@ public class RobotPlayer {
             }
         }
 
-        public static void lookForCheeseMine() {
+        public static void lookForCheeseMine() throws GameActionException {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
             for (int i = 0; i < mapInfos.length; i++) {
@@ -754,9 +818,9 @@ public class RobotPlayer {
                     if (rc.getRawCheese() == 0) {
                         goToState("locateCheese");
                     } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
-                        rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
+                        if(rc.canTurn()) rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
 
-                        rc.transferCheese(ratKingLocation, rc.getRawCheese());
+                        if(rc.canTransferCheese(ratKingLocation, rc.getRawCheese())) rc.transferCheese(ratKingLocation, rc.getRawCheese());
 
                         if(cheeseMineLocation != null) {
                             int squeak = Communications.generateMineSqueak(cheeseMineLocation);
