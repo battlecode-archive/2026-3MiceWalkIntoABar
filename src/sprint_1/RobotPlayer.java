@@ -394,19 +394,12 @@ public class RobotPlayer {
         }
 
         private static void senseEnvironment() throws GameActionException {
-            MapInfo[] mapInfos = rc.senseNearbyMapInfos(0);
-            if (mapInfos.length > 0 && !mapInfos[0].isPassable())
-                Map.update(mapInfos[0].getMapLocation(), false);
-            if (mapInfos.length > 1 && !mapInfos[1].isPassable())
-                Map.update(mapInfos[1].getMapLocation(), false);
-            if (mapInfos.length > 2 && !mapInfos[2].isPassable())
-                Map.update(mapInfos[2].getMapLocation(), false);
-            if (mapInfos.length > 3 && !mapInfos[3].isPassable())
-                Map.update(mapInfos[3].getMapLocation(), false);
-            if (mapInfos.length > 4 && !mapInfos[4].isPassable())
-                Map.update(mapInfos[4].getMapLocation(), false);
-            if (mapInfos.length > 5 && !mapInfos[5].isPassable())
-                Map.update(mapInfos[5].getMapLocation(), false);
+            MapInfo[] mapInfos = rc.senseNearbyMapInfos();
+
+            for(MapInfo mapInfo: mapInfos) {
+                if(!mapInfo.isPassable())
+                    Map.update(mapInfo.getMapLocation(), false);
+            }
         }
 
         public static boolean targetClosestCheese() {
