@@ -1106,8 +1106,6 @@ public class RobotPlayer {
 
                     RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
 
-                    boolean attacked = false;
-
                     for(RobotInfo catInfo: catInfos) {
                         if(rc.canAttack(catInfo.getLocation())) {
                             rc.attack(catInfo.getLocation());
