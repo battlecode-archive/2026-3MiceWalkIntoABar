@@ -42,10 +42,6 @@ public class Micro {
         cooldownTimer--;
     }
 
-    private static boolean safeToThrow() throws GameActionException {
-        return Globals.location.directionTo(Communications.getKingLocation()) != rc.getDirection() || Utils.manhatanDistance(Globals.location, Communications.getKingLocation()) > 3;
-    }
-
     public static void runMicro(RobotInfo[] enemyInfos) throws GameActionException {
         Micro.enemyInfos = enemyInfos;
 
@@ -160,7 +156,7 @@ public class Micro {
             }
         }
 
-        if (rc.canThrowRat() && safeToThrow()) {
+        if (rc.canThrowRat()) {
             rc.throwRat();
 
             exhaustTimer = EXHAUSTION_TIME;
@@ -171,7 +167,7 @@ public class Micro {
                 MapLocation enemyLocation = info.getLocation();
 
                 if (enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING
-                        && Utils.nearRatKing(Globals.location, enemyLocation))) {
+                        && Utils.touchingRatKing(Globals.location, enemyLocation))) {
                     Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
                     MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
 
@@ -183,7 +179,7 @@ public class Micro {
                         exhaustTimer = EXHAUSTION_TIME;
                     }
 
-                    if (rc.canThrowRat() && safeToThrow()) {
+                    if (rc.canThrowRat()) {
                         rc.throwRat();
 
                         exhaustTimer = EXHAUSTION_TIME;
@@ -392,7 +388,7 @@ public class Micro {
             timer = 0;
         }
 
-        if (rc.canThrowRat() && safeToThrow()) {
+        if (rc.canThrowRat()) {
             rc.throwRat();
 
             exhaustTimer = EXHAUSTION_TIME;
@@ -403,7 +399,7 @@ public class Micro {
                 MapLocation enemyLocation = info.getLocation();
 
                 if (enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING
-                        && Utils.nearRatKing(Globals.location, enemyLocation))) {
+                        && Utils.touchingRatKing(Globals.location, enemyLocation))) {
                     Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
                     MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
 
@@ -415,7 +411,7 @@ public class Micro {
                         exhaustTimer = EXHAUSTION_TIME;
                     }
 
-                    if (rc.canThrowRat() && safeToThrow()) {
+                    if (rc.canThrowRat()) {
                         rc.throwRat();
                         
 
@@ -595,7 +591,7 @@ public class Micro {
             }
         }
 
-        if (rc.canThrowRat() && safeToThrow()) {
+        if (rc.canThrowRat()) {
             rc.throwRat();
         } else {
             if (closestEnemy != null) {
