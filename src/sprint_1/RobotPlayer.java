@@ -728,7 +728,7 @@ public class RobotPlayer {
 
                     if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                    if(rc.getRawCheese() >= 0) {
+                    if(rc.getRawCheese() > 0) {
                             goToState("returnCheese");
                     } else {
                         if(rc.canSenseLocation(targetLocation) && rc.senseMapInfo(targetLocation).getCheeseAmount() == 0) {
@@ -737,7 +737,7 @@ public class RobotPlayer {
                         } else if (Globals.location.equals(targetLocation)) {
                             if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                            if(rc.getRawCheese() >= 0) {
+                            if(rc.getRawCheese() > 0) {
                                 goToState("returnCheese");
                             } else {
                                 goToState("locateCheese");
