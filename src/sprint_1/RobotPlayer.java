@@ -1080,7 +1080,7 @@ public class RobotPlayer {
                     if(Cats.lastSeenLocation != null) {
                         rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 255, 0, 0);
 
-                        targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate((Globals.location.x - Cats.lastSeenLocation.x) * 10, (Globals.location.y - Cats.lastSeenLocation.y) * 10));
+                        targetLocation = Cats.lastSeenLocation;
                     }
 
                     RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
