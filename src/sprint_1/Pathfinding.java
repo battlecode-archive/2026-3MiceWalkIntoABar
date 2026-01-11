@@ -74,7 +74,7 @@ public class Pathfinding {
     public static Direction getNextMove(MapLocation target) throws GameActionException {
         failed = false;
 
-        Globals.rc.setIndicatorDot(target, 0, 255, 0);
+        Globals.rc.setIndicatorLine(Globals.location, target, 0, 255, 0);
 
         // int startByteCode = Clock.getBytecodeNum();
 
