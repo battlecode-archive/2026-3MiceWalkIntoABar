@@ -2,7 +2,6 @@ package sprint_1;
 
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
-import battlecode.common.GameConstants;
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
@@ -44,7 +43,7 @@ public class Micro {
     }
 
     private static boolean safeToThrow() throws GameActionException {
-        return Globals.location.directionTo(Communications.getKingLocation()) != rc.getDirection() || Globals.location.distanceSquaredTo(Communications.getKingLocation()) > (GameConstants.THROW_DURATION*2) * (GameConstants.THROW_DURATION*2);
+        return Globals.location.directionTo(Communications.getKingLocation()) != rc.getDirection() || Utils.manhatanDistance(Globals.location, Communications.getKingLocation()) > 3;
     }
 
     public static void runMicro(RobotInfo[] enemyInfos) throws GameActionException {
