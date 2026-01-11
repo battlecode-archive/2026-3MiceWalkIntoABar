@@ -14,7 +14,7 @@ public class Utils {
     }
 
     public static boolean nearRatKing(MapLocation location, MapLocation ratKingLocation) {
-        return location.distanceSquaredTo(ratKingLocation) < 16;
+        return location.distanceSquaredTo(ratKingLocation) < 25;
     }
 
     public static Direction getDirectionTo(MapLocation from, MapLocation to) {

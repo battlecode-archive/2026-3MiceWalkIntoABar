@@ -756,6 +756,21 @@ public class RobotPlayer {
             }
         }
 
+        private static void tryTransferCheese(MapLocation location) throws GameActionException {
+            if(rc.canTransferCheese(location, rc.getRawCheese())) rc.transferCheese(location, rc.getRawCheese());
+
+            if(rc.canTransferCheese(location.translate(-1, 1), rc.getRawCheese())) rc.transferCheese(location.translate(-1, 1), rc.getRawCheese());
+            if(rc.canTransferCheese(location.translate(0, 1), rc.getRawCheese())) rc.transferCheese(location.translate(0, 1), rc.getRawCheese());
+            if(rc.canTransferCheese(location.translate(1, 1), rc.getRawCheese())) rc.transferCheese(location.translate(1, 1), rc.getRawCheese());
+
+            if(rc.canTransferCheese(location.translate(-1, 0), rc.getRawCheese())) rc.transferCheese(location.translate(-1, 0), rc.getRawCheese());
+            if(rc.canTransferCheese(location.translate(1, 0), rc.getRawCheese())) rc.transferCheese(location.translate(1, 0), rc.getRawCheese());
+
+            if(rc.canTransferCheese(location.translate(-1, -1), rc.getRawCheese())) rc.transferCheese(location.translate(-1, -1), rc.getRawCheese());
+            if(rc.canTransferCheese(location.translate(0, -1), rc.getRawCheese())) rc.transferCheese(location.translate(0, -1), rc.getRawCheese());
+            if(rc.canTransferCheese(location.translate(1, -1), rc.getRawCheese())) rc.transferCheese(location.translate(1, -1), rc.getRawCheese());
+        }
+
         public static void run(RobotController rc) throws GameActionException {
             BabyController.rc = rc;
 
@@ -885,7 +900,7 @@ public class RobotPlayer {
                     } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
                         if(rc.canTurn()) rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
 
-                        if(rc.canTransferCheese(ratKingLocation, rc.getRawCheese())) rc.transferCheese(ratKingLocation, rc.getRawCheese());
+                       tryTransferCheese(ratKingLocation);
 
                         if(cheeseMineLocation != null) {
                             int squeak = Communications.generateMineSqueak(cheeseMineLocation);
