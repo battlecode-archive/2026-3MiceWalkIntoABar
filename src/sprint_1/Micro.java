@@ -2,7 +2,6 @@ package sprint_1;
 
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
-import battlecode.common.GameConstants;
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
@@ -41,6 +40,10 @@ public class Micro {
 
     public static void tickCooldown() {
         cooldownTimer--;
+    }
+
+    private static boolean safeToThrow() throws GameActionException {
+        return Globals.location.directionTo(Communications.getKingLocation()) != rc.getDirection() || Utils.manhatanDistance(Globals.location, Communications.getKingLocation()) > 3;
     }
 
     public static void runMicro(RobotInfo[] enemyInfos) throws GameActionException {
@@ -157,10 +160,8 @@ public class Micro {
             }
         }
 
-        if (rc.canThrowRat()) {
-            if(Globals.location.directionTo(Communications.getKingLocation())!=rc.getDirection()||Globals.location.distanceSquaredTo(Communications.getKingLocation())>(GameConstants.THROW_DURATION*2)*(GameConstants.THROW_DURATION*2)){
-                rc.throwRat();    
-            }
+        if (rc.canThrowRat() && safeToThrow()) {
+            rc.throwRat();
 
             exhaustTimer = EXHAUSTION_TIME;
         }
@@ -182,10 +183,8 @@ public class Micro {
                         exhaustTimer = EXHAUSTION_TIME;
                     }
 
-                    if (rc.canThrowRat()) {
-                        if(Globals.location.directionTo(Communications.getKingLocation())!=rc.getDirection()||Globals.location.distanceSquaredTo(Communications.getKingLocation())>(GameConstants.THROW_DURATION*2)*(GameConstants.THROW_DURATION*2)){
-                            rc.throwRat();    
-                        }
+                    if (rc.canThrowRat() && safeToThrow()) {
+                        rc.throwRat();
 
                         exhaustTimer = EXHAUSTION_TIME;
                     }
@@ -393,10 +392,8 @@ public class Micro {
             timer = 0;
         }
 
-        if (rc.canThrowRat()) {
-            if(Globals.location.directionTo(Communications.getKingLocation())!=rc.getDirection()||Globals.location.distanceSquaredTo(Communications.getKingLocation())>(GameConstants.THROW_DURATION*2)*(GameConstants.THROW_DURATION*2)){
-                rc.throwRat();    
-            }
+        if (rc.canThrowRat() && safeToThrow()) {
+            rc.throwRat();
 
             exhaustTimer = EXHAUSTION_TIME;
         }
@@ -418,10 +415,8 @@ public class Micro {
                         exhaustTimer = EXHAUSTION_TIME;
                     }
 
-                    if (rc.canThrowRat()) {
-                        if(Globals.location.directionTo(Communications.getKingLocation())!=rc.getDirection()||Globals.location.distanceSquaredTo(Communications.getKingLocation())>(GameConstants.THROW_DURATION*2)*(GameConstants.THROW_DURATION*2)){
-                            rc.throwRat();    
-                        }
+                    if (rc.canThrowRat() && safeToThrow()) {
+                        rc.throwRat();
                         
 
                         exhaustTimer = EXHAUSTION_TIME;
@@ -600,10 +595,8 @@ public class Micro {
             }
         }
 
-        if (rc.canThrowRat()) {
-            if(Globals.location.directionTo(Communications.getKingLocation())!=rc.getDirection()||Globals.location.distanceSquaredTo(Communications.getKingLocation())>(GameConstants.THROW_DURATION*2)*(GameConstants.THROW_DURATION*2)){
-                rc.throwRat();    
-            }
+        if (rc.canThrowRat() && safeToThrow()) {
+            rc.throwRat();
         } else {
             if (closestEnemy != null) {
                 MapLocation closestEnemyLocation = closestEnemy.getLocation();
