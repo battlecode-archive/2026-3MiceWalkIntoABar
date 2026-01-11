@@ -691,6 +691,9 @@ public class RobotPlayer {
         private static void fleeCat() throws GameActionException {
             if(Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 25) {
                 if(Cats.lastSeenLocation.equals(lastFleedCatLocation) && Cats.lastSeenId == lastFleedCatId) {
+                    if(rc.canAttack(Cats.lastSeenLocation)){
+                        rc.attack(Cats.lastSeenLocation);
+                    }
                     if(!markedFleedCat) {
                         System.out.println("Marking cat");
 
