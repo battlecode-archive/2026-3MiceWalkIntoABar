@@ -113,20 +113,6 @@ public class Communications {
         return new MapLocation(undiddleX(locationData), undiddleY(locationData));
     }
 
-    public static int generateCatSqueak(MapLocation location){
-        int packedLocation = diddleXY(location.x, location.y);
-
-        int squeak = (4<<28) + packedLocation;
-
-        return squeak;
-    }
-
-    public static MapLocation readCatSqueak(int data) {
-        int locationData = data - ( 4 << 28 );
-
-        return new MapLocation(undiddleX(locationData), undiddleY(locationData));
-    }
-
     //mine indexes start at 0
     public static int addMine(MapLocation location) throws GameActionException {
         int x = location.x;

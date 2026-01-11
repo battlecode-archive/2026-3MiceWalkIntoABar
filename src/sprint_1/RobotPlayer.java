@@ -347,8 +347,9 @@ public class RobotPlayer {
         public static RobotController rc;
 
         public static int fleeingCatTimer = 0;
-        public static int justFleedCatTimer = 0;
-        public static int refleeingCat = 0;
+        public static MapLocation lastFleedCatLocation;
+        public static int lastFleedCatId;
+        public static boolean markedFleedCat;
 
         public static boolean lookLeft = false;
 
@@ -448,12 +449,6 @@ public class RobotPlayer {
                         Globals.mapHeight - spawnLocation.y);
 
                 fleeingCatTimer = 5;
-
-                if(justFleedCatTimer > 0) {
-                    refleeingCat++;
-                } else {
-                    refleeingCat = 0;
-                }
             }
         }
 
@@ -685,6 +680,33 @@ public class RobotPlayer {
             }
         }
  
+        private static void fleeCat() throws GameActionException {
+            if(Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 25) {
+                if(Cats.lastSeenLocation.equals(lastFleedCatLocation) && Cats.lastSeenId == lastFleedCatId) {
+                    if(!markedFleedCat) {
+                        System.out.println("Marking cat");
+
+                        for(int x = -1; x <= 2; x++) {
+                            for(int y = -1; y <= 2; y++) {
+                                Map.update(Cats.lastSeenLocation.translate(x, y), false);
+                            }
+                        }
+                    }
+
+                    markedFleedCat = true;
+
+                    return;
+                }
+
+                markedFleedCat = false;
+
+                lastFleedCatLocation = Cats.lastSeenLocation;
+                lastFleedCatId = Cats.lastSeenId;
+
+                goToStateTemporary("fleeCat");
+            }
+        }
+
         public static void run(RobotController rc) throws GameActionException {
             BabyController.rc = rc;
 
@@ -707,10 +729,6 @@ public class RobotPlayer {
 
                     if(data >> 28 == 3) { // is micro squeak
                         microSqueak = true;
-                    }
-
-                    if(data >> 28 == 4) { // is cat squeak
-                        Cats.seeCat(Communications.readCatSqueak(data));
                     }
                 }
 
@@ -770,9 +788,7 @@ public class RobotPlayer {
                         targetLocation = getLookForCheeseLocation();
                     }
 
-                    if (Cats.canSeeCat() && Cats.lastSeenLocation != null && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 16 && refleeingCat <= 1) {
-                        goToStateTemporary("fleeCat");
-                    }
+                    fleeCat();
                 } else if(state.equals("pickupCheese")) {
                     senseEnvironment();
 
@@ -809,9 +825,7 @@ public class RobotPlayer {
                         }
                     }
 
-                    if (Cats.canSeeCat() && Cats.lastSeenLocation != null && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 16 && refleeingCat <= 1) {
-                        goToStateTemporary("fleeCat");
-                    }
+                    fleeCat();
                 } else if (state.equals("returnCheese")) {
                     MapLocation ratKingLocation = Communications.getKingLocation();
 
@@ -849,9 +863,7 @@ public class RobotPlayer {
 
                     if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                    if (Cats.canSeeCat() && Cats.lastSeenLocation != null && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 16 && refleeingCat <= 1) {
-                        goToStateTemporary("fleeCat");
-                    }
+                    fleeCat();
                 } else if (state.equals("fleeCat")) {
                     Cats.lookForCat();
 
@@ -862,8 +874,6 @@ public class RobotPlayer {
                     }
 
                     if (fleeingCatTimer <= 0) {
-                        justFleedCatTimer = 6;
-
                         goToState(previousState);
                     }
 
@@ -877,19 +887,7 @@ public class RobotPlayer {
 
                     Cats.lookForCat();
 
-                    if(Cats.lastSeenLocation != null) {
-                        rc.squeak(Communications.generateCatSqueak(Cats.lastSeenLocation));
-                    }
-
                     fleeingCatTimer--;
-                }
-
-                if(!state.equals("fleeCat")) {
-                    justFleedCatTimer--;
-
-                    if(Cats.lastSeenLocation != null && Cats.seenTimer > 0) {
-                        rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 100, 0, 0);
-                    }
                 }
 
                 if (Micro.inMicro()) {
