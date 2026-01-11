@@ -206,7 +206,7 @@ public class RobotPlayer {
             spawnLocation = Globals.location;
 
             int count = 0;
-
+            int kingIdx=Communications.getKingIdx();
             while (true) {
                 Globals.update();
 
@@ -221,7 +221,10 @@ public class RobotPlayer {
                 }
                 
                 Communications.setPanicMode(panicMode);
-
+                if(rc.getHealth()<=100 || rc.getRoundNum()>=1940 || rc.getGlobalCheese() > 5 * (2000 - rc.getRoundNum())){
+                    Communications.setSpawnNewKing(true);
+                    Communications.setNextKingLocation(Communications.getMine(0));
+                }
                 if (enemyInfos.length > 0 || catInfos.length > 0 || microSqueak) {
                     Micro.enterMicro();
                 }
@@ -294,7 +297,7 @@ public class RobotPlayer {
 
                 Globals.update();
 
-                Communications.setKingLocation(Globals.location);
+                Communications.setKingLocation(Globals.location,kingIdx);
 
                 if(catInfos.length > 0) {
                     Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
@@ -347,7 +350,10 @@ public class RobotPlayer {
                 if(!Micro.inMicro()) {
                     rc.setIndicatorString("Cheese: " + rc.getGlobalCheese());
                 }
-
+                // if((catInfos.length > 0&&rc.getHealth()<=50)||rc.getHealth()<=50){
+                //     Communications.setKingLocation(new MapLocation(0,0), kingIdx);
+                // }
+                System.out.println(Communications.getSpawnNewKing()+" "+Communications.getNextKingLocation()+" ");
                 Clock.yield();
 
                 count++;
@@ -413,7 +419,7 @@ public class RobotPlayer {
         }
 
         private static boolean isBehindKing() throws GameActionException {
-            MapLocation king = Communications.getKingLocation();
+            MapLocation king = Communications.getClosestKing(Globals.location);
 
             int cx = Globals.mapWidth / 2;
             int cy = Globals.mapHeight / 2;
@@ -446,7 +452,7 @@ public class RobotPlayer {
             }
 
             // dist to RichardTheLionheart normalized by max possible distance on this map (Manhatten)
-            MapLocation RichardTheLionheart = Communications.getKingLocation();
+            MapLocation RichardTheLionheart = Communications.getClosestKing(Globals.location);
             int dist = Utils.manhatanDistance(Globals.location, RichardTheLionheart);
             int maxDist = (Globals.mapWidth - 1) + (Globals.mapHeight - 1);
             float normalizedDist = (maxDist > 0) ? (dist / (float) maxDist) : 0f; // 0..1
@@ -795,6 +801,27 @@ public class RobotPlayer {
             enterState(state);
 
             while (true) {
+
+                // if(Communications.getSpawnNewKing()){
+                    
+                //      senseEnvironment();
+
+                //     if(rc.isMovementReady()) {
+                //         targetLocation=Communications.getNextKingLocation();
+
+                //         rc.setIndicatorLine(Globals.location, targetLocation, 0, 255, 255);
+
+                //         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+
+                //         moveSmart(direction);
+                //     }
+                //     if(rc.canBecomeRatKing()){
+                //         rc.becomeRatKing();
+                //         Communications.setSpawnNewKing(false);
+                //         KingController.run(rc);
+                //     }
+                // }
+
                 if(rc.getRoundNum() == 1000 && rc.isCooperation() && random.nextInt(5) == 0) {
                     CatKillerController.run(rc);
                 }
@@ -833,7 +860,7 @@ public class RobotPlayer {
                 Micro.tickCooldown();
 
                 boolean panicMode = Communications.getPanicMode();
-                MapLocation kingLocation = Communications.getKingLocation();
+                MapLocation kingLocation = Communications.getClosestKing(Globals.location);
 
                 if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                     senseEnvironment();
@@ -919,7 +946,7 @@ public class RobotPlayer {
 
                     fleeCat();
                 } else if (state.equals("returnCheese")) {
-                    MapLocation ratKingLocation = Communications.getKingLocation();
+                    MapLocation ratKingLocation = Communications.getClosestKing(Globals.location);
 
                     if (rc.getRawCheese() == 0) {
                         goToState("locateCheese");
@@ -1094,7 +1121,7 @@ public class RobotPlayer {
                 Micro.tickCooldown();
 
                 boolean panicMode = Communications.getPanicMode();
-                MapLocation kingLocation = Communications.getKingLocation();
+                MapLocation kingLocation = Communications.getClosestKing(Globals.location);
 
                 if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                     senseEnvironment();

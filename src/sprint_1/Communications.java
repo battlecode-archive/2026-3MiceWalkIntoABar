@@ -148,13 +148,39 @@ public class Communications {
     }
 
     // bits 96 - 108
-    public static void setKingLocation(MapLocation location) throws GameActionException {
-        write(96, 6, location.x);
-        write(102, 6, location.y);
+    public static void setKingLocation(MapLocation location, int i) throws GameActionException {
+        write(96-12*i, 6, location.x);
+        write(102-12*i, 6, location.y);
     }
 
-    public static MapLocation getKingLocation() throws GameActionException {
-        return new MapLocation(read(96, 6), read(102, 6));
+    public static MapLocation getKingLocation(int i) throws GameActionException {
+        return new MapLocation(read(96-12*i, 6), read(102-12*i, 6));
+    }
+    public static MapLocation getClosestKing(MapLocation location) throws GameActionException{
+        MapLocation kLocation = getKingLocation(0 );
+        // MapLocation tLocation = null;
+        // int mdist = 10000;
+        // int cdist=0;
+        // for(int i = 0;i < 5;i++){
+        //     tLocation=Communications.getKingLocation(i);
+        //     if(tLocation.x == 0) continue;
+        //     cdist = Utils.manhatanDistance(location, tLocation);
+            
+        //     if(cdist<mdist){
+        //         mdist = cdist;
+        //         kLocation = tLocation;
+        //     }
+        // }
+        return kLocation;
+    }
+    public static int getKingIdx() throws GameActionException{
+        MapLocation tLocation = null;
+        for(int i = 0;i < 5;i++){
+            tLocation=Communications.getKingLocation(i);
+            if(tLocation.x == 0) return i;
+          
+        }
+        return 0;
     }
 
     // bits 108 - 111
@@ -177,5 +203,25 @@ public class Communications {
 
     public static boolean getPanicMode() throws GameActionException {
         return read(111, 1) > 0;
+    }
+
+    public static void setSpawnNewKing(boolean panic) throws GameActionException {
+        if(panic) {
+            write(112, 1, 1);
+        } else{
+            write(112, 1, 0);
+        }
+    }
+
+    public static boolean getSpawnNewKing() throws GameActionException {
+        return read(112, 1) > 0;
+    }
+
+    public static void setNextKingLocation(MapLocation location) throws GameActionException {
+        write(113, 6, location.x);
+        write(119, 6, location.y);
+    }
+    public static MapLocation getNextKingLocation() throws GameActionException {
+        return new MapLocation(read(113, 6), read(119, 6));
     }
 }

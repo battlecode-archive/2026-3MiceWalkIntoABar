@@ -264,7 +264,7 @@ public class Micro {
             }
         }
 
-        MapLocation ratKingLocation = Communications.getKingLocation();
+        MapLocation ratKingLocation = Communications.getClosestKing(location);
         Direction awayFromKing = Utils.flip(Utils.getDirectionTo(Globals.location, ratKingLocation));
         cellHeuristics[access] -= Math.min(Math.sqrt(location.distanceSquaredTo(Globals.location.add(awayFromKing))),
                 10);
