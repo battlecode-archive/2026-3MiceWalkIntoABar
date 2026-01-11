@@ -100,7 +100,13 @@ public class RobotPlayer {
         }
 
         private static void trySpawn(MapLocation location) throws GameActionException {
-            if (Globals.rc.canBuildRat(location)) Globals.rc.buildRat(location);
+            if (Globals.rc.canBuildRat(location)) {
+                Globals.rc.buildRat(location);
+
+                if(rc.canTurn(Utils.getDirectionTo(Globals.location, location))) {
+                    rc.turn(Utils.getDirectionTo(Globals.location, location));
+                }
+            }
         }
 
         private static void trySpawnOptimized(Direction direction) throws GameActionException {
