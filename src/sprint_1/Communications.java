@@ -159,11 +159,11 @@ public class Communications {
 
     // bits 108 - 111
     public static void setRatSpawnType(int type) throws GameActionException {
-        write(108, 3, type);
+        write(69, 3, type);
     }
 
     public static int getRatSpawnType() throws GameActionException {
-        return read(108, 3);
+        return read(69, 3);
     }
 
     // bit 111
@@ -178,18 +178,18 @@ public class Communications {
     public static boolean getPanicMode() throws GameActionException {
         return read(111, 1) > 0;
     }
-    public static void setNextKingLocation(MapLocation location) {
+    public static void setNextKingLocation(MapLocation location) throws GameActionException {
         write(84, 6, location.x);
         write(90, 6, location.y);
     }
-    public static MapLocation getNextKingLocation() {
+    public static MapLocation getNextKingLocation() throws GameActionException {
         return new MapLocation(read(84, 6), read(90, 6));
     }
-    public static void setSecondKingLocation(MapLocation location) {
+    public static void setSecondKingLocation(MapLocation location) throws GameActionException {
         write(72, 6, location.x);
         write(78, 6, location.y);
     }
-    public static MapLocation getSecondKingLocation() {
+    public static MapLocation getSecondKingLocation() throws GameActionException {
         return new MapLocation(read(72, 6), read(78, 6));
     }
     // Communications.setSecondKingLocation(Globals.location);
