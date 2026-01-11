@@ -384,15 +384,7 @@ public class RobotPlayer {
             } else {
                 MapLocation mine = getRandomMinePosition();
 
-                int x = mine.x + random.nextInt(7) - 4;
-                int y = mine.y + random.nextInt(7) - 4;
-
-                if(x < 0) x = 0;
-                if(y < 0) y = 0;
-                if(x >= Globals.mapWidth) x = Globals.mapWidth - 1;
-                if(y >= Globals.mapHeight) y = Globals.mapHeight - 1;
-
-                return new MapLocation(x, y);
+                return mine;
             }
         }
 
