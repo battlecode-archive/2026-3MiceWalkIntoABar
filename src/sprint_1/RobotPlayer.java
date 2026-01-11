@@ -820,7 +820,9 @@ public class RobotPlayer {
 
                     Cats.lookForCat();
 
-                    rc.squeak(Communications.generateCatSqueak(Cats.lastSeenLocation));
+                    if(Cats.lastSeenLocation != null) {
+                        rc.squeak(Communications.generateCatSqueak(Cats.lastSeenLocation));
+                    }
 
                     fleeingCatTimer--;
                 }
