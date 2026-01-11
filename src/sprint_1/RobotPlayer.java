@@ -335,7 +335,7 @@ public class RobotPlayer {
 
     public class BabyController {
         public static final int TRAP_MIN_CHEESE = 800; // min cheese to be able to place trap
-        public static final float TRAP_BASE_CHANCE = 0.40f;          // Base chance to place trap (or effective chance when rat is on top of king)
+        public static final float TRAP_BASE_CHANCE = 0.20f;          // Base chance to place trap (or effective chance when rat is on top of king)
         public static final float TRAP_DISTANCE_BONUS_MULT = 1.0f;   // how much distance from king boosts chance to place trap (0 = no distance effect)
 
         public static Random random = new Random();
