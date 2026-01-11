@@ -287,7 +287,7 @@ public class RobotPlayer {
         public static int refleeingCat = 0;
 
         public static boolean lookLeft = false;
-
+        
         private static MapLocation getRandomMinePosition() {
             int nMines = Communications.getMineCount();
 
@@ -319,15 +319,16 @@ public class RobotPlayer {
             } else {
                 MapLocation mine = getRandomMinePosition();
 
-                int x = mine.x + random.nextInt(7) - 4;
-                int y = mine.y + random.nextInt(7) - 4;
+                // int x = mine.x + random.nextInt(7) - 4;
+                // int y = mine.y + random.nextInt(7) - 4;
 
-                if(x < 0) x = 0;
-                if(y < 0) y = 0;
-                if(x >= Globals.mapWidth) x = Globals.mapWidth - 1;
-                if(y >= Globals.mapHeight) y = Globals.mapHeight - 1;
+                // if(x < 0) x = 0;
+                // if(y < 0) y = 0;
+                // if(x >= Globals.mapWidth) x = Globals.mapWidth - 1;
+                // if(y >= Globals.mapHeight) y = Globals.mapHeight - 1;
 
-                return new MapLocation(x, y);
+                // return new MapLocation(x, y);
+                return mine;
             }
         }
 
@@ -611,7 +612,8 @@ public class RobotPlayer {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
             for (int i = 0; i < mapInfos.length; i++) {
-                if (mapInfos[i].hasCheeseMine() && (cheeseMineLocation == null || !Communications.foundMine(cheeseMineLocation))) {
+                // System.out.println("HAS FOUND MINE: "+Communications.foundMine(cheeseMineLocation)+" "+chee );
+                if (mapInfos[i].hasCheeseMine() && ( !Communications.foundMine(mapInfos[i].getMapLocation()))) {
                     cheeseMineLocation = mapInfos[i].getMapLocation();
 
                     // rc.setTimelineMarker("Discovered cheese mine! " + cheeseMineLocation, 0, 255, 0);
@@ -698,7 +700,7 @@ public class RobotPlayer {
 
                     if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                    if(rc.getRawCheese() > 0) {
+                    if(rc.getRawCheese() > 0 ) {
                             goToState("returnCheese");
                     } else if(targetClosestCheese() || hearCheeseSqueak()) {
                         goToState("pickupCheese");
@@ -753,7 +755,7 @@ public class RobotPlayer {
 
                     if (rc.getRawCheese() == 0) {
                         goToState("locateCheese");
-                    } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
+                    } else if (Utils.nearRatKing(Globals.location, ratKingLocation)&&rc.canTurn()) {
                         rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
 
                         rc.transferCheese(ratKingLocation, rc.getRawCheese());
@@ -765,6 +767,7 @@ public class RobotPlayer {
 
                             cheeseMineLocation = null;
                         }
+
 
                         goToState("locateCheese");
                     } else {
