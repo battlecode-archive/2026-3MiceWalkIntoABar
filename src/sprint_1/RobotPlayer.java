@@ -198,6 +198,12 @@ public class RobotPlayer {
             }
         }
 
+        public static boolean shouldMakeCatKillers() {
+            if(rc.getRoundNum() >= 1800 && rc.getGlobalCheese() > 400) return true;
+            
+            return rc.isCooperation() && rc.getRoundNum() >= 1000 && random.nextInt(3) == 0;
+        }
+
         public static void run(RobotController rc) throws GameActionException {
             KingController.rc = rc;
 
@@ -314,12 +320,8 @@ public class RobotPlayer {
 
                 if (!panicMode && rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100) || catInfos.length > 0) {
                             
-                    if(rc.isCooperation() && rc.getRoundNum() >= 1000) {
-                        if(random.nextInt(5) == 0) {
-                            Communications.setRatSpawnType(1);
-                        } else {
-                            Communications.setRatSpawnType(0);
-                        }
+                    if(shouldMakeCatKillers()) {
+                        Communications.setRatSpawnType(1);
                     } else {
                         Communications.setRatSpawnType(0);
                     }
@@ -799,7 +801,7 @@ public class RobotPlayer {
                     if(rc.canBecomeRatKing()) rc.becomeRatKing();
                 }
 
-                if(rc.getRoundNum() == 1000 && rc.isCooperation() && random.nextInt(5) == 0) {
+                if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
                     CatKillerController.run(rc);
                 }
 
@@ -1071,31 +1073,11 @@ public class RobotPlayer {
 
             spawnLocation = Globals.location;
 
-            Micro.init(rc);
-
             targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
 
             while (true) {
                 Globals.update();
                 Cats.tick();
-
-                RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
-
-                boolean microSqueak = false;
-
-                for (Message message : Globals.squeaks) {
-                    int data = message.getBytes();
-
-                    if(data >> 28 == 3) { // is micro squeak
-                        microSqueak = true;
-                    }
-                }
-
-                if ((enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0) {
-                    Micro.enterMicro();
-                }
-
-                Micro.tickCooldown();
 
                 boolean panicMode = Communications.getPanicMode();
                 MapLocation kingLocation = Communications.getKingLocation();
@@ -1112,12 +1094,6 @@ public class RobotPlayer {
 
                         moveSmart(direction);
                     }
-                } else if (Micro.inMicro()) {
-                    if(rc.getRawCheese() > 20) {
-                        Micro.runDefensiveMicro(enemyInfos);
-                    } else {
-                        Micro.runMicro(enemyInfos);
-                    }
                 } else {
                     senseEnvironment();
                     Cats.lookForCat();
@@ -1129,6 +1105,8 @@ public class RobotPlayer {
                     }
 
                     RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+
+                    boolean attacked = false;
 
                     for(RobotInfo catInfo: catInfos) {
                         if(rc.canAttack(catInfo.getLocation())) {
