@@ -678,7 +678,7 @@ public class RobotPlayer {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
             for (int i = 0; i < mapInfos.length; i++) {
-                if (mapInfos[i].hasCheeseMine() && (cheeseMineLocation == null || !Communications.foundMine(cheeseMineLocation))) {
+                if (mapInfos[i].hasCheeseMine() && (cheeseMineLocation == null || !Communications.foundMine(mapInfos[i].getMapLocation()))) {
                     cheeseMineLocation = mapInfos[i].getMapLocation();
 
                     // rc.setTimelineMarker("Discovered cheese mine! " + cheeseMineLocation, 0, 255, 0);
