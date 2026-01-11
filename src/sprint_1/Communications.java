@@ -186,4 +186,19 @@ public class Communications {
     public static boolean getPanicMode() {
         return read(111, 1) > 0;
     }
+    public static void setNextKingLocation(MapLocation location) {
+        write(84, 6, location.x);
+        write(90, 6, location.y);
+    }
+    public static MapLocation getNextKingLocation() {
+        return new MapLocation(read(84, 6), read(90, 6));
+    }
+    public static void setSecondKingLocation(MapLocation location) {
+        write(72, 6, location.x);
+        write(78, 6, location.y);
+    }
+    public static MapLocation getSecondKingLocation() {
+        return new MapLocation(read(72, 6), read(78, 6));
+    }
+    // Communications.setSecondKingLocation(Globals.location);
 }
