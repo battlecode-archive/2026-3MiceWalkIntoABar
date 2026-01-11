@@ -8,13 +8,14 @@ import battlecode.common.Team;
 
 public class Cats {
     public static MapLocation lastSeenLocation;
+    public static int lastSeenId;
     public static int seenTimer = 0;
 
     public static boolean canSeeCat() throws GameActionException {
         RobotInfo[] cats = Globals.rc.senseNearbyRobots(-1, Team.NEUTRAL);
 
         if(cats.length > 0) {
-            seeCat(cats[0].getLocation());
+            seeCat(cats[0].getLocation(), cats[0].getID());
 
             return true;
         } else {
@@ -26,7 +27,7 @@ public class Cats {
         RobotInfo[] cats = Globals.rc.senseNearbyRobots(-1, Team.NEUTRAL);
 
         if(cats.length > 0) {
-            seeCat(cats[0].getLocation());
+            seeCat(cats[0].getLocation(), cats[0].getID());
         }
     }
 
@@ -38,8 +39,9 @@ public class Cats {
         }
     }
 
-    public static void seeCat(MapLocation location) {
+    private static void seeCat(MapLocation location, int id) {
         Cats.lastSeenLocation = location;
+        Cats.lastSeenId = id;
         
         seenTimer = 20;
     }
