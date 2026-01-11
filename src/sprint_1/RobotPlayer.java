@@ -795,6 +795,10 @@ public class RobotPlayer {
             enterState(state);
 
             while (true) {
+                if(rc.getRoundNum() >= 1950 && rc.getGlobalCheese() > 200) {
+                    if(rc.canBecomeRatKing()) rc.becomeRatKing();
+                }
+
                 if(rc.getRoundNum() == 1000 && rc.isCooperation() && random.nextInt(5) == 0) {
                     CatKillerController.run(rc);
                 }
