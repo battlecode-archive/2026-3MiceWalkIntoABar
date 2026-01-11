@@ -34,6 +34,8 @@ public class RobotPlayer {
     public class KingController {
         private static Random random = new Random();
 
+        public static RobotController rc;
+
         private static boolean panicMode = false;
 
         private static MapLocation getSpawnLocationFromIndex(int index) {
@@ -160,7 +162,32 @@ public class RobotPlayer {
             return getSpawnLocationFromIndex(randomValue);
         }
 
+        private static void senseEnvironment() throws GameActionException {
+            MapInfo[] mapInfos = rc.senseNearbyMapInfos();
+
+            for(MapInfo mapInfo: mapInfos) {
+                if(!mapInfo.isPassable()) {
+                    MapLocation location = mapInfo.getMapLocation();
+
+                    Map.update(location, false);
+
+                    if(rc.onTheMap(location.translate(-1, 1))) Map.update(location.translate(-1, 1), false);
+                    if(rc.onTheMap(location.translate(0, 1))) Map.update(location.translate(0, 1), false);
+                    if(rc.onTheMap(location.translate(1, 1))) Map.update(location.translate(1, 1), false);
+
+                    if(rc.onTheMap(location.translate(-1, 0))) Map.update(location.translate(-1, 0), false);
+                    if(rc.onTheMap(location.translate(1, 0))) Map.update(location.translate(1, 0), false);
+
+                    if(rc.onTheMap(location.translate(-1, -1))) Map.update(location.translate(-1, -1), false);
+                    if(rc.onTheMap(location.translate(0, -1))) Map.update(location.translate(0, -1), false);
+                    if(rc.onTheMap(location.translate(1, -1))) Map.update(location.translate(1, -1), false);
+                }
+            }
+        }
+
         public static void run(RobotController rc) throws GameActionException {
+            KingController.rc = rc;
+
             Communications.setKingLocation(Globals.location);
 
             Micro.init(rc);
@@ -254,7 +281,21 @@ public class RobotPlayer {
 
                 if (Micro.inMicro()) {
                     Micro.runKingMicro(enemyInfos, catInfos);
+                } else {
+                    senseEnvironment();
+
+                    if (rc.isMovementReady()) {
+                        Direction direction = Cats.avoid(Pathfinding.getNextMove(new MapLocation(Globals.mapWidth / 2, Globals.mapHeight / 2)));
+
+                        if (direction != null) {
+                            if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
+
+                            if (rc.canMove(direction)) rc.move(direction);
+                        }
+                    }
                 }
+
+                Globals.update();
 
                 Communications.setKingLocation(Globals.location);
 
