@@ -805,16 +805,28 @@ public class RobotPlayer {
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 
                 boolean microSqueak = false;
+                MapLocation microSqueakSourceLocation = null;
+                MapLocation microSqueakTargetLocation = null;
 
                 for (Message message : Globals.squeaks) {
                     int data = message.getBytes();
 
                     if(data >> 28 == 3) { // is micro squeak
                         microSqueak = true;
+                        microSqueakSourceLocation = message.getSource();
+                        microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
                     }
                 }
 
                 if ((enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0) {
+                    if(enemyInfos.length > 0) rc.setIndicatorLine(Globals.location, enemyInfos[0].getLocation(), 255, 84, 195);
+                    
+                    if(microSqueak) {
+                        rc.setIndicatorLine(Globals.location, microSqueakSourceLocation, 255, 84, 195);
+                        rc.setIndicatorLine(Globals.location, microSqueakTargetLocation, 255 / 2, 84 / 2, 195 / 2);
+
+                    }
+                    
                     Micro.enterMicro();
                 }
 

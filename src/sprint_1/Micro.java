@@ -235,14 +235,18 @@ public class Micro {
             if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing)) && !location.equals(enemyLocation.add(enemyFacing.rotateLeft())) && !location.equals(enemyLocation.add(enemyFacing.rotateRight()))) {
                 cellHeuristics[access] += 30;
             }
+
+            // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
         }
 
         for (RobotInfo info : allyInfos) {
             cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 2;
 
             if(info.getLocation().isAdjacentTo(location)) {
-                cellHeuristics[access] -= 40;
+                cellHeuristics[access] -= 15;
             }
+
+            // rc.setIndicatorLine(Globals.location, info.location, 50, 50, 50);
         }
 
         for (Message message : Globals.squeaks) {
@@ -254,6 +258,9 @@ public class Micro {
 
                 cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
                 cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(allyLocation)) * 2;
+
+                // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
+                // rc.setIndicatorLine(Globals.location, allyLocation, 50, 50, 50);
             }
         }
 
@@ -268,10 +275,6 @@ public class Micro {
             cellHeuristics[access] = (char) 0;
         if (!rc.onTheMap(location))
             cellHeuristics[access] = (char) 0;
-
-        int displayValue = Math.max(((int) cellHeuristics[access] - 150) * 5, 0);
-        if (rc.onTheMap(location))
-            rc.setIndicatorDot(location, displayValue, displayValue, displayValue);
     }
 
     public static void runDefensiveMicro(RobotInfo[] enemyInfos) throws GameActionException {
@@ -476,11 +479,6 @@ public class Micro {
             cellHeuristics[access] = (char) 0;
         if (!rc.onTheMap(location))
             cellHeuristics[access] = (char) 0;
-
-        int displayValue = Math.max(((int) cellHeuristics[access] - 150) * 5, 0);
-
-        if (rc.onTheMap(location))
-            rc.setIndicatorDot(location, displayValue, displayValue, displayValue);
     }
 
     public static void runKingMicro(RobotInfo[] enemyInfos, RobotInfo[] catInfos) throws GameActionException {
@@ -658,10 +656,5 @@ public class Micro {
             cellHeuristics[access] = (char) 0;
         if (!rc.onTheMap(location))
             cellHeuristics[access] = (char) 0;
-
-        int displayValue = Math.max(((int) cellHeuristics[access] - 150) * 2, 0);
-
-        if (rc.onTheMap(location))
-            rc.setIndicatorDot(location, displayValue, displayValue, displayValue);
     }
 }
