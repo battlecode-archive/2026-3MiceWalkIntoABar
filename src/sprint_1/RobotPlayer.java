@@ -21,6 +21,12 @@ public class RobotPlayer {
         if (rc.getType() == UnitType.RAT_KING) {
             KingController.run(rc);
         } else {
+            boolean panicMode = Communications.getPanicMode();
+
+            if(panicMode) {
+                PanicController.run(rc);
+            }
+
             int type = Communications.getRatSpawnType();
 
             if (type == 1) {
@@ -94,7 +100,13 @@ public class RobotPlayer {
         }
 
         private static void trySpawn(MapLocation location) throws GameActionException {
-            if (Globals.rc.canBuildRat(location)) Globals.rc.buildRat(location);
+            if (Globals.rc.canBuildRat(location)) {
+                Globals.rc.buildRat(location);
+
+                if(rc.canTurn(Utils.getDirectionTo(Globals.location, location))) {
+                    rc.turn(Utils.getDirectionTo(Globals.location, location));
+                }
+            }
         }
 
         private static void trySpawnOptimized(Direction direction) throws GameActionException {
@@ -307,9 +319,23 @@ public class RobotPlayer {
 
                 // Communications.setKingLocation(Globals.location);
 
+                if(catInfos.length > 0) {
+                    Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
+
+                    Communications.setRatSpawnType(0);
+                    trySpawnOptimized(direction);
+                }
+
+                if(enemyInfos.length > 0) {
+                    Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
+
+                    Communications.setRatSpawnType(0);
+                    trySpawnOptimized(direction);
+                }
+
                 int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
 
-                if (rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100) || catInfos.length > 0) {
+                if (!panicMode && rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100) || catInfos.length > 0) {
                             
                     if(rc.isCooperation() && rc.getRoundNum() >= 1000) {
                         if(random.nextInt(5) == 0) {
@@ -772,6 +798,21 @@ public class RobotPlayer {
             }
         }
 
+        private static void tryTransferCheese(MapLocation location) throws GameActionException {
+            if(rc.canTransferCheese(location, rc.getRawCheese())) rc.transferCheese(location, rc.getRawCheese());
+
+            if(rc.canTransferCheese(location.translate(-1, 1), rc.getRawCheese())) rc.transferCheese(location.translate(-1, 1), rc.getRawCheese());
+            if(rc.canTransferCheese(location.translate(0, 1), rc.getRawCheese())) rc.transferCheese(location.translate(0, 1), rc.getRawCheese());
+            if(rc.canTransferCheese(location.translate(1, 1), rc.getRawCheese())) rc.transferCheese(location.translate(1, 1), rc.getRawCheese());
+
+            if(rc.canTransferCheese(location.translate(-1, 0), rc.getRawCheese())) rc.transferCheese(location.translate(-1, 0), rc.getRawCheese());
+            if(rc.canTransferCheese(location.translate(1, 0), rc.getRawCheese())) rc.transferCheese(location.translate(1, 0), rc.getRawCheese());
+
+            if(rc.canTransferCheese(location.translate(-1, -1), rc.getRawCheese())) rc.transferCheese(location.translate(-1, -1), rc.getRawCheese());
+            if(rc.canTransferCheese(location.translate(0, -1), rc.getRawCheese())) rc.transferCheese(location.translate(0, -1), rc.getRawCheese());
+            if(rc.canTransferCheese(location.translate(1, -1), rc.getRawCheese())) rc.transferCheese(location.translate(1, -1), rc.getRawCheese());
+        }
+
         public static void run(RobotController rc) throws GameActionException {
             BabyController.rc = rc;
 
@@ -926,7 +967,7 @@ public class RobotPlayer {
                     } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
                         if(rc.canTurn()) rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
 
-                        if(rc.canTransferCheese(ratKingLocation, rc.getRawCheese())) rc.transferCheese(ratKingLocation, rc.getRawCheese());
+                       tryTransferCheese(ratKingLocation);
 
                         if(cheeseMineLocation != null) {
                             int squeak = Communications.generateMineSqueak(cheeseMineLocation);
@@ -1121,7 +1162,7 @@ public class RobotPlayer {
                     if(Cats.lastSeenLocation != null) {
                         rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 255, 0, 0);
 
-                        targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate((Globals.location.x - Cats.lastSeenLocation.x) * 10, (Globals.location.y - Cats.lastSeenLocation.y) * 10));
+                        targetLocation = Cats.lastSeenLocation;
                     }
 
                     RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
@@ -1185,6 +1226,14 @@ public class RobotPlayer {
 
                 Clock.yield();
             }
+        }
+    }
+
+    public class PanicController {
+        public static void run(RobotController rc) throws GameActionException {
+            Clock.yield();
+            Clock.yield();
+            Clock.yield();
         }
     }
 
