@@ -398,8 +398,38 @@ public class RobotPlayer {
             }
         }
 
+        private static boolean isBehindKing() throws GameActionException {
+            MapLocation king = Communications.getKingLocation();
+
+            int cx = Globals.mapWidth / 2;
+            int cy = Globals.mapHeight / 2;
+
+            MapLocation rat = Globals.location;
+            int ratQx = Integer.compare(rat.x, cx);
+            int ratQy = Integer.compare(rat.y, cy);
+
+            int kingQx = Integer.compare(king.x, cx);
+            int kingQy = Integer.compare(king.y, cy);
+
+            // must be in same quadrant
+            if (ratQx != kingQx || ratQy != kingQy) return false;
+
+            // Manhattan distance from map center
+            int ratCenterDist =
+                Math.abs(rat.x - cx) + Math.abs(rat.y - cy);
+
+            int kingCenterDist =
+                Math.abs(king.x - cx) + Math.abs(king.y - cy);
+
+            // rat is further toward the edge than king
+            return ratCenterDist > kingCenterDist;
+        }
+
         private static void attemptPlaceRatTrapNearby() throws GameActionException {
             if (rc.getGlobalCheese() < TRAP_MIN_CHEESE) return;
+            if (isBehindKing()) {
+                return;
+            }
 
             // dist to RichardTheLionheart normalized by max possible distance on this map (Manhatten)
             MapLocation RichardTheLionheart = Communications.getKingLocation();
