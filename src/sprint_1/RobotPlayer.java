@@ -21,6 +21,12 @@ public class RobotPlayer {
         if (rc.getType() == UnitType.RAT_KING) {
             KingController.run(rc);
         } else {
+            boolean panicMode = Communications.getPanicMode();
+
+            if(panicMode) {
+                PanicController.run(rc);
+            }
+
             int type = Communications.getRatSpawnType();
 
             if (type == 1) {
@@ -214,18 +220,6 @@ public class RobotPlayer {
                     Micro.enterMicro();
                 }
 
-                if(catInfos.length > 0) {
-                    Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
-
-                    trySpawnOptimized(direction);
-                }
-
-                if(enemyInfos.length > 0) {
-                    Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
-
-                    trySpawnOptimized(direction);
-                }
-
                 Message[] squeaks = rc.readSqueaks(rc.getRoundNum() - 1);
 
                 int lastBytes = -1;
@@ -296,9 +290,23 @@ public class RobotPlayer {
 
                 Communications.setKingLocation(Globals.location);
 
+                if(catInfos.length > 0) {
+                    Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
+
+                    Communications.setRatSpawnType(0);
+                    trySpawnOptimized(direction);
+                }
+
+                if(enemyInfos.length > 0) {
+                    Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
+
+                    Communications.setRatSpawnType(0);
+                    trySpawnOptimized(direction);
+                }
+
                 int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
 
-                if (rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100) || catInfos.length > 0) {
+                if (!panicMode && rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100) || catInfos.length > 0) {
                             
                     if(rc.isCooperation() && rc.getRoundNum() >= 1000) {
                         if(random.nextInt(5) == 0) {
@@ -1159,6 +1167,14 @@ public class RobotPlayer {
 
                 Clock.yield();
             }
+        }
+    }
+
+    public class PanicController {
+        public static void run(RobotController rc) throws GameActionException {
+            Clock.yield();
+            Clock.yield();
+            Clock.yield();
         }
     }
 
