@@ -199,9 +199,9 @@ public class RobotPlayer {
         }
 
         public static boolean shouldMakeCatKillers() {
-            if(rc.getRoundNum() >= 1800 && rc.getGlobalCheese() > 400) return true;
+            if(Globals.rc.getRoundNum() >= 1800 && Globals.rc.getGlobalCheese() > 400) return true;
             
-            return rc.isCooperation() && rc.getRoundNum() >= 1000 && random.nextInt(3) == 0;
+            return Globals.rc.isCooperation() && Globals.rc.getRoundNum() >= 1000 && random.nextInt(3) == 0;
         }
 
         public static void run(RobotController rc) throws GameActionException {
