@@ -8,6 +8,8 @@ public class Map {
     // bits 0: impassable 1: north impassable 2: east impassable 3: south impassable 4: west impasasble 
     private static char[] data = Constants.nullString4096.toCharArray();
 
+    private static char[] isPermanent = Constants.nullString4096.toCharArray();
+
     private static char[] temporaryTiles = Constants.nullString4096.toCharArray();
     private static char[] temporaryTilesTicker = Constants.nullString4096.toCharArray();
     private static int temporaryTilesBase = 0;
@@ -17,10 +19,12 @@ public class Map {
     private static int temporaryTilesHead4 = 0;
     private static int temporaryTilesHead5 = 0;
 
-    public static void update(MapLocation location, boolean passable) {
+    public static void update(MapLocation location, boolean passable) throws GameActionException {
         int x = location.x;
         int y = location.y;
         int access = y * Globals.mapWidth + x;
+
+        isPermanent[access] = (char)1;
 
         if(passable) {
             data[access] &= 0b11110;
@@ -60,22 +64,18 @@ public class Map {
         }
 
         if(passable) {
-            try {
-                Globals.rc.setIndicatorDot(location, 0, 255, 0);
-            } catch (Exception e) {
-            }
+            Globals.rc.setIndicatorDot(location, 0, 255, 0); // Green
         } else {
-            try {
-                Globals.rc.setIndicatorDot(location, 255, 0, 0);
-            } catch (Exception e) {
-            }
+            Globals.rc.setIndicatorDot(location, 255, 0, 0); // Red
         }
     }
 
-    public static void updateTemporary(MapLocation location, boolean passable) {
+    public static void updateTemporary(MapLocation location, boolean passable) throws GameActionException {
         int x = location.x;
         int y = location.y;
         int access = y * Globals.mapWidth + x;
+
+        if(isPermanent[access] != '\0') return;
 
         if(passable) {
             data[access] &= 0b11110;
@@ -116,25 +116,26 @@ public class Map {
             temporaryTiles[temporaryTilesHead5] = (char)access;
             temporaryTilesHead5++;
 
+            if(temporaryTilesHead5 == 4096) temporaryTilesHead5 = 0;
+
             temporaryTilesTicker[access]++;
         }
 
         if(passable) {
-            try {
-                Globals.rc.setIndicatorDot(location, 3, 252, 211);
-            } catch (Exception e) {
-            }
+            Globals.rc.setIndicatorDot(location, 3, 252, 211); // Teal
         } else {
-            try {
-                Globals.rc.setIndicatorDot(location, 252, 211, 3);
-            } catch (Exception e) {
-            }
+            Globals.rc.setIndicatorDot(location, 252, 211, 3); // Yellow
         }
     }
 
-    public static void tickMap() throws GameActionException {
-        for(int i = temporaryTilesBase; i < temporaryTilesHead1; i++) {
-            int access = temporaryTiles[i];
+    public static void tick() throws GameActionException {
+        int endingIndex = temporaryTilesHead1;
+
+        if(temporaryTilesHead1 < temporaryTilesBase) endingIndex += 4096;
+
+        for(int i = temporaryTilesBase; i < endingIndex; i++) {
+            
+            int access = temporaryTiles[i % 4096];
 
             temporaryTilesTicker[access]--;
             
@@ -159,7 +160,7 @@ public class Map {
                     data[access + Globals.mapWidth] &= 0b10111;
                 }
 
-                Globals.rc.setIndicatorDot(new MapLocation(x, y), 227, 3, 252);
+                Globals.rc.setIndicatorDot(new MapLocation(x, y), 227, 3, 252); // Purple
             }
         }
 

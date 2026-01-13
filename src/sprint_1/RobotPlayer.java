@@ -586,8 +586,11 @@ public class RobotPlayer {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
             for(MapInfo mapInfo: mapInfos) {
-                if(mapInfo.isWall())
+                if(mapInfo.isWall()) {
                     Map.update(mapInfo.getMapLocation(), false);
+                } else if(!mapInfo.isPassable() && !mapInfo.isDirt()) {
+                    Map.updateTemporary(mapInfo.getMapLocation(), false);
+                }
             }
         }
 
@@ -757,7 +760,7 @@ public class RobotPlayer {
                 if (rc.canMove(direction)) {
                     rc.move(direction);
                 } else {
-                    Map.update(Globals.location.add(direction), false);
+                    Map.updateTemporary(Globals.location.add(direction), false);
                 }
 
                 if(rc.canTurn()) {
@@ -783,7 +786,7 @@ public class RobotPlayer {
                 if (rc.canMove(direction)) {
                     rc.move(direction);
                 } else {
-                    Map.update(Globals.location.add(direction), false);
+                    Map.updateTemporary(Globals.location.add(direction), false);
                 }
 
                 if(rc.canTurn()) {
@@ -803,7 +806,7 @@ public class RobotPlayer {
                 if (rc.canMove(direction)) {
                     rc.move(direction);
                 } else {
-                    Map.update(Globals.location.add(direction), false);
+                    Map.updateTemporary(Globals.location.add(direction), false);
                 }
             }
         }
@@ -887,6 +890,7 @@ public class RobotPlayer {
 
                 Globals.update();
                 Cats.tick();
+                Map.tick();
 
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 

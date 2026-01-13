@@ -54,7 +54,7 @@ public class Pathfinding {
             closestGoalDistance = distance;
         }
 
-        Globals.rc.setIndicatorDot(location, (int)(data[location.y * Globals.mapWidth + location.x] & 0b111111111111111) * 9, 0, 0);
+        // Globals.rc.setIndicatorDot(location, (int)(data[location.y * Globals.mapWidth + location.x] & 0b111111111111111) * 9, 0, 0);
     }
 
     private static MapLocation popLocationFromQueue() {
