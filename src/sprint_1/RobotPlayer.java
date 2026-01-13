@@ -522,11 +522,6 @@ public class RobotPlayer {
                     Map.update(mapInfo.getMapLocation(), false);
             }
         }
-        public static boolean shouldMakeCatKillers() {
-            if(rc.getRoundNum() >= 1800 && rc.getGlobalCheese() > 400) return true;
-            
-            return rc.isCooperation() && rc.getRoundNum() >= 1000 && random.nextInt(3) == 0;
-        }
 
         public static boolean targetClosestCheese() {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos();
@@ -806,7 +801,7 @@ public class RobotPlayer {
                     if(rc.canBecomeRatKing()) rc.becomeRatKing();
                 }
 
-                if(rc.getRoundNum() == 1000 && shouldMakeCatKillers()) {
+                if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
                     CatKillerController.run(rc);
                 }
 
