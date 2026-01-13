@@ -224,7 +224,9 @@ public class Micro {
         for (RobotInfo info : enemyInfos) {
             MapLocation enemyLocation = info.getLocation();
 
-            cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
+            int distance = Utils.limmyDistance(location, enemyLocation);
+
+            cellHeuristics[access] += -distance * 3;
 
             Direction enemyFacing = info.getDirection();
 
@@ -236,11 +238,15 @@ public class Micro {
                 cellHeuristics[access] += 30;
             }
 
+            if(distance == 2) {
+                cellHeuristics[access] -= 15;
+            }
+
             // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
         }
 
         for (RobotInfo info : allyInfos) {
-            cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 2;
+            cellHeuristics[access] += -Utils.limmyDistance(location, info.getLocation()) * 2;
 
             if(info.getLocation().isAdjacentTo(location)) {
                 cellHeuristics[access] -= 15;
@@ -256,8 +262,8 @@ public class Micro {
                 MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
                 MapLocation allyLocation = message.getSource();
 
-                cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
-                cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(allyLocation)) * 2;
+                cellHeuristics[access] += -Utils.limmyDistance(location, enemyLocation) * 3;
+                cellHeuristics[access] += -Utils.limmyDistance(location, allyLocation) * 2;
 
                 // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
                 // rc.setIndicatorLine(Globals.location, allyLocation, 50, 50, 50);
@@ -266,8 +272,8 @@ public class Micro {
 
         MapLocation ratKingLocation = Communications.getKingLocation();
         Direction awayFromKing = Utils.flip(Utils.getDirectionTo(Globals.location, ratKingLocation));
-        cellHeuristics[access] -= Math.min(Math.sqrt(location.distanceSquaredTo(Globals.location.add(awayFromKing))),
-                10);
+        cellHeuristics[access] -= Math.min(Math.sqrt(location.distanceSquaredTo(Globals.location.add(awayFromKing))), 10);
+        cellHeuristics[access] -= Math.min(Utils.limmyDistance(location, Globals.location.add(awayFromKing)), 10);
 
         if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && rc.senseRobotAtLocation(location) != null)
             cellHeuristics[access] += -30;
