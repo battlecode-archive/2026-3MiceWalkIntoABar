@@ -760,7 +760,7 @@ public class RobotPlayer {
 
                     if (rc.getRawCheese() == 0) {
                         goToState("locateCheese");
-                    } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
+                    } else if (Utils.nearRatKing(Globals.location, ratKingLocation)&&rc.canTurn()) {
                         rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
 
                         rc.transferCheese(ratKingLocation, rc.getRawCheese());
