@@ -588,7 +588,7 @@ public class RobotPlayer {
             for(MapInfo mapInfo: mapInfos) {
                 if(mapInfo.isWall()) {
                     Map.update(mapInfo.getMapLocation(), false);
-                } else if(!mapInfo.isPassable() && !mapInfo.isDirt()) {
+                } else if(!mapInfo.isPassable() && (!mapInfo.isDirt() || rc.getRoundNum() < 20)) {
                     Map.updateTemporary(mapInfo.getMapLocation(), false);
                 }
             }
