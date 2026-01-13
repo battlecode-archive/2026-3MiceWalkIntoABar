@@ -694,11 +694,73 @@ public class Micro {
             }
         }
 
+        
         if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && rc.senseRobotAtLocation(location) != null)
             cellHeuristics[access] += -30;
-        if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && !rc.sensePassability(location))
-            cellHeuristics[access] = (char) 0;
-        if (!rc.onTheMap(location))
-            cellHeuristics[access] = (char) 0;
+        //if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && !rc.sensePassability(location))
+        //    cellHeuristics[access] = (char) 0;
+        //if (!rc.onTheMap(location))
+        //    cellHeuristics[access] = (char) 0;
+        if (dx != 0 || dy != 0) {
+            if (dx == 0 && dy == 1) {
+                if (!clear(-1, 2) || !clear(0, 2) || !clear(1, 2)) {
+                    cellHeuristics[access] = 0;
+                    return;
+                }
+            }
+            else if (dx == 0 && dy == -1) {
+                if (!clear(-1, -2) || !clear(0, -2) || !clear(1, -2)) {
+                    cellHeuristics[access] = 0;
+                    return;
+                }
+            }
+            else if (dx == 1 && dy == 0) {
+                if (!clear(2, -1) || !clear(2, 0) || !clear(2, 1)) {
+                    cellHeuristics[access] = 0;
+                    return;
+                }
+            }
+            else if (dx == -1 && dy == 0) {
+                if (!clear(-2, -1) || !clear(-2, 0) || !clear(-2, 1)) {
+                    cellHeuristics[access] = 0;
+                    return;
+                }
+            }
+            else if (dx == 1 && dy == 1) {
+                if (!clear(0, 2) || !clear(1, 2) || !clear(2, 2) ||
+                    !clear(2, 0) || !clear(2, 1)) {
+                    cellHeuristics[access] = 0;
+                    return;
+                }
+            }
+            else if (dx == -1 && dy == 1) {
+                if (!clear(0, 2) || !clear(-1, 2) || !clear(-2, 2) ||
+                    !clear(-2, 0) || !clear(-2, 1)) {
+                    cellHeuristics[access] = 0;
+                    return;
+                }
+            }
+            else if (dx == 1 && dy == -1) {
+                if (!clear(0, -2) || !clear(1, -2) || !clear(2, -2) ||
+                    !clear(2, 0) || !clear(2, -1)) {
+                    cellHeuristics[access] = 0;
+                    return;
+                }
+            }
+            else if (dx == -1 && dy == -1) {
+                if (!clear(0, -2) || !clear(-1, -2) || !clear(-2, -2) ||
+                    !clear(-2, 0) || !clear(-2, -1)) {
+                    cellHeuristics[access] = 0;
+                    return;
+                }
+            }
+        }
+        
     }
+
+    // checks for king if the relative location is clear for movement
+    private static boolean clear(int x, int y) throws GameActionException {
+    MapLocation m = Globals.location.translate(x, y);
+    return rc.onTheMap(m) && rc.sensePassability(m) && rc.senseRobotAtLocation(m) == null;
+}
 }
