@@ -390,6 +390,73 @@ public class RobotPlayer {
                 return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
             }
         }
+        private static MapLocation getRandomMinePositionByDistance() throws GameActionException {
+            int nMines = Communications.getMineCount();
+
+            if (nMines <= 0) {
+                return new MapLocation(
+                    random.nextInt(Globals.mapWidth),
+                    random.nextInt(Globals.mapHeight)
+                );
+            }
+
+            MapLocation king = Communications.getKingLocation();
+
+            int w0 = 0, w1 = 0, w2 = 0, w3 = 0, w4 = 0, w5 = 0, w6 = 0, w7 = 0;
+
+            if (nMines > 0) {
+                MapLocation m0 = Communications.getMine(0);
+                w0 = Utils.manhatanDistance(king, m0) + 10;
+            }
+            if (nMines > 1) {
+                MapLocation m1 = Communications.getMine(1);
+                w1 = Utils.manhatanDistance(king, m1) + 10;
+            }
+            if (nMines > 2) {
+                MapLocation m2 = Communications.getMine(2);
+                w2 = Utils.manhatanDistance(king, m2) + 10;
+            }
+            if (nMines > 3) {
+                MapLocation m3 = Communications.getMine(3);
+                w3 = Utils.manhatanDistance(king, m3) + 10;
+            }
+            if (nMines > 4) {
+                MapLocation m4 = Communications.getMine(4);
+                w4 = Utils.manhatanDistance(king, m4) + 10;
+            }
+            if (nMines > 5) {
+                MapLocation m5 = Communications.getMine(5);
+                w5 = Utils.manhatanDistance(king, m5) + 10;
+            }
+            if (nMines > 6) {
+                MapLocation m6 = Communications.getMine(6);
+                w6 = Utils.manhatanDistance(king, m6) + 10;
+            }
+            if (nMines > 7) {
+                MapLocation m7 = Communications.getMine(7);
+                w7 = Utils.manhatanDistance(king, m7) + 10;
+            }
+
+            int total = w0 + w1 + w2 + w3 + w4 + w5 + w6 + w7;
+
+            if (total <= 0) {
+                return Communications.getMine(random.nextInt(nMines));
+            }
+
+            int r = random.nextInt(total);
+
+            if (r < w0) return Communications.getMine(0); r -= w0;
+            if (r < w1) return Communications.getMine(1); r -= w1;
+            if (r < w2) return Communications.getMine(2); r -= w2;
+            if (r < w3) return Communications.getMine(3); r -= w3;
+            if (r < w4) return Communications.getMine(4); r -= w4;
+            if (r < w5) return Communications.getMine(5); r -= w5;
+            if (r < w6) return Communications.getMine(6); r -= w6;
+            if (r < w7) return Communications.getMine(7);
+
+            return Communications.getMine(nMines - 1);
+        }
+
 
         private static MapLocation getLookForCheeseLocation() throws GameActionException {
             int mineCount = Communications.getMineCount();
@@ -408,7 +475,7 @@ public class RobotPlayer {
                     return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
                 }
             } else {
-                MapLocation mine = getRandomMinePosition();
+                MapLocation mine = getRandomMinePositionByDistance();
 
                 return mine;
             }
