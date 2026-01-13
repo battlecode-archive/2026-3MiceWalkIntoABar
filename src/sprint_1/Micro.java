@@ -44,10 +44,11 @@ public class Micro {
 
     public static void runMicro(RobotInfo[] enemyInfos) throws GameActionException {
         Micro.enemyInfos = enemyInfos;
-        allyInfos = rc.senseNearbyRobots(-1, Globals.allyTeam);
 
         timer--;
         exhaustTimer--;
+
+        allyInfos = rc.senseNearbyRobots(-1, Globals.allyTeam);
 
         cellHeuristics = Constants.nullString4096.toCharArray();
 
@@ -206,7 +207,7 @@ public class Micro {
         if(cellHeuristics == null) {
             rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer);
         } else {
-            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[8]);
+            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9]);
         }
     }
 
@@ -215,91 +216,58 @@ public class Micro {
 
         cellHeuristics[access] = (char) 200;
 
-        MapLocation location = Globals.location.translate(dx, dy);
+        if (dx == 0 && dy == 0)
+            cellHeuristics[access] = (char) 201;
 
-        int enemyActors = 0;
-        int immediateEnemyActors = 0;
-        int enemyDistanceCost = 0;
-        int enemyReactionCost = 0;
-        int groupingCost = 0;
+        MapLocation location = Globals.location.translate(dx, dy);
 
         for (RobotInfo info : enemyInfos) {
             MapLocation enemyLocation = info.getLocation();
+
+            cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
+
             Direction enemyFacing = info.getDirection();
 
-            int distance = Utils.limmyDistance(location, enemyLocation);
-            
-            enemyDistanceCost += distance;
-
-            if(distance <= 2) enemyActors++;
-
-            if(distance == 2) enemyReactionCost++;
-
-            if(distance == 1)  cellHeuristics[access] += 1;
-
-            if(enemyLocation.isAdjacentTo(Globals.location)) immediateEnemyActors++;
-
-            if(distance == 1 && !location.equals(enemyLocation.add(enemyFacing))) {
-                cellHeuristics[access] += 1;
+            if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing))) {
+                cellHeuristics[access] += 5;
             }
 
-            if(distance == 1 && !location.equals(enemyLocation.add(enemyFacing)) && !location.equals(enemyLocation.add(enemyFacing.rotateLeft())) && !location.equals(enemyLocation.add(enemyFacing.rotateRight()))) {
-                cellHeuristics[access] += 20;
+            if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing)) && !location.equals(enemyLocation.add(enemyFacing.rotateLeft())) && !location.equals(enemyLocation.add(enemyFacing.rotateRight()))) {
+                cellHeuristics[access] += 30;
             }
 
-            if(distance == 1 && (location.equals(enemyLocation.add(enemyFacing)) || location.equals(enemyLocation.add(enemyFacing.rotateLeft())) || location.equals(enemyLocation.add(enemyFacing.rotateRight()))) && ((dx != 0 && dy == 0) || (dx == 0 && dy != 0))) {
-                cellHeuristics[access] += -5;
-            }
-
-            rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
+            // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
         }
-
-        if(immediateEnemyActors >= 0) enemyReactionCost *= 3;
-
-        int alliedActors = 0;
 
         for (RobotInfo info : allyInfos) {
-            MapLocation allyLocation = info.getLocation();
+            cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(info.getLocation())) * 2;
 
-            int distance = Utils.limmyDistance(location, allyLocation);
+            if(info.getLocation().isAdjacentTo(location)) {
+                cellHeuristics[access] -= 15;
+            }
 
-            if(distance <= 2) alliedActors++;
-
-            if(distance == 1) groupingCost++;
+            // rc.setIndicatorLine(Globals.location, info.location, 50, 50, 50);
         }
-
-        if(enemyActors == 1) {
-            cellHeuristics[access] += alliedActors * 2 - enemyReactionCost * 6 - groupingCost;
-
-            rc.setIndicatorDot(location, 255, 0, 0);
-        } else if(enemyActors > 1) {
-            cellHeuristics[access] += (alliedActors - enemyActors) * 2 - enemyReactionCost * 6 - groupingCost;
-
-            rc.setIndicatorDot(location, 0, 255, 0);
-        } else {
-            cellHeuristics[access] -= enemyDistanceCost / 3 - groupingCost;
-
-            rc.setIndicatorDot(location, 0, 0, 255);
-        }
-
-        if(dx == rc.getDirection().dx && dy == rc.getDirection().dy) cellHeuristics[access] += 3;
 
         for (Message message : Globals.squeaks) {
             int data = message.getBytes();
-
-            if(message.getSenderID() == rc.getID()) continue;
 
             if(data >> 28 == 3) { // is micro squeak
                 MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
                 MapLocation allyLocation = message.getSource();
 
-                cellHeuristics[access] += -Utils.limmyDistance(location, enemyLocation) / 2;
-                cellHeuristics[access] += -Utils.limmyDistance(location, allyLocation) / 2;
+                cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
+                cellHeuristics[access] += -Math.sqrt(location.distanceSquaredTo(allyLocation)) * 2;
+
+                // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
+                // rc.setIndicatorLine(Globals.location, allyLocation, 50, 50, 50);
             }
         }
 
         MapLocation ratKingLocation = Communications.getKingLocation();
-        cellHeuristics[access] -= Math.min(Utils.limmyDistance(location, ratKingLocation), 5);
+        Direction awayFromKing = Utils.flip(Utils.getDirectionTo(Globals.location, ratKingLocation));
+        cellHeuristics[access] -= Math.min(Math.sqrt(location.distanceSquaredTo(Globals.location.add(awayFromKing))),
+                10);
 
         if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && rc.senseRobotAtLocation(location) != null)
             cellHeuristics[access] += -30;
@@ -475,7 +443,7 @@ public class Micro {
         if(cellHeuristics == null) {
             rc.setIndicatorString("Defensive Micro timer: " + timer + " exhaust: " + exhaustTimer);
         } else {
-            rc.setIndicatorString("Defensive Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[8]);
+            rc.setIndicatorString("Defensive Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9]);
         }
     }
 
@@ -650,7 +618,7 @@ public class Micro {
         if(cellHeuristics == null) {
             rc.setIndicatorString("Micro timer: " + timer + " Cheese: " + rc.getAllCheese());
         } else {
-            rc.setIndicatorString("Micro timer: " + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[8] + " Cheese: " + rc.getAllCheese());
+            rc.setIndicatorString("Micro timer: " + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9] + " Cheese: " + rc.getAllCheese());
         }
     }
 
