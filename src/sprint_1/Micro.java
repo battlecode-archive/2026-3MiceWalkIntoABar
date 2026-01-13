@@ -216,7 +216,9 @@ public class Micro {
 
         cellHeuristics[access] = (char) 200;
 
-        if (dx == 0 && dy == 0)
+        Direction facing = rc.getDirection();
+
+        if (dx == facing.dx && dy == facing.dy)
             cellHeuristics[access] = (char) 201;
 
         MapLocation location = Globals.location.translate(dx, dy);
@@ -236,6 +238,10 @@ public class Micro {
 
             if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing)) && !location.equals(enemyLocation.add(enemyFacing.rotateLeft())) && !location.equals(enemyLocation.add(enemyFacing.rotateRight()))) {
                 cellHeuristics[access] += 30;
+            }
+
+            if(location.isAdjacentTo(enemyLocation) && (location.equals(enemyLocation.add(enemyFacing)) || location.equals(enemyLocation.add(enemyFacing.rotateLeft())) || location.equals(enemyLocation.add(enemyFacing.rotateRight()))) && ((dx != 0 && dy == 0) || (dx == 0 && dy != 0))) {
+                cellHeuristics[access] += 10;
             }
 
             if(distance == 2) {
