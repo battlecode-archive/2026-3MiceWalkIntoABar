@@ -830,13 +830,12 @@ public class RobotPlayer {
                 }
 
                 if ((enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0) {
-                    if(enemyInfos.length > 0) rc.setIndicatorLine(Globals.location, enemyInfos[0].getLocation(), 255, 84, 195);
+                    // if(enemyInfos.length > 0) rc.setIndicatorLine(Globals.location, enemyInfos[0].getLocation(), 255, 84, 195);
                     
-                    if(microSqueak) {
-                        rc.setIndicatorLine(Globals.location, microSqueakSourceLocation, 255, 84, 195);
-                        rc.setIndicatorLine(Globals.location, microSqueakTargetLocation, 255 / 2, 84 / 2, 195 / 2);
-
-                    }
+                    // if(microSqueak) {
+                        // rc.setIndicatorLine(Globals.location, microSqueakSourceLocation, 255, 84, 195);
+                        // rc.setIndicatorLine(Globals.location, microSqueakTargetLocation, 255 / 2, 84 / 2, 195 / 2);
+                    // }
                     
                     Micro.enterMicro();
                 }

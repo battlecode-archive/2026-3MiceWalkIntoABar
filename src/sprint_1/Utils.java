@@ -5,6 +5,10 @@ import battlecode.common.MapLocation;
 
 
 public class Utils {
+    public static int limmyDistance(MapLocation from, MapLocation to) {
+        return Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y));
+    }
+
     public static int manhatanDistance(MapLocation from, MapLocation to) {
         return Math.abs(to.x - from.x) + Math.abs(to.y - from.y);
     }
