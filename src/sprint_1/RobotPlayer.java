@@ -169,6 +169,72 @@ public class RobotPlayer {
             }
         }
 
+        private static void tryPlaceDirt(MapLocation location) throws GameActionException {
+            if (Globals.rc.canPlaceDirt(location)) {
+                Globals.rc.placeDirt(location);
+            }
+        }
+
+        private static void tryPlaceDirtOptimized(Direction direction) throws GameActionException {
+            switch(direction) {
+                case Direction.NORTH:
+                    tryPlaceDirt(Globals.location.translate(0, 2));
+                    tryPlaceDirt(Globals.location.translate(-1, 2));
+                    tryPlaceDirt(Globals.location.translate(1, 2));
+                    
+                    break;
+
+                case Direction.NORTHEAST:
+                    tryPlaceDirt(Globals.location.translate(2, 2));
+                    tryPlaceDirt(Globals.location.translate(1, 2));
+                    tryPlaceDirt(Globals.location.translate(2, 1));
+                    
+                    break;
+
+                case Direction.EAST:
+                    tryPlaceDirt(Globals.location.translate(2, 0));
+                    tryPlaceDirt(Globals.location.translate(2, 1));
+                    tryPlaceDirt(Globals.location.translate(2, -1));
+                    
+                    break;
+
+                case Direction.SOUTHEAST:
+                    tryPlaceDirt(Globals.location.translate(2, -2));
+                    tryPlaceDirt(Globals.location.translate(2, -1));
+                    tryPlaceDirt(Globals.location.translate(1, -2));
+                    
+                    break;
+
+                case Direction.SOUTH:
+                    tryPlaceDirt(Globals.location.translate(0, -2));
+                    tryPlaceDirt(Globals.location.translate(-1, -2));
+                    tryPlaceDirt(Globals.location.translate(1, -2));
+                    
+                    break;
+
+                case Direction.SOUTHWEST:
+                    tryPlaceDirt(Globals.location.translate(-2, -2));
+                    tryPlaceDirt(Globals.location.translate(-2, -1));
+                    tryPlaceDirt(Globals.location.translate(-1, -2));
+                    
+                    break;
+
+                case Direction.WEST:
+                    tryPlaceDirt(Globals.location.translate(-2, 0));
+                    tryPlaceDirt(Globals.location.translate(-2, 1));
+                    tryPlaceDirt(Globals.location.translate(-2, -1));
+                    
+                    break;
+
+                case Direction.NORTHWEST:
+                    tryPlaceDirt(Globals.location.translate(-2, 2));
+                    tryPlaceDirt(Globals.location.translate(-2, 1));
+                    tryPlaceDirt(Globals.location.translate(-1, 2));
+                    
+                    break;
+            }
+        }
+
         private static MapLocation getRandomSpawnLocation() {
             int randomValue = random.nextInt(16);
 
@@ -304,6 +370,8 @@ public class RobotPlayer {
 
                 if(catInfos.length > 0) {
                     Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
+
+                    tryPlaceDirtOptimized(direction);
 
                     Communications.setRatSpawnType(0);
                     trySpawnOptimized(direction);
@@ -518,7 +586,7 @@ public class RobotPlayer {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
             for(MapInfo mapInfo: mapInfos) {
-                if(!mapInfo.isPassable())
+                if(mapInfo.isWall())
                     Map.update(mapInfo.getMapLocation(), false);
             }
         }
@@ -541,7 +609,7 @@ public class RobotPlayer {
             return foundTarget;
         }
 
-        public static boolean  pickupClosestCheese() throws GameActionException {
+        public static boolean pickupClosestCheese() throws GameActionException {
             MapLocation currMapLocation = rc.getLocation();
             MapLocation mapLocation;
 
@@ -682,6 +750,10 @@ public class RobotPlayer {
             if (direction != null) {
                 if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
 
+                if(rc.canRemoveDirt(Globals.location.add(direction))) {
+                    rc.removeDirt(Globals.location.add(direction));
+                }
+
                 if (rc.canMove(direction)) {
                     rc.move(direction);
                 } else {
@@ -704,6 +776,10 @@ public class RobotPlayer {
             if (direction != null) {
                 if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
 
+                if(rc.canRemoveDirt(Globals.location.add(direction))) {
+                    rc.removeDirt(Globals.location.add(direction));
+                }
+
                 if (rc.canMove(direction)) {
                     rc.move(direction);
                 } else {
@@ -719,6 +795,10 @@ public class RobotPlayer {
         public static void moveDumb(Direction direction) throws GameActionException {
             if (direction != null) {
                 if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
+
+                if(rc.canRemoveDirt(Globals.location.add(direction))) {
+                    rc.removeDirt(Globals.location.add(direction));
+                }
 
                 if (rc.canMove(direction)) {
                     rc.move(direction);
