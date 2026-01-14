@@ -67,7 +67,7 @@ public class Communications {
 
             word &= ~mask;
 
-            word |= ((value >> Math.max(0, wordBit - bitIndex)) << Math.max(0, bitIndex - wordBit)) & WORD_MASK;
+            word |= ((value >>> Math.max(0, wordBit - bitIndex)) << Math.max(0, bitIndex - wordBit)) & WORD_MASK;
 
             Globals.rc.writeSharedArray(wordIndex, word);
         }
@@ -111,6 +111,71 @@ public class Communications {
         int locationData = data - ( 3 << 28 );
 
         return new MapLocation(undiddleX(locationData), undiddleY(locationData));
+    }
+
+    public static int generateMeshUpdateSqueak(int lifetime){
+        int packedLocation = diddleXY(Globals.location.x, Globals.location.y);
+
+        int squeak = (4<<28) + (lifetime << 24) + packedLocation;
+
+        return squeak;
+    }
+
+    public static class MeshUpdate {
+        public int lifetime;
+        public MapLocation location; 
+
+        public MeshUpdate(int lifetime, MapLocation location) {
+            this.lifetime = lifetime;
+            this.location = location;
+        }
+    }
+
+    public static MeshUpdate decodeMeshUpdateSqueak(int data) {
+        int packet = data - ( 4 << 28 );
+        int lifetime = packet >>> 24;
+        int locationData = packet - lifetime << 24;
+
+        return new MeshUpdate(lifetime, new MapLocation(undiddleX(locationData), undiddleY(locationData)));
+    }
+
+    public static int generateMeshMineUpdateSqueak(MapLocation location, MapLocation mine, int lifetime){
+        int packedLocation = diddleXY(location.x, location.y);
+        int packedMineLocation = diddleXY(mine.x, mine.y);
+
+        int squeak = (5<<28) + (lifetime << 24) + (packedLocation << 12) + packedMineLocation;
+
+        return squeak;
+    }
+
+    public static class MeshMineUpdate {
+        public int lifetime;
+        public MapLocation location; 
+        public MapLocation mine; 
+
+        public MeshMineUpdate(int lifetime, MapLocation location, MapLocation mine) {
+            this.lifetime = lifetime;
+            this.location = location;
+            this.mine = mine;
+        }
+    }
+
+    public static MeshMineUpdate decodeMeshMineUpdateSqueak(int data) {
+        int packet = data - ( 5 << 28 );
+        int lifetime = packet >>> 24;
+        int locationData = (packet - (lifetime << 24)) >>> 12;
+        int mineData = packet - (lifetime << 24) - (locationData << 12);
+
+        return new MeshMineUpdate(lifetime, new MapLocation(undiddleX(locationData), undiddleY(locationData)), new MapLocation(undiddleX(mineData), undiddleY(mineData)));
+    }
+
+    public static int generateMeshMicroUpdateSqueak(MapLocation enemy){
+        int packedLocation = diddleXY(Globals.location.x, Globals.location.y);
+        int packedEnemyLocation = diddleXY(enemy.x, enemy.y);
+
+        int squeak = (6 << 28) + (6 << 24) + packedLocation << 12 + packedEnemyLocation;
+
+        return squeak;
     }
 
     //mine indexes start at 0

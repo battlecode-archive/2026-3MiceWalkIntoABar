@@ -329,14 +329,29 @@ public class RobotPlayer {
                     lastBytes = message;
                     lastSqueakSource = sourceId;
 
-                    if((message >> 28) == 1) { //is mine squeak
-                        MapLocation location = Communications.readMineSqueak(message);
+                    int id = message >>> 28;
 
-                        if (!Communications.foundMine(location)) {
-                            Communications.addMine(location);
+                    switch (id) {
+                        case 1: // is mine squeak
+                            MapLocation location = Communications.readMineSqueak(message);
 
-                            rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
-                        }
+                            if (!Communications.isFoundMine(location)) {
+                                Communications.addMine(location);
+
+                                // rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
+                            }
+
+                            break;
+                        case 5: // is mine mesh update squeak
+                            Communications.MeshMineUpdate meshMineUpdate = Communications.decodeMeshMineUpdateSqueak(message);
+
+                            if (!Communications.isFoundMine(meshMineUpdate.mine)) {
+                                Communications.addMine(meshMineUpdate.mine);
+
+                                rc.setTimelineMarker("Located Mine From Mesh Update " + meshMineUpdate.location, 0, 0, 255);
+                            }
+
+                            break;
                     }
                 }
 
@@ -756,7 +771,7 @@ public class RobotPlayer {
             for(int i = 0; i < squeaks.length; i++) {
                 int message = squeaks[i].getBytes();
 
-                if(message >> 28 == 2) { // is cheese squeak
+                if(message >>> 28 == 2) { // is cheese squeak
                     MapLocation location = Communications.readCheeseSqueak(message);
 
                     targetLocation = location;
@@ -917,13 +932,22 @@ public class RobotPlayer {
                 MapLocation microSqueakSourceLocation = null;
                 MapLocation microSqueakTargetLocation = null;
 
+                Communications.MeshMineUpdate meshMineUpdate = null;
+
                 for (Message message : Globals.squeaks) {
                     int data = message.getBytes();
+                    int id = data >>> 28;
 
-                    if(data >> 28 == 3) { // is micro squeak
-                        microSqueak = true;
-                        microSqueakSourceLocation = message.getSource();
-                        microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
+                    switch(id) {
+                        case 3: // is micro squeak
+                            microSqueak = true;
+                            microSqueakSourceLocation = message.getSource();
+                            microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
+                        
+                            break;
+                        case 5: // mesh mine update
+                            if(message.getSenderID() != rc.getID())
+                                meshMineUpdate = Communications.decodeMeshMineUpdateSqueak(data);
                     }
                 }
 
@@ -1089,6 +1113,14 @@ public class RobotPlayer {
                     Cats.lookForCat();
 
                     fleeingCatTimer--;
+                }
+
+                if(cheeseMineLocation != null) {
+                    rc.setIndicatorLine(rc.getLocation(), cheeseMineLocation, 235, 225, 52);
+
+                    rc.squeak(Communications.generateMeshMineUpdateSqueak(Globals.location, cheeseMineLocation, 6));
+                } else if(meshMineUpdate != null && meshMineUpdate.lifetime > 0) {
+                    rc.squeak(Communications.generateMeshMineUpdateSqueak(meshMineUpdate.location, meshMineUpdate.mine, meshMineUpdate.lifetime - 1));
                 }
 
                 if (Micro.inMicro()) {

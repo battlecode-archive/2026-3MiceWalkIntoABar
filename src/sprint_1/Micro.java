@@ -296,7 +296,7 @@ public class Micro {
         for (Message message : Globals.squeaks) {
             int data = message.getBytes();
 
-            if(data >> 28 == 3) { // is micro squeak
+            if(data >>> 28 == 3) { // is micro squeak
                 MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
                 MapLocation allyLocation = message.getSource();
 
@@ -510,7 +510,7 @@ public class Micro {
         for (Message message : Globals.squeaks) {
             int data = message.getBytes();
 
-            if(data >> 28 == 3) { // is micro squeak
+            if(data >>> 28 == 3) { // is micro squeak
                 MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
 
                 cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
@@ -687,7 +687,7 @@ public class Micro {
         for (Message message : Globals.squeaks) {
             int data = message.getBytes();
 
-            if(data >> 28 == 3) { // is micro squeak
+            if(data >>> 28 == 3) { // is micro squeak
                 MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
 
                 cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
