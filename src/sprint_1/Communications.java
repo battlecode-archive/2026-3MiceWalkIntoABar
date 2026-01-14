@@ -194,10 +194,10 @@ public class Communications {
 
     public static void setRushMode(boolean panic) throws GameActionException {
         if(panic) {
-            System.out.println("Setting Rush Mode to TRUE");
+            // System.out.println("Setting Rush Mode to TRUE");
             write(113, 1, 1);
         } else{
-            System.out.println("Setting Rush Mode to FALSE");
+            // System.out.println("Setting Rush Mode to FALSE");
             write(113, 1, 0);
         }
     }

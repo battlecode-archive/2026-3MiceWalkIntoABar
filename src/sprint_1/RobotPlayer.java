@@ -296,7 +296,7 @@ public class RobotPlayer {
             
             while (true) {
                 Globals.update();
-                Communications.setRushMode(true);
+                
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
                 RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
                 boolean microSqueak = false;
@@ -914,6 +914,7 @@ public class RobotPlayer {
         }
 
         private static void tryTransferCheese(MapLocation location) throws GameActionException {
+            System.out.println("Trying to transfer cheese");
             if(rc.canTransferCheese(location, rc.getRawCheese())) rc.transferCheese(location, rc.getRawCheese());
 
             if(rc.canTransferCheese(location.translate(-1, 1), rc.getRawCheese())) rc.transferCheese(location.translate(-1, 1), rc.getRawCheese());
@@ -1096,8 +1097,8 @@ public class RobotPlayer {
                     fleeCat();
                 } else if (state.equals("returnCheese")) {
                     MapLocation ratKingLocation = Communications.getKingLocation();
-                    if(rc.getRoundNum()%4==0 &&cheeseMineLocation != null)
-                       Communications.MeshComms.addSqueak(Squeaks.TYPE_MINE, Squeaks.TYPE_MINE, 2,Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y) , Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y));
+                    // if(rc.getRoundNum()%4==0 &&cheeseMineLocation != null)
+                    //    Communications.MeshComms.addSqueak(Squeaks.TYPE_MINE, Squeaks.TYPE_MINE, 2,Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y) , Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y));
 
                     if (rc.getRawCheese() == 0) {
                         goToState("locateCheese");
