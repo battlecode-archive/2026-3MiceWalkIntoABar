@@ -245,7 +245,7 @@ public class RobotPlayer {
             MapInfo[] mapInfos = rc.senseNearbyMapInfos(10);
 
             for(MapInfo mapInfo: mapInfos) {
-                if(!mapInfo.isPassable()) {
+                if(mapInfo.isWall()) {
                     MapLocation location = mapInfo.getMapLocation();
 
                     Map.update(location, false);
@@ -260,6 +260,21 @@ public class RobotPlayer {
                     if(rc.onTheMap(location.translate(-1, -1))) Map.update(location.translate(-1, -1), false);
                     if(rc.onTheMap(location.translate(0, -1))) Map.update(location.translate(0, -1), false);
                     if(rc.onTheMap(location.translate(1, -1))) Map.update(location.translate(1, -1), false);
+                } else if(!mapInfo.isPassable()) {
+                    MapLocation location = mapInfo.getMapLocation();
+
+                    Map.updateTemporary(location, false);
+
+                    if(rc.onTheMap(location.translate(-1, 1))) Map.updateTemporary(location.translate(-1, 1), false);
+                    if(rc.onTheMap(location.translate(0, 1))) Map.updateTemporary(location.translate(0, 1), false);
+                    if(rc.onTheMap(location.translate(1, 1))) Map.updateTemporary(location.translate(1, 1), false);
+
+                    if(rc.onTheMap(location.translate(-1, 0))) Map.updateTemporary(location.translate(-1, 0), false);
+                    if(rc.onTheMap(location.translate(1, 0))) Map.updateTemporary(location.translate(1, 0), false);
+
+                    if(rc.onTheMap(location.translate(-1, -1))) Map.updateTemporary(location.translate(-1, -1), false);
+                    if(rc.onTheMap(location.translate(0, -1))) Map.updateTemporary(location.translate(0, -1), false);
+                    if(rc.onTheMap(location.translate(1, -1))) Map.updateTemporary(location.translate(1, -1), false);
                 }
             }
         }
@@ -358,7 +373,11 @@ public class RobotPlayer {
                             if (direction != null) {
                                 if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
 
-                                if (rc.canMove(direction)) rc.move(direction);
+                                if (rc.canMove(direction)) {
+                                    rc.move(direction);
+                                } else {
+                                    Map.updateTemporary(Globals.location.add(direction), false);
+                                }
                             }
                         }
                     }
