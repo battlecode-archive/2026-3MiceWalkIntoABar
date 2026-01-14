@@ -293,10 +293,10 @@ public class RobotPlayer {
             spawnLocation = Globals.location;
 
             int count = 0;
-
+            
             while (true) {
                 Globals.update();
-
+                Communications.setRushMode(true);
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
                 RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
                 boolean microSqueak = false;
@@ -991,8 +991,19 @@ public class RobotPlayer {
 
                 boolean panicMode = Communications.getPanicMode();
                 MapLocation kingLocation = Communications.getKingLocation();
+                // System.out.println("Is Rushing"+ Communications.getPanicMode());
+                if(Communications.getRushMode() && Communications.MeshComms.enemyKingLocation != null) {
+                    senseEnvironment();
+                    if(rc.isMovementReady()) {
+                        targetLocation = Communications.MeshComms.enemyKingLocation;
 
-                if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
+                        rc.setIndicatorLine(Globals.location, targetLocation, 255, 0, 0);
+
+                        Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+
+                        moveSmart(direction);
+                    }
+                }else if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                     senseEnvironment();
 
                     if(rc.isMovementReady()) {

@@ -1,7 +1,5 @@
 package sprint_1;
 
-import java.time.LocalDate;
-
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
@@ -194,6 +192,20 @@ public class Communications {
         return read(111, 1) > 0;
     }
 
+    public static void setRushMode(boolean panic) throws GameActionException {
+        if(panic) {
+            System.out.println("Setting Rush Mode to TRUE");
+            write(113, 1, 1);
+        } else{
+            System.out.println("Setting Rush Mode to FALSE");
+            write(113, 1, 0);
+        }
+    }
+
+    public static boolean getRushMode() throws GameActionException {
+        return read(113, 1) > 0;
+    }
+
 
     public static class MeshComms{
         public static MapLocation mine0;
@@ -348,7 +360,7 @@ public class Communications {
                 if(enemyKingLastSeenTTL>0){
                     enemyKingLastSeenTTL--;
                     Globals.rc.setIndicatorLine(Globals.rc.getLocation(), enemyKingLocation, 0, 0, 128);
-                    System.out.println("Enemy King Loc:"+ enemyKingLocation);
+                    // System.out.println("Enemy King Loc:"+ enemyKingLocation);
                 }else{
                     enemyKingLocation=null;
                 }
