@@ -622,47 +622,6 @@ public class Micro {
             if (rc.canMove(moveDirection))
                 rc.move(moveDirection);
         }
-
-        Globals.update();
-
-        RobotInfo closestEnemy = null;
-        int closestEnemyDistance = 0;
-
-        for (RobotInfo info : enemyInfos) {
-            MapLocation enemyLocation = info.getLocation();
-            int enemyDistance = Globals.location.distanceSquaredTo(enemyLocation);
-
-            if (closestEnemy == null || enemyDistance < closestEnemyDistance) {
-                closestEnemy = info;
-                closestEnemyDistance = enemyDistance;
-            }
-        }
-
-        if (rc.canThrowRat()) {
-            rc.throwRat();
-        } else {
-            if (closestEnemy != null) {
-                MapLocation closestEnemyLocation = closestEnemy.getLocation();
-                Direction closestEnemyDirection = Utils.getDirectionTo(Globals.location, closestEnemyLocation);
-
-                MapLocation inFrontOfClosestEnemyLocation = closestEnemyLocation.add(closestEnemy.getDirection());
-                MapLocation towardsEnemyLocation = Globals.location.add(closestEnemyDirection).add(closestEnemyDirection);
-                MapLocation rightEnemyLocation = Globals.location.add(closestEnemyDirection.rotateRight()).add(closestEnemyDirection.rotateRight());
-                MapLocation leftEnemyLocation = Globals.location.add(closestEnemyDirection.rotateLeft()).add(closestEnemyDirection.rotateLeft());
-
-                if (closestEnemy.getType() != UnitType.RAT_KING) {
-                    if (rc.canPlaceRatTrap(inFrontOfClosestEnemyLocation)) {
-                        rc.placeRatTrap(inFrontOfClosestEnemyLocation);
-                    } else if (rc.canPlaceRatTrap(towardsEnemyLocation)) {
-                        rc.placeRatTrap(towardsEnemyLocation);
-                    } else if (rc.canPlaceRatTrap(rightEnemyLocation)) {
-                        rc.placeRatTrap(rightEnemyLocation);
-                    } else if (rc.canPlaceRatTrap(leftEnemyLocation)) {
-                        rc.placeRatTrap(leftEnemyLocation);
-                    }
-                }
-            }
-        }
         
         if(cellHeuristics == null) {
             rc.setIndicatorString("Micro timer: " + timer + " Cheese: " + rc.getAllCheese());

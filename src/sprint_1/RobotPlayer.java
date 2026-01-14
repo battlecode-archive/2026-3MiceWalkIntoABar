@@ -342,6 +342,26 @@ public class RobotPlayer {
 
                 if (Micro.inMicro()) {
                     Micro.runKingMicro(enemyInfos, catInfos);
+
+                    Globals.update();
+
+                    Communications.setKingLocation(Globals.location);
+
+                    if(catInfos.length > 0) {
+                        Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
+
+                        tryPlaceDirtOptimized(direction);
+
+                        Communications.setRatSpawnType(0);
+                        trySpawnOptimized(direction);
+                    }
+
+                    if(enemyInfos.length > 0) {
+                        Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
+
+                        Communications.setRatSpawnType(0);
+                        trySpawnOptimized(direction);
+                    }
                 } else {
                     senseEnvironment();
 
@@ -391,13 +411,6 @@ public class RobotPlayer {
                     Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
 
                     tryPlaceDirtOptimized(direction);
-
-                    Communications.setRatSpawnType(0);
-                    trySpawnOptimized(direction);
-                }
-
-                if(enemyInfos.length > 0) {
-                    Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
 
                     Communications.setRatSpawnType(0);
                     trySpawnOptimized(direction);
