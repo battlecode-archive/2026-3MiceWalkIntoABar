@@ -330,7 +330,7 @@ public class RobotPlayer {
                     lastSqueakSource = sourceId;
 
                     if(Squeaks.getTypeA(message)==Squeaks.TYPE_MINE){
-                        MapLocation mineLocation = Communications.MeshComms.getMineSqueakLocation(Squeaks.getPayloadA(message));
+                        MapLocation mineLocation = Communications.MeshComms.decodePayloadLocation(Squeaks.getPayloadA(message));
                         if (!Communications.foundMine(mineLocation)) {
                             Communications.addMine(mineLocation);
                             rc.setTimelineMarker("Located Mine MESH " + mineLocation, 0, 0, 255);
@@ -926,20 +926,20 @@ public class RobotPlayer {
 
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 
-                boolean microSqueak = false;
-                MapLocation microSqueakSourceLocation = null;
-                MapLocation microSqueakTargetLocation = null;
+                boolean microSqueak = Communications.MeshComms.microSqueakHeard;
+                MapLocation microSqueakSourceLocation = Communications.MeshComms.microSqueakSourceLocation;
+                MapLocation microSqueakTargetLocation = Communications.MeshComms.microSqueakTargetLocation;
 
-                for (Message message : Globals.squeaks) {
-                    int data = message.getBytes();
+                // for (Message message : Globals.squeaks) {
+                //     int data = message.getBytes();
 
-                    if(data >> 28 == 3) { // is micro squeak
-                        microSqueak = true;
-                        microSqueakSourceLocation = message.getSource();
-                        microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
-                    }
-                }
-
+                //     if(data >> 28 == 3) { // is micro squeak
+                //         microSqueak = true;
+                //         microSqueakSourceLocation = message.getSource();
+                //         microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
+                //     }
+                // }
+                System.out.println("Enemt Info length: "+enemyInfos.length+" MicroSqueak: "+microSqueak+" Cooldown: "+Micro.cooldownTimer);
                 if ((enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0) {
                     if(enemyInfos.length > 0) rc.setIndicatorLine(Globals.location, enemyInfos[0].getLocation(), 255, 84, 195);
                     
@@ -1113,7 +1113,8 @@ public class RobotPlayer {
                 } else {
                     rc.setIndicatorString(state);
                 }
-
+                rc.setIndicatorLine(rc.getLocation(), targetLocation, 0, 128, 0);
+                Communications.MeshComms.executeSqueak();
                 Clock.yield();
             }
         }

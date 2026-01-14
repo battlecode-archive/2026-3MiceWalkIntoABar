@@ -192,6 +192,23 @@ public class Communications {
         public static MapLocation mine7;
         public static int numMines=0;
 
+
+        public static boolean microSqueakHeard = false;
+        public static MapLocation microSqueakSourceLocation = null;
+        public static MapLocation microSqueakTargetLocation = null;
+
+
+        public static int enemyKingSqueak=0;
+        public static int microSqueak=0;
+        public static int mineSqueak=0;
+        public static int catSqueak=0;
+        public static int cheeseSqueak=0;
+        public static int retreatSqueak=0;
+        public static int stuckSqueak=0;
+
+        public static MapLocation enemyKingLocation;
+        public static int enemyKingLastSeenTTL=0;
+
         public static boolean foundMine(MapLocation location)  {
             return location.equals(mine0) || location.equals(mine1) || location.equals(mine2) || location.equals(mine3) || location.equals(mine4) || location.equals(mine5) || location.equals(mine6) || location.equals(mine7);
         }
@@ -225,13 +242,14 @@ public class Communications {
             return null;
             
         }
-        public static MapLocation getMineSqueakLocation(int payload){
+        public static MapLocation decodePayloadLocation(int payload){
             return new MapLocation(undiddleX(payload), undiddleY(payload));
         }
-        public static void parseMessage(int type, int payload){
+        public static void parseMessage(int type, int payload, Message msg){
+            
             switch (type) {
                 case Squeaks.TYPE_MINE:
-                    MapLocation mineLocation = getMineSqueakLocation(payload);
+                    MapLocation mineLocation = decodePayloadLocation(payload);
                     if (!foundMine(mineLocation)) {
                         addMine(mineLocation);
                         System.out.println("Located Mine via MESH " + mineLocation);
@@ -242,17 +260,28 @@ public class Communications {
                     // Handle cheese message
                     break;
                 case Squeaks.TYPE_MICRO:
-                    // Handle micro message
+                    if(msg.getRound()==Globals.rc.getRoundNum()-1){
+                        microSqueakHeard = true;
+                        microSqueakSourceLocation = msg.getSource();
+                        microSqueakTargetLocation = decodePayloadLocation(payload);
+
+                    }
+
                     break;
                 // Add more cases as needed
             }
         }
         public static void parseSqueaks() throws GameActionException {
             Message[] squeaks = Globals.rc.readSqueaks(-1);
-            // System.out.println("Mesh Size: "+squeaks.length);
+            // System.out.println("Mesh : "+Arrays.toString(squeaks));
             int lastBytes = -1;
             int lastSqueakSource = -1;
-            for (int i = 0; i < squeaks.length; i++) {
+            String info="";
+            microSqueakHeard = false;
+            microSqueakSourceLocation = null;
+            microSqueakTargetLocation = null;
+            int limit = Math.max(0,squeaks.length- 10);
+            for (int i = squeaks.length-1; i >= limit; i--) {
                     int message = squeaks[i].getBytes();
                     int sourceId = squeaks[i].getSenderID();
 
@@ -266,17 +295,25 @@ public class Communications {
                     int msgTypeB = Squeaks.getTypeB(message);
                     int payloadA = Squeaks.getPayloadA(message);
                     int payloadB = Squeaks.getPayloadB(message);
-                    parseMessage(msgTypeA, payloadA);
-                    parseMessage(msgTypeB, payloadB);
-                    if(msgTypeA == Squeaks.TYPE_MINE||msgTypeB == Squeaks.TYPE_MINE){
-                        int newSqueak = Squeaks.decTTL(message);
-                        if(Squeaks.getTTL(newSqueak)>0){
-                            // if(Cats.lastSeenLocation ==null || Utils.manhatanDistance(Globals.location, Cats.lastSeenLocation) > 4){
-                                Globals.rc.squeak(newSqueak);
-                                break;
-                            // }
-                        }
+                    int ttl = Squeaks.getTTL(message);
+                    parseMessage(msgTypeA, payloadA,squeaks[i]);
+                    parseMessage(msgTypeB, payloadB,squeaks[i]);
+                    if(ttl>1 && Utils.limmyDistance(squeaks[i].getSource(), Communications.getKingLocation())>Utils.limmyDistance(Globals.rc.getLocation(), Communications.getKingLocation())){
+                        addSqueak(msgTypeA, msgTypeB, ttl-1, payloadA, payloadB);
                     }
+                    info+= " ["+msgTypeA+","+msgTypeB+"] ";
+
+
+
+                    // if(msgTypeA == Squeaks.TYPE_MINE||msgTypeB == Squeaks.TYPE_MINE){
+                    //     int newSqueak = Squeaks.decTTL(message);
+                    //     if(Squeaks.getTTL(newSqueak)>1 && Utils.limmyDistance(squeaks[i].getSource(), Communications.getKingLocation())>Utils.limmyDistance(Globals.rc.getLocation(), Communications.getKingLocation())){
+                    //         // if(Cats.lastSeenLocation ==null || Utils.manhatanDistance(Globals.location, Cats.lastSeenLocation) > 4){
+                    //             addSqueak
+                    //             break;
+                    //         // }
+                    //     }
+                    // }
                         // if((message >> 28) == 1) { //is mine squeak
 
 
@@ -290,12 +327,66 @@ public class Communications {
                     //     }
                     // }
                 }
-
+                // System.out.println(info+ " "+squeaks.length);
 
 
            
         }
 
+        public static void executeSqueak(){
+            if(enemyKingSqueak!=0){
+                Globals.rc.squeak(enemyKingSqueak);
+                
+            }else if(microSqueak!=0){
+                Globals.rc.squeak(microSqueak);
+                // System.out.println("Micro Squeaking");
+                microSqueak=0;
+            }else if(mineSqueak!=0){
+                Globals.rc.squeak(mineSqueak);
+                mineSqueak=0;
+            }else if(catSqueak!=0){
+                Globals.rc.squeak(catSqueak);
+                catSqueak=0;
+            }else if(cheeseSqueak!=0){
+                Globals.rc.squeak(cheeseSqueak);
+                cheeseSqueak=0;
+            }else if(retreatSqueak!=0){
+                Globals.rc.squeak(retreatSqueak);
+                retreatSqueak=0;
+            }else if(stuckSqueak!=0){
+                Globals.rc.squeak(stuckSqueak);
+                stuckSqueak=0;
+            }
+
+
+
+            // enemyKingSqueak=0;
+            // microSqueak=0;
+            // mineSqueak=0;
+            // catSqueak=0;
+            // cheeseSqueak=0;
+            // retreatSqueak=0;
+            // stuckSqueak=0;
+        }
+
+        public static void addSqueak(int typeA, int typeB, int ttl, int payloadA, int payloadB) throws GameActionException {
+            int squeak = Squeaks.make(typeA, typeB, ttl, payloadA, payloadB);
+            if(typeA == Squeaks.TYPE_ENEMY_KING || typeB == Squeaks.TYPE_ENEMY_KING){
+                enemyKingSqueak = squeak;
+            }else if(typeA == Squeaks.TYPE_MICRO || typeB == Squeaks.TYPE_MICRO){
+                microSqueak = squeak;
+            }  else if(typeA == Squeaks.TYPE_MINE || typeB == Squeaks.TYPE_MINE){
+                mineSqueak = squeak;
+            } else if(typeA == Squeaks.TYPE_CAT_SPOTTED || typeB == Squeaks.TYPE_CAT_SPOTTED){
+                catSqueak = squeak;
+            } else if(typeA == Squeaks.TYPE_CHEESE || typeB == Squeaks.TYPE_CHEESE){
+                cheeseSqueak = squeak;
+            } else if(typeA == Squeaks.TYPE_RETREAT || typeB == Squeaks.TYPE_RETREAT){
+                retreatSqueak = squeak;
+            } else if(typeA == Squeaks.TYPE_STUCK || typeB == Squeaks.TYPE_STUCK){
+                stuckSqueak = squeak;
+            }
+        }
 
 
 

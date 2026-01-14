@@ -4,8 +4,8 @@ public class Squeaks {
 
     
     public static final int TYPE_MINE = 1;
-    public static final int TYPE_MICRO = 2;
-    public static final int TYPE_CHEESE = 3;
+    public static final int TYPE_MICRO = 3;
+    public static final int TYPE_CHEESE = 2;
     public static final int TYPE_CAT_SPOTTED = 4;
     public static final int TYPE_ENEMY_KING = 5;
     public static final int TYPE_RETREAT = 6;
@@ -80,4 +80,7 @@ public class Squeaks {
             getPayloadB(squeak)
         );
     }
+
+
+
 }
