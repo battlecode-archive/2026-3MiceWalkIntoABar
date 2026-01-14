@@ -157,20 +157,20 @@ public class Communications {
         return new MapLocation(read(96-12*i, 6), read(102-12*i, 6));
     }
     public static MapLocation getClosestKing(MapLocation location) throws GameActionException{
-        MapLocation kLocation = getKingLocation(0 );
-        // MapLocation tLocation = null;
-        // int mdist = 10000;
-        // int cdist=0;
-        // for(int i = 0;i < 5;i++){
-        //     tLocation=Communications.getKingLocation(i);
-        //     if(tLocation.x == 0) continue;
-        //     cdist = Utils.manhatanDistance(location, tLocation);
+        // MapLocation kLocation = getKingLocation(0 );
+        MapLocation tLocation = null;
+        int mdist = 10000;
+        int cdist=0;
+        for(int i = 0;i < 5;i++){
+            tLocation=Communications.getKingLocation(i);
+            if(tLocation.x == 0) continue;
+            cdist = Utils.manhatanDistance(location, tLocation);
             
-        //     if(cdist<mdist){
-        //         mdist = cdist;
-        //         kLocation = tLocation;
-        //     }
-        // }
+            if(cdist<mdist){
+                mdist = cdist;
+                kLocation = tLocation;
+            }
+        }
         return kLocation;
     }
     public static int getKingIdx() throws GameActionException{
