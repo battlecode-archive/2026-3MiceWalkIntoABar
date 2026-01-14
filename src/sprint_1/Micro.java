@@ -227,7 +227,8 @@ public class Micro {
         if(rc.canTurn()) rc.turn(facing.opposite());
 
         if(closestEnemy != null) {
-            rc.squeak(Squeaks.make(Squeaks.TYPE_MICRO, Squeaks.TYPE_MICRO, 2,Communications.diddleXY(closestEnemy.getLocation().x, closestEnemy.getLocation().y) , Communications.diddleXY(closestEnemy.getLocation().x, closestEnemy.getLocation().y)));
+                    Communications.MeshComms.addSqueak(Squeaks.TYPE_MICRO, Squeaks.TYPE_MICRO, 2,Communications.diddleXY(closestEnemy.getLocation().x, closestEnemy.getLocation().y) , Communications.diddleXY(closestEnemy.getLocation().x, closestEnemy.getLocation().y));
+            // rc.squeak(Squeaks.make(Squeaks.TYPE_MICRO, Squeaks.TYPE_MICRO, 2,Communications.diddleXY(closestEnemy.getLocation().x, closestEnemy.getLocation().y) , Communications.diddleXY(closestEnemy.getLocation().x, closestEnemy.getLocation().y)));
             // rc.squeak(Communications.generateMicroSqueak(closestEnemy.getLocation()));
         }
 
@@ -476,7 +477,8 @@ public class Micro {
         }
 
         if(closestEnemy != null) {
-            rc.squeak(Squeaks.make(Squeaks.TYPE_MICRO, Squeaks.TYPE_MICRO, 2,Communications.diddleXY(closestEnemy.getLocation().x, closestEnemy.getLocation().y) , Communications.diddleXY(closestEnemy.getLocation().x, closestEnemy.getLocation().y)));
+            Communications.MeshComms.addSqueak(Squeaks.TYPE_MICRO, Squeaks.TYPE_MICRO, 2,Communications.diddleXY(closestEnemy.getLocation().x, closestEnemy.getLocation().y) , Communications.diddleXY(closestEnemy.getLocation().x, closestEnemy.getLocation().y));
+            // rc.squeak(Squeaks.make());
 
         }
 

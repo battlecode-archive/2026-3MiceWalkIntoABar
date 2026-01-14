@@ -268,6 +268,10 @@ public class Communications {
                     }
 
                     break;
+                case Squeaks.TYPE_ENEMY_KING:
+                    enemyKingLocation = decodePayloadLocation(payload);
+                    enemyKingLastSeenTTL=6;
+                    // System.out.println("Found King at "+enemyKingLocation);
                 // Add more cases as needed
             }
         }
@@ -276,7 +280,7 @@ public class Communications {
             // System.out.println("Mesh : "+Arrays.toString(squeaks));
             int lastBytes = -1;
             int lastSqueakSource = -1;
-            String info="";
+            
             microSqueakHeard = false;
             microSqueakSourceLocation = null;
             microSqueakTargetLocation = null;
@@ -301,7 +305,7 @@ public class Communications {
                     if(ttl>1 && Utils.limmyDistance(squeaks[i].getSource(), Communications.getKingLocation())>Utils.limmyDistance(Globals.rc.getLocation(), Communications.getKingLocation())){
                         addSqueak(msgTypeA, msgTypeB, ttl-1, payloadA, payloadB);
                     }
-                    info+= " ["+msgTypeA+","+msgTypeB+"] ";
+               
 
 
 
@@ -327,7 +331,14 @@ public class Communications {
                     //     }
                     // }
                 }
-                // System.out.println(info+ " "+squeaks.length);
+                if(enemyKingLastSeenTTL>0){
+                    enemyKingLastSeenTTL--;
+                    Globals.rc.setIndicatorLine(Globals.rc.getLocation(), enemyKingLocation, 0, 0, 128);
+                    System.out.println("Enemy King Loc:"+ enemyKingLocation);
+                }else{
+                    enemyKingLocation=null;
+                }
+                
 
 
            
@@ -337,6 +348,7 @@ public class Communications {
             if(enemyKingSqueak!=0){
                 Globals.rc.squeak(enemyKingSqueak);
                 
+                // System.out.println("Executing Enemy King Squeak");
             }else if(microSqueak!=0){
                 Globals.rc.squeak(microSqueak);
                 // System.out.println("Micro Squeaking");
@@ -373,6 +385,7 @@ public class Communications {
             int squeak = Squeaks.make(typeA, typeB, ttl, payloadA, payloadB);
             if(typeA == Squeaks.TYPE_ENEMY_KING || typeB == Squeaks.TYPE_ENEMY_KING){
                 enemyKingSqueak = squeak;
+                
             }else if(typeA == Squeaks.TYPE_MICRO || typeB == Squeaks.TYPE_MICRO){
                 microSqueak = squeak;
             }  else if(typeA == Squeaks.TYPE_MINE || typeB == Squeaks.TYPE_MINE){

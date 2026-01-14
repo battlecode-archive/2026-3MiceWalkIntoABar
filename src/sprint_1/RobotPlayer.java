@@ -848,7 +848,7 @@ public class RobotPlayer {
             for (int i = 0; i < mapInfos.length; i++) {
                 if (mapInfos[i].hasCheeseMine() && (!Communications.foundMine(mapInfos[i].getMapLocation()))) {
                     cheeseMineLocation = mapInfos[i].getMapLocation();
-                    rc.squeak(Squeaks.make(Squeaks.TYPE_MINE, Squeaks.TYPE_MINE, 4,Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y) , Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y)));
+                    Communications.MeshComms.addSqueak(Squeaks.TYPE_MINE, Squeaks.TYPE_MINE, 4,Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y) , Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y));
                     // rc.setTimelineMarker("Discovered cheese mine! " + cheeseMineLocation, 0, 255, 0);
 
                     break;
@@ -952,7 +952,7 @@ public class RobotPlayer {
                 //         microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
                 //     }
                 // }
-                System.out.println("Enemt Info length: "+enemyInfos.length+" MicroSqueak: "+microSqueak+" Cooldown: "+Micro.cooldownTimer);
+                // System.out.println("Enemt Info length: "+enemyInfos.length+" MicroSqueak: "+microSqueak+" Cooldown: "+Micro.cooldownTimer);
                 if ((enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0) {
                     if(enemyInfos.length > 0) rc.setIndicatorLine(Globals.location, enemyInfos[0].getLocation(), 255, 84, 195);
                     
@@ -960,6 +960,14 @@ public class RobotPlayer {
                         rc.setIndicatorLine(Globals.location, microSqueakSourceLocation, 255, 84, 195);
                         rc.setIndicatorLine(Globals.location, microSqueakTargetLocation, 255 / 2, 84 / 2, 195 / 2);
 
+                    }
+                    for(RobotInfo enemyInfo: enemyInfos) {
+                        if(enemyInfo.getType() == UnitType.RAT_KING) {
+
+                            Communications.MeshComms.addSqueak(Squeaks.TYPE_MICRO, Squeaks.TYPE_ENEMY_KING, 5,Communications.diddleXY(enemyInfo.getLocation().x, enemyInfo.getLocation().y) , Communications.diddleXY(enemyInfo.getLocation().x, enemyInfo.getLocation().y));
+                            // System.out.println("FOUND ENEMY KING, ENTERING MICRO");
+                            break;
+                        }
                     }
                     
                     Micro.enterMicro();
@@ -1056,7 +1064,7 @@ public class RobotPlayer {
                 } else if (state.equals("returnCheese")) {
                     MapLocation ratKingLocation = Communications.getKingLocation();
                     if(rc.getRoundNum()%4==0 &&cheeseMineLocation != null)
-                        rc.squeak(Squeaks.make(Squeaks.TYPE_MINE, Squeaks.TYPE_MINE, 2,Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y) , Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y)));
+                       Communications.MeshComms.addSqueak(Squeaks.TYPE_MINE, Squeaks.TYPE_MINE, 2,Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y) , Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y));
 
                     if (rc.getRawCheese() == 0) {
                         goToState("locateCheese");
@@ -1069,7 +1077,7 @@ public class RobotPlayer {
                             // int squeak = Communications.generateMineSqueak(cheeseMineLocation);
 
                             // rc.squeak(squeak);
-                            rc.squeak(Squeaks.make(Squeaks.TYPE_MINE, Squeaks.TYPE_MINE, 1,Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y) , Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y)));
+                            Communications.MeshComms.addSqueak(Squeaks.TYPE_MINE, Squeaks.TYPE_MINE, 1,Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y) , Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y));
 
 
                             cheeseMineLocation = null;
@@ -1126,7 +1134,7 @@ public class RobotPlayer {
                 } else {
                     rc.setIndicatorString(state);
                 }
-                rc.setIndicatorLine(rc.getLocation(), targetLocation, 0, 128, 0);
+                // rc.setIndicatorLine(rc.getLocation(), targetLocation, 0, 128, 0);
                 Communications.MeshComms.executeSqueak();
                 Clock.yield();
             }
