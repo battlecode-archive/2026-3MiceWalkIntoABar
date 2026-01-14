@@ -697,11 +697,7 @@ public class Micro {
         }
 
 
-        //if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && !rc.sensePassability(location))
-        //    cellHeuristics[access] = (char) 0;
-        //if (!rc.onTheMap(location))
-        //    cellHeuristics[access] = (char) 0;
-        // (dx,dy) → key
+
         // (-1,-1)=0  (-1,0)=1  (-1,1)=2
         // ( 0,-1)=3  ( 0,0)=4  ( 0,1)=5
         // ( 1,-1)=6  ( 1,0)=7  ( 1,1)=8
