@@ -850,6 +850,19 @@ public class RobotPlayer {
                     if(rc.canAttack(Cats.lastSeenLocation)){
                         rc.attack(Cats.lastSeenLocation);
                     }
+
+                    if(rc.canAttack(Cats.lastSeenLocation.translate(0, 1))){
+                        rc.attack(Cats.lastSeenLocation.translate(0, 1));
+                    }
+
+                    if(rc.canAttack(Cats.lastSeenLocation.translate(1, 0))){
+                        rc.attack(Cats.lastSeenLocation.translate(1, 0));
+                    }
+
+                    if(rc.canAttack(Cats.lastSeenLocation.translate(1, 1))){
+                        rc.attack(Cats.lastSeenLocation.translate(1, 1));
+                    }
+
                     if(!markedFleedCat) {
                         System.out.println("Marking cat");
 
