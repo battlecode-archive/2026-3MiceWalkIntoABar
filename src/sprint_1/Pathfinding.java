@@ -290,13 +290,13 @@ public class Pathfinding {
             // full boxed
             case 0b11110:
                 System.out.println("\n\nStuck\n");
-                Globals.rc.setTimelineMarker("Stuck " + data, 255, 125, 0);
+                // Globals.rc.setTimelineMarker("Stuck " + data, 255, 125, 0);
                 break;
 
             default:
                 if ((data & 0b1) == 0) {
                     System.out.println("\n\nUnhandled edge case " + data + "\n");
-                    Globals.rc.setTimelineMarker("Unhandled edge case " + data, 255, 0, 0);
+                    // Globals.rc.setTimelineMarker("Unhandled edge case " + data, 255, 0, 0);
                 }
         }
     }

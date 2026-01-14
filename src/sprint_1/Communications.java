@@ -2,6 +2,7 @@ package sprint_1;
 
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
+import battlecode.common.Message;
 
 public class Communications {
 
@@ -177,5 +178,126 @@ public class Communications {
 
     public static boolean getPanicMode() throws GameActionException {
         return read(111, 1) > 0;
+    }
+
+
+    public static class MeshComms{
+        public static MapLocation mine0;
+        public static MapLocation mine1;
+        public static MapLocation mine2;
+        public static MapLocation mine3;
+        public static MapLocation mine4;
+        public static MapLocation mine5;
+        public static MapLocation mine6;
+        public static MapLocation mine7;
+        public static int numMines=0;
+
+        public static boolean foundMine(MapLocation location)  {
+            return location.equals(mine0) || location.equals(mine1) || location.equals(mine2) || location.equals(mine3) || location.equals(mine4) || location.equals(mine5) || location.equals(mine6) || location.equals(mine7);
+        }
+        public static void addMine(MapLocation location) {
+            
+            switch (numMines) {
+                case 0: mine0 = location; break;
+                case 1: mine1 = location; break;
+                case 2: mine2 = location; break;
+                case 3: mine3 = location; break;
+                case 4: mine4 = location; break;
+                case 5: mine5 = location; break;
+                case 6: mine6 = location; break;
+                case 7: mine7 = location; break;
+            }
+            numMines++;
+            
+        }
+        public static MapLocation getMine(int i) {
+            
+            switch (i) {
+                case 0: return mine0;
+                case 1: return mine1;
+                case 2: return mine2;
+                case 3: return mine3;
+                case 4: return mine4;
+                case 5: return mine5;
+                case 6: return mine6;
+                case 7: return mine7;
+            }
+            return null;
+            
+        }
+        public static MapLocation getMineSqueakLocation(int payload){
+            return new MapLocation(undiddleX(payload), undiddleY(payload));
+        }
+        public static void parseMessage(int type, int payload){
+            switch (type) {
+                case Squeaks.TYPE_MINE:
+                    MapLocation mineLocation = getMineSqueakLocation(payload);
+                    if (!foundMine(mineLocation)) {
+                        addMine(mineLocation);
+                        System.out.println("Located Mine via MESH " + mineLocation);
+                    }
+                    
+                    break;
+                case Squeaks.TYPE_CHEESE:
+                    // Handle cheese message
+                    break;
+                case Squeaks.TYPE_MICRO:
+                    // Handle micro message
+                    break;
+                // Add more cases as needed
+            }
+        }
+        public static void parseSqueaks() throws GameActionException {
+            Message[] squeaks = Globals.rc.readSqueaks(-1);
+            // System.out.println("Mesh Size: "+squeaks.length);
+            int lastBytes = -1;
+            int lastSqueakSource = -1;
+            for (int i = 0; i < squeaks.length; i++) {
+                    int message = squeaks[i].getBytes();
+                    int sourceId = squeaks[i].getSenderID();
+
+                    // For some reason 8 squeaks are detected for every 1 squeak emitted
+                    if ((message == lastBytes && sourceId == lastSqueakSource)||sourceId==Globals.rc.getID())
+                        continue;
+
+                    lastBytes = message;
+                    lastSqueakSource = sourceId;
+                    int msgTypeA = Squeaks.getTypeA(message);
+                    int msgTypeB = Squeaks.getTypeB(message);
+                    int payloadA = Squeaks.getPayloadA(message);
+                    int payloadB = Squeaks.getPayloadB(message);
+                    parseMessage(msgTypeA, payloadA);
+                    parseMessage(msgTypeB, payloadB);
+                    if(msgTypeA == Squeaks.TYPE_MINE||msgTypeB == Squeaks.TYPE_MINE){
+                        int newSqueak = Squeaks.decTTL(message);
+                        if(Squeaks.getTTL(newSqueak)>0){
+                            // if(Cats.lastSeenLocation ==null || Utils.manhatanDistance(Globals.location, Cats.lastSeenLocation) > 4){
+                                Globals.rc.squeak(newSqueak);
+                                break;
+                            // }
+                        }
+                    }
+                        // if((message >> 28) == 1) { //is mine squeak
+
+
+                    // if((message >> 28) == 1) { //is mine squeak
+                    //     MapLocation location = Communications.readMineSqueak(message);
+
+                    //     if (!Communications.foundMine(location)) {
+                    //         Communications.addMine(location);
+
+                    //         rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
+                    //     }
+                    // }
+                }
+
+
+
+           
+        }
+
+
+
+
     }
 }
