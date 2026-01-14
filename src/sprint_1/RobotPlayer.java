@@ -301,7 +301,7 @@ public class RobotPlayer {
                 RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
                 boolean microSqueak = false;
 
-                if(catInfos.length > 0 && Utils.manhatanDistance(Globals.location, catInfos[0].getLocation()) <= 3) {
+                if(catInfos.length > 0 && Utils.limmyDistance(Globals.location, catInfos[0].getLocation()) <= 4) {
                     panicMode = true;
                 } else {
                     panicMode = false;
