@@ -46,6 +46,8 @@ public class Micro {
         MapLocation enemyLocation = info.location;
         Direction enemyFacing = info.direction;
 
+        if(info.type == UnitType.RAT_KING) return 500;
+
         if(!location.equals(enemyLocation.add(enemyFacing)) && !location.equals(enemyLocation.add(enemyFacing.rotateLeft())) && !location.equals(enemyLocation.add(enemyFacing.rotateRight()))) return 300 - info.health;
 
         return 100 - info.health;
@@ -129,6 +131,9 @@ public class Micro {
 
         for (RobotInfo info : enemyInfos) {
             MapLocation enemyLocation = info.getLocation();
+
+            if(info.type == UnitType.RAT_KING) enemyLocation = enemyLocation.add(Utils.getDirectionTo(enemyLocation, targetLocation));
+
             int enemyDistance = Utils.limmyDistance(targetLocation, enemyLocation);
             int enemyScore = scoreEnemy(targetLocation, info);
 
@@ -276,7 +281,7 @@ public class Micro {
                 cellHeuristics[access] += 10;
             }
 
-            if(distance == 2) {
+            if(distance == 2 && info.type == UnitType.BABY_RAT) {
                 cellHeuristics[access] -= 15;
             }
 
