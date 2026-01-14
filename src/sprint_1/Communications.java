@@ -68,7 +68,7 @@ public class Communications {
 
             word &= ~mask;
 
-            word |= ((value >> Math.max(0, wordBit - bitIndex)) << Math.max(0, bitIndex - wordBit)) & WORD_MASK;
+            word |= ((value >>> Math.max(0, wordBit - bitIndex)) << Math.max(0, bitIndex - wordBit)) & WORD_MASK;
 
             Globals.rc.writeSharedArray(wordIndex, word);
         }
