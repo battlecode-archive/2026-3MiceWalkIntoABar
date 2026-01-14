@@ -1,5 +1,7 @@
 package sprint_1;
 
+import java.time.LocalDate;
+
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
@@ -140,8 +142,20 @@ public class Communications {
         return new MapLocation(undiddleX(packed), undiddleY(packed));
     }
 
-    public static boolean foundMine(MapLocation location) throws GameActionException {
+    public static boolean isFoundMine(MapLocation location) throws GameActionException {
         return location.equals(getMine(0)) || location.equals(getMine(1)) || location.equals(getMine(2)) || location.equals(getMine(3)) || location.equals(getMine(4)) || location.equals(getMine(5)) || location.equals(getMine(6)) || location.equals(getMine(7));
+    }
+
+    public static boolean nearMine(MapLocation location, int index) throws GameActionException {
+        MapLocation mine = getMine(index);
+
+        if(mine == null) return false;
+
+        return Utils.limmyDistance(location, mine) <= 4;
+    }
+
+    public static boolean nearMine(MapLocation location) throws GameActionException {
+        return nearMine(location, 0) || nearMine(location, 1) || nearMine(location, 2) || nearMine(location, 3) || nearMine(location, 4) || nearMine(location, 5) || nearMine(location, 6) || nearMine(location, 7);
     }
 
     public static int getMineCount() throws GameActionException {
