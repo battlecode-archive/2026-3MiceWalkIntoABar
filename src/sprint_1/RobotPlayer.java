@@ -1211,6 +1211,7 @@ public class RobotPlayer {
                         moveSmart(direction);
                     }
                 } else {
+                    boolean attacked = false;
                     senseEnvironment();
                     Cats.lookForCat();
 
@@ -1223,20 +1224,31 @@ public class RobotPlayer {
                     RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
 
                     for(RobotInfo catInfo: catInfos) {
+                        if(attacked) {
+                            break;
+                        }
                         if(rc.canAttack(catInfo.getLocation())) {
                             rc.attack(catInfo.getLocation());
+                            attacked = true;
+                            break;
                         }
 
                         if(rc.canAttack(catInfo.getLocation().translate(1, 0))) {
                             rc.attack(catInfo.getLocation().translate(1, 0));
+                            attacked = true;
+                            break;
                         }
 
                         if(rc.canAttack(catInfo.getLocation().translate(1, 1))) {
                             rc.attack(catInfo.getLocation().translate(1, 1));
+                            attacked = true;
+                            break;
                         }
 
                         if(rc.canAttack(catInfo.getLocation().translate(0, 1))) {
                             rc.attack(catInfo.getLocation().translate(0, 1));
+                            attacked = true;
+                            break;
                         }
                     }
 
@@ -1251,26 +1263,39 @@ public class RobotPlayer {
                     }
 
                     Globals.update();
+                    if (!attacked) {
+                        catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
 
-                    catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+                        for(RobotInfo catInfo: catInfos) {
+                            if(attacked) {
+                                break;
+                            }
+                            if(rc.canAttack(catInfo.getLocation())) {
+                                rc.attack(catInfo.getLocation());
+                                attacked = true;
+                                break;
+                            }
 
-                    for(RobotInfo catInfo: catInfos) {
-                        if(rc.canAttack(catInfo.getLocation())) {
-                            rc.attack(catInfo.getLocation());
-                        }
+                            if(rc.canAttack(catInfo.getLocation().translate(1, 0))) {
+                                rc.attack(catInfo.getLocation().translate(1, 0));
+                                attacked = true;
+                                break;
+                            }
 
-                        if(rc.canAttack(catInfo.getLocation().translate(1, 0))) {
-                            rc.attack(catInfo.getLocation().translate(1, 0));
-                        }
+                            if(rc.canAttack(catInfo.getLocation().translate(1, 1))) {
+                                rc.attack(catInfo.getLocation().translate(1, 1));
+                                attacked = true;
+                                break;
+                            }
 
-                        if(rc.canAttack(catInfo.getLocation().translate(1, 1))) {
-                            rc.attack(catInfo.getLocation().translate(1, 1));
-                        }
-
-                        if(rc.canAttack(catInfo.getLocation().translate(0, 1))) {
-                            rc.attack(catInfo.getLocation().translate(0, 1));
+                            if(rc.canAttack(catInfo.getLocation().translate(0, 1))) {
+                                rc.attack(catInfo.getLocation().translate(0, 1));
+                                attacked = true;
+                                break;
+                            }
                         }
                     }
+                    
 
                     if (Globals.location.equals(targetLocation)) {
                         targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
