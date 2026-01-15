@@ -53,8 +53,6 @@ public class Communications {
         int firstWord = bitIndex / WORD_LENGTH;
         int lastWord = (bitIndex + bitLength - 1) / WORD_LENGTH;
 
-        System.out.println("Writing to " + bitIndex + " : " + value);
-
         for (int wordIndex = firstWord; wordIndex <= lastWord; wordIndex++) {
             int word = 0;
 
@@ -62,26 +60,18 @@ public class Communications {
                 word |= Globals.rc.readSharedArray(wordIndex);
             }
 
-            System.out.println("Word " + wordIndex + ": " + String.format("%10s", Integer.toBinaryString(word)).replace(' ', '0'));
-
             int wordBit = wordIndex * WORD_LENGTH;
             int wordWriteOffset = Math.max(0, bitIndex - wordBit);
 
             int mask = (1 << Math.min((bitIndex + bitLength - wordBit - wordWriteOffset), WORD_LENGTH)) - 1;
             mask = ~(mask << wordWriteOffset);
 
-            System.out.println("Mask " + String.format("%10s", Integer.toBinaryString(mask)).replace(' ', '0'));
-
             word &= mask;
 
             word |= ((value >>> Math.max(0, wordBit - bitIndex)) << wordWriteOffset) & WORD_MASK;
 
-            System.out.println("Result " + String.format("%10s", Integer.toBinaryString(word)).replace(' ', '0'));
-
             Globals.rc.writeSharedArray(wordIndex, word);
         }
-
-        System.out.println("End write");
     }
 
     public static int generateMineSqueak(MapLocation location) {
