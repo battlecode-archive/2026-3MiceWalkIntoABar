@@ -13,6 +13,7 @@ import battlecode.common.RobotController;
 
 public class KingController {
     private static int EMERGENCY_KING_HP = 300;
+    private static int EMERGENCY_KING_CHEESE = 100;
     private static int DEFEND_KING = 400;
     private static int KING_AVOID_CAT_TIMER = 10;
 
@@ -471,7 +472,7 @@ public class KingController {
                 }
             }
 
-            if(rc.getHealth() < EMERGENCY_KING_HP && !Communications.getPanicMode()) {
+            if(rc.getHealth() < EMERGENCY_KING_HP && rc.getAllCheese() > EMERGENCY_KING_CHEESE && !Communications.getPanicMode()) {
                 Communications.setPanicMode(true);
 
                 int nMines = Communications.getMineCount();
