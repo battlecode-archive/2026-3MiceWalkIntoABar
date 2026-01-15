@@ -284,6 +284,61 @@ public class RobotPlayer {
             
             return Globals.rc.isCooperation() && Globals.rc.getRoundNum() >= 1000 && random.nextInt(3) == 0;
         }
+        public static MapLocation findPassable3x3Center(MapInfo[] locs) {
+            MapLocation o = rc.getLocation();
+
+            // 11x11 grid centered on king
+            boolean[] seen = new boolean[121];
+            boolean[] pass = new boolean[121];
+
+            for (int i = 0; i < locs.length; i++) {
+                MapLocation m = locs[i].getMapLocation();
+                int dx = m.x - o.x;
+                int dy = m.y - o.y;
+
+                if (dx < -5 || dx > 5 || dy < -5 || dy > 5) continue;
+
+                int idx = (dx + 5) * 11 + (dy + 5);
+                seen[idx] = true;
+                pass[idx] = locs[i].isPassable();
+            }
+
+            // Candidate centers must allow a full 3x3 (±1) inside vision
+            for (int cx = 1; cx <= 9; cx++) {
+                for (int cy = 1; cy <= 9; cy++) {
+
+                    int dx = cx - 5;
+                    int dy = cy - 5;
+
+                    // Exclude overlap with king 3x3
+                    if (Math.abs(dx) <= 2 && Math.abs(dy) <= 2) continue;
+
+                    int c = cx * 11 + cy;
+
+                    // Check full 3x3
+                    if (
+                        seen[c] && pass[c] &&
+
+                        seen[c - 12] && pass[c - 12] &&
+                        seen[c - 11] && pass[c - 11] &&
+                        seen[c - 10] && pass[c - 10] &&
+
+                        seen[c - 1]  && pass[c - 1]  &&
+                        seen[c + 1]  && pass[c + 1]  &&
+
+                        seen[c + 10] && pass[c + 10] &&
+                        seen[c + 11] && pass[c + 11] &&
+                        seen[c + 12] && pass[c + 12]
+                    ) {
+                        return o.translate(dx, dy);
+                    }
+                }
+            }
+
+            return null;
+        }
+
+
 
         public static void run(RobotController rc) throws GameActionException {
             KingController.rc = rc;
@@ -293,14 +348,25 @@ public class RobotPlayer {
             spawnLocation = Globals.location;
 
             int count = 0;
+            if(rc.getID()<10000){
+                Communications.setKingDuplicateMode(true);
+                MapInfo[] locs = rc.senseNearbyMapInfos();
+                MapLocation location = findPassable3x3Center(locs);
+                if(location!=null)
+                     Communications.setKingDuplicateLocation(location);
+                else
+                  Communications.setKingDuplicateMode(false);
+               
+            }
 
             while (true) {
                 Globals.update();
-
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
                 RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
                 boolean microSqueak = false;
-
+                if(rc.getRoundNum()>30){
+                    Communications.setKingDuplicateMode(false);
+                }
                 if(catInfos.length > 0 && Utils.manhatanDistance(Globals.location, catInfos[0].getLocation()) <= 3) {
                     panicMode = true;
                 } else {
@@ -385,7 +451,20 @@ public class RobotPlayer {
 
                 Globals.update();
 
-                Communications.setKingLocation(Globals.location);
+
+                if(rc.getHealth()<=20){
+                    if(rc.getID()<10000){
+                        Communications.setKingLocation(new MapLocation(0, 0));
+                    }else{
+                        Communications.setKingDuplicateLocation(new MapLocation(0, 0));
+                    }
+                }else{
+                    if(rc.getID()<10000){
+                        Communications.setKingLocation(Globals.location);
+                    }else{
+                        Communications.setKingDuplicateLocation(Globals.location);
+                    }
+                }
 
                 if(catInfos.length > 0) {
                     Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
@@ -502,7 +581,7 @@ public class RobotPlayer {
         }
 
         private static boolean isBehindKing() throws GameActionException {
-            MapLocation king = Communications.getKingLocation();
+            MapLocation king = Communications.getClosestRatKingLocation();
 
             int cx = Globals.mapWidth / 2;
             int cy = Globals.mapHeight / 2;
@@ -535,7 +614,7 @@ public class RobotPlayer {
             }
 
             // dist to RichardTheLionheart normalized by max possible distance on this map (Manhatten)
-            MapLocation RichardTheLionheart = Communications.getKingLocation();
+            MapLocation RichardTheLionheart = Communications.getClosestRatKingLocation();
             int dist = Utils.manhatanDistance(Globals.location, RichardTheLionheart);
             int maxDist = (Globals.mapWidth - 1) + (Globals.mapHeight - 1);
             float normalizedDist = (maxDist > 0) ? (dist / (float) maxDist) : 0f; // 0..1
@@ -912,6 +991,10 @@ public class RobotPlayer {
             enterState(state);
 
             while (true) {
+                if(Communications.getKingDuplicateMode()){
+                    KingMakerController.run(rc);
+                }
+
                 if(rc.getRoundNum() >= 1950 && rc.getGlobalCheese() > 200) {
                     if(rc.canBecomeRatKing()) rc.becomeRatKing();
                 }
@@ -955,7 +1038,7 @@ public class RobotPlayer {
                 Micro.tickCooldown();
 
                 boolean panicMode = Communications.getPanicMode();
-                MapLocation kingLocation = Communications.getKingLocation();
+                MapLocation kingLocation = Communications.getClosestRatKingLocation();
 
                 if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                     senseEnvironment();
@@ -1041,7 +1124,7 @@ public class RobotPlayer {
 
                     fleeCat();
                 } else if (state.equals("returnCheese")) {
-                    MapLocation ratKingLocation = Communications.getKingLocation();
+                    MapLocation ratKingLocation = Communications.getClosestRatKingLocation();
 
                     if (rc.getRawCheese() == 0) {
                         goToState("locateCheese");
@@ -1196,7 +1279,7 @@ public class RobotPlayer {
                 Cats.tick();
 
                 boolean panicMode = Communications.getPanicMode();
-                MapLocation kingLocation = Communications.getKingLocation();
+                MapLocation kingLocation = Communications.getClosestRatKingLocation();
 
                 if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                     senseEnvironment();
@@ -1314,6 +1397,89 @@ public class RobotPlayer {
             Clock.yield();
             Clock.yield();
             Clock.yield();
+        }
+    }
+
+    public class KingMakerController {
+        public static MapLocation targetLocation;
+        public static RobotController rc;
+
+        public static boolean lookLeft = false;
+
+        private static void senseEnvironment() throws GameActionException {
+            MapInfo[] mapInfos = rc.senseNearbyMapInfos();
+
+            for(MapInfo mapInfo: mapInfos) {
+                if(!mapInfo.isPassable())
+                    Map.update(mapInfo.getMapLocation(), false);
+            }
+        }
+
+        public static void moveSmart(Direction direction) throws GameActionException {
+            if (direction != null) {
+                if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
+
+                if (rc.canMove(direction)) {
+                    rc.move(direction);
+                } else {
+                    Map.update(Globals.location.add(direction), false);
+                }
+
+                if(rc.canTurn()) {
+                    if(lookLeft) {
+                        rc.turn(direction.rotateLeft().rotateLeft());
+                    } else {
+                        rc.turn(direction.rotateRight().rotateRight());
+                    }
+
+                    lookLeft = !lookLeft;
+                }
+            }
+        }
+        public static void moveDumb(Direction direction) throws GameActionException {
+            if (direction != null) {
+                if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
+
+                if(rc.canRemoveDirt(Globals.location.add(direction))) {
+                    rc.removeDirt(Globals.location.add(direction));
+                }
+
+                if (rc.canMove(direction)) {
+                    rc.move(direction);
+                } else {
+                    Map.updateTemporary(Globals.location.add(direction), false);
+                }
+            }
+        }
+        
+        public static void run(RobotController rc) throws GameActionException {
+            KingMakerController.rc = rc;
+            while (true) {
+                Globals.update();
+                senseEnvironment();
+                targetLocation = Communications.getKingDuplicateLocation();
+                // rc.setIndicatorLine(rc.getLocation(), targetLocation, 255, 0, 0);
+                if (rc.isMovementReady()) {
+                    Direction direction = (Pathfinding.getNextMove(targetLocation));
+
+                    moveSmart(direction);   
+                }
+
+
+
+                rc.setIndicatorString("Way of Kings");
+
+                if (rc.canBecomeRatKing()) {
+                    rc.becomeRatKing();
+                    Communications.setKingDuplicateMode(false);
+                    KingController.run(rc);
+                }
+                if(Communications.getKingDuplicateMode()==false){
+                    return;
+                }
+
+                Clock.yield();
+            }
         }
     }
 

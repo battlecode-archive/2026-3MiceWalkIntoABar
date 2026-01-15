@@ -7,6 +7,7 @@ public class Communications {
 
     static final int WORD_LENGTH = 10;
     static final int WORD_MASK = (1 << WORD_LENGTH) - 1;
+    static final MapLocation NULL_LOCATION = new MapLocation(0, 0);
 
     static int diddleXY(int x, int y) {
         return (x << 6) | y;
@@ -178,4 +179,42 @@ public class Communications {
     public static boolean getPanicMode() throws GameActionException {
         return read(111, 1) > 0;
     }
+
+    // bit 111
+    public static void setKingDuplicateMode(boolean mode) throws GameActionException {
+        if(mode) {
+            write(113, 1, 1);
+        } else{
+            write(113, 1, 0);
+        }
+    }
+
+    public static boolean getKingDuplicateMode() throws GameActionException {
+        return read(113, 1) > 0;
+    }
+
+    public static MapLocation getKingDuplicateLocation() throws GameActionException {
+        return new MapLocation(read(114, 6), read(120, 6));
+    }
+
+    public static void setKingDuplicateLocation(MapLocation location) throws GameActionException {
+        write(114, 6, location.x);
+        write(120, 6, location.y);
+    }
+
+    public static MapLocation getClosestRatKingLocation() throws GameActionException{
+        MapLocation kingLocation = getKingLocation();
+        MapLocation duplicateLocation = getKingDuplicateLocation();
+        if(kingLocation == NULL_LOCATION) return duplicateLocation;
+        if(duplicateLocation == NULL_LOCATION) return kingLocation;
+        if(Utils.limmyDistance(kingLocation,Globals.location)<Utils.limmyDistance(duplicateLocation,Globals.location)){
+            return kingLocation;
+        } else {
+            return duplicateLocation;
+        }
+        
+    }
+    
+
+
 }
