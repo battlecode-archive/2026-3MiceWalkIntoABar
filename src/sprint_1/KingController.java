@@ -302,6 +302,8 @@ public class KingController {
         Communications.setKingLocation(Globals.location);
 
         while (true) {
+            Map.tick();
+
             Globals.senseEnemies();
             Globals.senseCats();
 
@@ -326,30 +328,28 @@ public class KingController {
                 MapLocation targetLocation = spawnLocation;
                 int counter = 1;
 
-                int mineCount = Communications.getMineCount();
-
-                rc.setIndicatorLine(Globals.location, spawnLocation, 255, 255, 0);
-
-                for(int i = 0; i < mineCount; i++) {
-                    MapLocation mine = Communications.getMine(i);
-
-                    rc.setIndicatorLine(Globals.location, mine, 0, 255, 255);
-
-                    targetLocation = targetLocation.translate(mine.x, mine.y);
-                    
-                    counter++;
-                }
-
-                targetLocation = new MapLocation(targetLocation.x / counter, targetLocation.y / counter);
-
-                rc.setIndicatorLine(Globals.location, targetLocation, 255, 255, 255);
-
                 if(lastSeenCatTimer > 0) {
                     targetLocation = escapeCatLocation;
+                } else {
+                    int mineCount = Communications.getMineCount();
+
+                    rc.setIndicatorLine(Globals.location, spawnLocation, 255, 255, 0);
+
+                    for(int i = 0; i < mineCount; i++) {
+                        MapLocation mine = Communications.getMine(i);
+
+                        rc.setIndicatorLine(Globals.location, mine, 0, 255, 255);
+
+                        targetLocation = targetLocation.translate(mine.x, mine.y);
+                        
+                        counter++;
+                    }
+
+                    targetLocation = new MapLocation(targetLocation.x / counter, targetLocation.y / counter);
                 }
 
                 if(Utils.manhatanDistance(Globals.location, targetLocation) > 3) {
-                    Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+                    Direction direction = Cats.avoid(Pathfinding.getNextMoveBfs(targetLocation));
 
                     if (direction != null) {
                         if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
