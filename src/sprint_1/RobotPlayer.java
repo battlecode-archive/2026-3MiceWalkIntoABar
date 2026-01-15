@@ -538,7 +538,6 @@ public class RobotPlayer {
                     if(microSqueak) {
                         rc.setIndicatorLine(Globals.location, microSqueakSourceLocation, 255, 84, 195);
                         rc.setIndicatorLine(Globals.location, microSqueakTargetLocation, 255 / 2, 84 / 2, 195 / 2);
-
                     }
                     
                     Micro.enterMicro();
@@ -548,7 +547,13 @@ public class RobotPlayer {
 
                 boolean panicMode = Communications.getPanicMode();
 
-                if(panicMode) {
+                if (Micro.inMicro()) {
+                    if(rc.getRawCheese() > 20) {
+                        Micro.runDefensiveMicro(enemyInfos);
+                    } else {
+                        Micro.runMicro(enemyInfos);
+                    }
+                } else if(panicMode) {
                     MapLocation panicKingLocation = Communications.getPanicKingLocation();
 
                     senseEnvironment();
@@ -567,12 +572,6 @@ public class RobotPlayer {
 
                             RobotPlayer.run(rc);
                         }
-                    }
-                } else if (Micro.inMicro()) {
-                    if(rc.getRawCheese() > 20) {
-                        Micro.runDefensiveMicro(enemyInfos);
-                    } else {
-                        Micro.runMicro(enemyInfos);
                     }
                 } else if (state.equals("locateCheese")) {
                     senseEnvironment();
