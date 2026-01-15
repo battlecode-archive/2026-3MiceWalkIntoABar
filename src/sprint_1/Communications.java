@@ -61,13 +61,14 @@ public class Communications {
             }
 
             int wordBit = wordIndex * WORD_LENGTH;
+            int wordWriteOffset = Math.max(0, bitIndex - wordBit);
 
-            int mask = (1 << Math.min((bitIndex + bitLength - wordBit), WORD_LENGTH)) - 1;
-            mask = mask << Math.max(0, bitIndex - wordBit);
+            int mask = (1 << Math.min((bitIndex + bitLength - wordBit - wordWriteOffset), WORD_LENGTH)) - 1;
+            mask = ~(mask << wordWriteOffset);
 
-            word &= ~mask;
+            word &= mask;
 
-            word |= ((value >>> Math.max(0, wordBit - bitIndex)) << Math.max(0, bitIndex - wordBit)) & WORD_MASK;
+            word |= ((value >>> Math.max(0, wordBit - bitIndex)) << wordWriteOffset) & WORD_MASK;
 
             Globals.rc.writeSharedArray(wordIndex, word);
         }
@@ -177,5 +178,15 @@ public class Communications {
 
     public static boolean getPanicMode() throws GameActionException {
         return read(111, 1) > 0;
+    }
+
+    // bits 112 - 108
+    public static void setPanicKingLocation(MapLocation location) throws GameActionException {
+        write(112, 6, location.x);
+        write(118, 6, location.y);
+    }
+
+    public static MapLocation getPanicKingLocation() throws GameActionException {
+        return new MapLocation(read(112, 6), read(118, 6));
     }
 }
