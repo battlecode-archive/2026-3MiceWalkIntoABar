@@ -312,15 +312,53 @@ public class KingController {
 
             senseEnvironment();
 
-            if(Globals.catInfos.length > 0) {
-                MapLocation catLocation = Globals.catInfos[0].location;
-                
-                int distance = Utils.limmyDistance(catLocation, Globals.location);
+            MapLocation closestCatLocation = null;
+            int closestCatDistance = 0;
 
-                escapeCatLocation = Utils.clampOnMap(new MapLocation(Globals.location.x + (Globals.location.x - catLocation.x) * 10 / distance, Globals.location.y + (Globals.location.y - catLocation.y) * 10 / distance));
+            if(Globals.catInfos.length > 0) {
+                for(int i = 0; i < Globals.catInfos.length; i++) {
+                    MapLocation location = Globals.catInfos[i].location;
+                    int distance = Utils.limmyDistance(location, Globals.location);
+
+                    if(closestCatLocation == null || distance < closestCatDistance) {
+                        closestCatLocation = location;
+                        closestCatDistance = distance;
+                    }
+
+                    MapLocation location2 = Globals.catInfos[i].location.translate(1, 0);
+                    int distance2 = Utils.limmyDistance(location2, Globals.location);
+
+                    if(closestCatLocation == null || distance2 < closestCatDistance) {
+                        closestCatLocation = location2;
+                        closestCatDistance = distance2;
+                    }
+
+                    MapLocation location3 = Globals.catInfos[i].location.translate(0, 1);
+                    int distance3 = Utils.limmyDistance(location3, Globals.location);
+
+                    if(closestCatLocation == null || distance3 < closestCatDistance) {
+                        closestCatLocation = location3;
+                        closestCatDistance = distance3;
+                    }
+
+                    MapLocation location4 = Globals.catInfos[i].location.translate(1, 1);
+                    int distance4 = Utils.limmyDistance(location4, Globals.location);
+
+                    if(closestCatLocation == null || distance4 < closestCatDistance) {
+                        closestCatLocation = location4;
+                        closestCatDistance = distance4;
+                    }
+                }
+            }
+
+            if(closestCatLocation != null) {
+                escapeCatLocation = Utils.clampOnMap(new MapLocation(Globals.location.x + (Globals.location.x - closestCatLocation.x) * 10 / closestCatDistance, Globals.location.y + (Globals.location.y - closestCatLocation.y) * 10 / closestCatDistance));
 
                 lastSeenCatTimer = 30;
+
+                rc.setIndicatorLine(Globals.location, closestCatLocation, 255, 0, 0);
             }
+
 
             lastSeenCatTimer--;
 
@@ -364,6 +402,45 @@ public class KingController {
 
                 Globals.updateLocation();
                 Communications.setKingLocation(Globals.location);
+            }
+
+            if(closestCatLocation != null) {
+            // if(closestCatDistance == 3) {
+                MapLocation bestBlockLocation = null;
+                int bestBlockDistance = 0;
+
+                for(int i = 0; i < 16; i++) {
+                    int access = i;
+
+                    if(access >= 6) access += 3;
+                    if(access >= 11) access += 3;
+                    if(access >= 16) access += 3;
+
+                    int x = access % 5 - 2;
+                    int y = access / 5 - 2;
+
+                    MapLocation location = Globals.location.translate(x, y);
+                    
+                    if(!rc.sensePassability(location)) continue;
+                    if(rc.senseRobotAtLocation(location) != null) continue;
+
+                    int catDistance = location.distanceSquaredTo(closestCatLocation);
+
+                    if(catDistance > closestCatDistance) continue;
+
+                    if(bestBlockLocation == null || catDistance < bestBlockDistance) {
+                        bestBlockLocation = location;
+                        bestBlockDistance = catDistance;
+                    }
+
+                    rc.setIndicatorDot(location, 200, 200, 200);
+                }
+
+                if(bestBlockLocation != null) {
+                    rc.setIndicatorDot(bestBlockLocation, 0, 200, 0);
+
+                    if(rc.canPlaceDirt(bestBlockLocation)) rc.placeDirt(bestBlockLocation);
+                }
             }
 
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
