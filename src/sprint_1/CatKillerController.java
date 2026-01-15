@@ -124,25 +124,25 @@ public class CatKillerController {
                         break;
                     }
                     if(rc.canAttack(catInfo.getLocation())) {
-                        rc.attack(catInfo.getLocation());
+                        rc.attack(catInfo.getLocation(), 2);
                         attacked = true;
                         break;
                     }
 
                     if(rc.canAttack(catInfo.getLocation().translate(1, 0))) {
-                        rc.attack(catInfo.getLocation().translate(1, 0));
+                        rc.attack(catInfo.getLocation().translate(1, 0), 2);
                         attacked = true;
                         break;
                     }
 
                     if(rc.canAttack(catInfo.getLocation().translate(1, 1))) {
-                        rc.attack(catInfo.getLocation().translate(1, 1));
+                        rc.attack(catInfo.getLocation().translate(1, 1), 2);
                         attacked = true;
                         break;
                     }
 
                     if(rc.canAttack(catInfo.getLocation().translate(0, 1))) {
-                        rc.attack(catInfo.getLocation().translate(0, 1));
+                        rc.attack(catInfo.getLocation().translate(0, 1), 2);
                         attacked = true;
                         break;
                     }
@@ -167,25 +167,25 @@ public class CatKillerController {
                             break;
                         }
                         if(rc.canAttack(catInfo.getLocation())) {
-                            rc.attack(catInfo.getLocation());
+                            rc.attack(catInfo.getLocation(), 2);
                             attacked = true;
                             break;
                         }
 
                         if(rc.canAttack(catInfo.getLocation().translate(1, 0))) {
-                            rc.attack(catInfo.getLocation().translate(1, 0));
+                            rc.attack(catInfo.getLocation().translate(1, 0), 2);
                             attacked = true;
                             break;
                         }
 
                         if(rc.canAttack(catInfo.getLocation().translate(1, 1))) {
-                            rc.attack(catInfo.getLocation().translate(1, 1));
+                            rc.attack(catInfo.getLocation().translate(1, 1), 2);
                             attacked = true;
                             break;
                         }
 
                         if(rc.canAttack(catInfo.getLocation().translate(0, 1))) {
-                            rc.attack(catInfo.getLocation().translate(0, 1));
+                            rc.attack(catInfo.getLocation().translate(0, 1), 2);
                             attacked = true;
                             break;
                         }
@@ -198,7 +198,7 @@ public class CatKillerController {
                 }
             }
 
-            rc.setIndicatorString("Killing cats");
+            rc.setIndicatorString("We, the unwilling, led by the unqualified, have done so much, with so little, for so long, that we now achieve the impossible with nothing.");
 
             Clock.yield();
         }

@@ -3,7 +3,6 @@ package sprint_1;
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
-import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
 import battlecode.common.Team;
 
@@ -85,7 +84,6 @@ public class Cats {
     }
 
     public static boolean shouldKillCats() {
-        
         return (Globals.rc.getRoundNum() >= 1800 && Globals.rc.getRawCheese() == 0);
     }
 }

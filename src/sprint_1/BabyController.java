@@ -27,9 +27,6 @@ public class BabyController {
     public static RobotController rc;
 
     public static int fleeingCatTimer = 0;
-    public static MapLocation lastFleedCatLocation;
-    public static int lastFleedCatId;
-    public static boolean markedFleedCat;
 
     public static boolean lookLeft = false;
 
@@ -411,49 +408,11 @@ public class BabyController {
     }
 
     private static void fleeCat() throws GameActionException {
-        if(Cats.canSeeCat()) {
-            if(Cats.shouldKillCats()) {
-                CatKillerController.run(rc);
-            }
+        if(Cats.canSeeCat() && Cats.shouldKillCats()) {
+            CatKillerController.run(rc);
         }
+
         if(Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 25) {
-            if(Cats.lastSeenLocation.equals(lastFleedCatLocation) && Cats.lastSeenId == lastFleedCatId) {
-                if(rc.canAttack(Cats.lastSeenLocation)){
-                    rc.attack(Cats.lastSeenLocation);
-                }
-
-                if(rc.canAttack(Cats.lastSeenLocation.translate(0, 1))){
-                    rc.attack(Cats.lastSeenLocation.translate(0, 1));
-                }
-
-                if(rc.canAttack(Cats.lastSeenLocation.translate(1, 0))){
-                    rc.attack(Cats.lastSeenLocation.translate(1, 0));
-                }
-
-                if(rc.canAttack(Cats.lastSeenLocation.translate(1, 1))){
-                    rc.attack(Cats.lastSeenLocation.translate(1, 1));
-                }
-
-                if(!markedFleedCat) {
-                    System.out.println("Marking cat");
-
-                    for(int x = -1; x <= 2; x++) {
-                        for(int y = -1; y <= 2; y++) {
-                            Map.update(Cats.lastSeenLocation.translate(x, y), false);
-                        }
-                    }
-                }
-
-                markedFleedCat = true;
-
-                return;
-            }
-
-            markedFleedCat = false;
-
-            lastFleedCatLocation = Cats.lastSeenLocation;
-            lastFleedCatId = Cats.lastSeenId;
-
             goToStateTemporary("fleeCat");
         }
     }
@@ -488,6 +447,10 @@ public class BabyController {
             }
 
             if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
+                CatKillerController.run(rc);
+            }
+
+            if(rc.getRoundNum() == 1500 && KingController.shouldMakeCatKillers()) {
                 CatKillerController.run(rc);
             }
 
