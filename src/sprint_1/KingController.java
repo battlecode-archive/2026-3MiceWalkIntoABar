@@ -200,6 +200,109 @@ public class KingController {
         return Globals.rc.isCooperation() && Globals.rc.getRoundNum() >= 1000 && random.nextInt(3) == 0;
     }
 
+    public static boolean pickupClosestCheese() throws GameActionException {
+        MapLocation currMapLocation = rc.getLocation();
+        MapLocation mapLocation;
+
+        boolean pickedUp = false;
+
+        mapLocation = currMapLocation;
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        // distance 1 (cardinal)
+        mapLocation = currMapLocation.translate(1, 0);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        mapLocation = currMapLocation.translate(-1, 0);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        mapLocation = currMapLocation.translate(0, 1);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        mapLocation = currMapLocation.translate(0, -1);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        // distance √2 (diagonals)
+        mapLocation = currMapLocation.translate(1, 1);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        mapLocation = currMapLocation.translate(1, -1);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        mapLocation = currMapLocation.translate(-1, 1);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        mapLocation = currMapLocation.translate(-1, -1);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        // distance 2 (cardinal)
+        mapLocation = currMapLocation.translate(2, 0);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        mapLocation = currMapLocation.translate(-2, 0);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        mapLocation = currMapLocation.translate(0, 2);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        mapLocation = currMapLocation.translate(0, -2);
+        if (rc.canPickUpCheese(mapLocation)) {
+            rc.pickUpCheese(mapLocation);
+
+            pickedUp = true;    
+        }
+
+        return pickedUp;
+    }
+
     private static void handleSqueaks() throws GameActionException {
         Message[] squeaks = rc.readSqueaks(rc.getRoundNum() - 1);
 
@@ -236,13 +339,9 @@ public class KingController {
 
         spawnLocation = Globals.location;
 
-        System.out.println("SET " + Globals.location + " " + rc.getLocation());
-
         Communications.setKingLocation(Globals.location);
 
         while (true) {
-            System.out.println(rc.getLocation() + " " + Communications.getKingLocation());
-
             if(!rc.getLocation().equals(Communications.getKingLocation())) {
 
                 Clock.yield();
@@ -262,6 +361,8 @@ public class KingController {
             handleSqueaks();
 
             senseEnvironment();
+
+            pickupClosestCheese();
 
             MapLocation closestCatLocation = null;
             int closestCatDistance = 0;

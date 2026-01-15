@@ -204,7 +204,6 @@ public class BabyController {
 
         boolean pickedUp = false;
 
-        // center (optional – remove if you don't want current tile)
         mapLocation = currMapLocation;
         if (rc.canPickUpCheese(mapLocation)) {
             rc.pickUpCheese(mapLocation);
@@ -699,6 +698,10 @@ public class BabyController {
 
             if (Micro.inMicro()) {
                 // rc.setIndicatorString("micro " + Micro.timer + " " + Micro.exhaustTimer);
+            } else if (panicMode) {
+                rc.setIndicatorString("What is better - to be born good, or to overcome your evil nature through great effort?");
+            } else if (defenseMode) {
+                rc.setIndicatorString("Do not go gentle into that good night. Rage, rage against the dying of the light!");
             } else {
                 rc.setIndicatorString(state);
             }
