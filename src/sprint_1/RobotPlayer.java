@@ -361,12 +361,13 @@ public class RobotPlayer {
                 //     Communications.setKingDuplicateMode(false);
                 // }
                 int currKingIdx=Communications.getKingIdx();
-                if(rc.getGlobalCheese() >=3000+500*currKingIdx && Communications.getKingDuplicateMode()==false ){
+                System.out.println("Current King Index: "+currKingIdx);
+                if(rc.getGlobalCheese() >=3000+500*currKingIdx && Communications.getKingDuplicateMode()==false && currKingIdx!=0 ){
                 
                     Communications.setKingDuplicateMode(true);
                     MapLocation location;
                     if(currKingIdx<Communications.getMineCount()){
-                        System.out.println("Current Mine Index: "+currKingIdx);
+                        
                         location=Communications.getMine(currKingIdx);
                     }else{
                         MapInfo[] locs = rc.senseNearbyMapInfos();
@@ -490,7 +491,7 @@ public class RobotPlayer {
                 Globals.update();
 
 
-                if(rc.getHealth()<=20){
+                if(rc.getHealth()<=25&&rc.getID()>=10000){
                    
                     Communications.setKingLocation(new MapLocation(0, 0),kingIdx);
 

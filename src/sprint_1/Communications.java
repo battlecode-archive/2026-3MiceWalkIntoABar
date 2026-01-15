@@ -171,7 +171,7 @@ public class Communications {
         int lx = loc.x;
         int ly = loc.y;
 
-        int bestDist = 9999;
+        int bestDist = 99999;
         int bestX = -1, bestY = -1;
 
         for (int i = 0; i < 5; i++) {
@@ -192,20 +192,19 @@ public class Communications {
                 bestY = ky;
             }
         }
-
-        return bestX == -1 ? null : new MapLocation(bestX, bestY);
+        
+        return bestX == -1 ? new MapLocation(0, 0) : new MapLocation(bestX, bestY);
     }
 
-    public static int getKingIdx() throws GameActionException{
-        MapLocation tLocation = null;
-        for(int i = 0;i < 5;i++){
-            tLocation=Communications.getKingLocation(i);
-            // System.out.println("King "+i+" Location: "+tLocation);
-            if(tLocation.x == 0) return i;
-          
+    public static int getKingIdx() throws GameActionException {
+        for (int i = 0; i < 5; i++) {
+            if (read(196 - 12*i, 6) == 0) {
+                return i;
+            }
         }
         return 0;
     }
+
 
     // public static MapLocation getKingLocation() throws GameActionException {
     //     return new MapLocation(read(96, 6), read(102, 6));
