@@ -299,9 +299,22 @@ public class KingController {
 
         spawnLocation = Globals.location;
 
+        System.out.println("SET " + Globals.location + " " + rc.getLocation());
+
         Communications.setKingLocation(Globals.location);
 
         while (true) {
+            System.out.println(rc.getLocation() + " " + Communications.getKingLocation());
+
+            if(!rc.getLocation().equals(Communications.getKingLocation())) {
+
+                Clock.yield();
+
+                rc.disintegrate();
+
+                return;
+            }
+
             Map.tick();
 
             Globals.senseEnemies();
@@ -426,8 +439,6 @@ public class KingController {
 
                     int catDistance = location.distanceSquaredTo(closestCatLocation);
 
-                    if(catDistance > closestCatDistance) continue;
-
                     if(bestBlockLocation == null || catDistance < bestBlockDistance) {
                         bestBlockLocation = location;
                         bestBlockDistance = catDistance;
@@ -439,8 +450,17 @@ public class KingController {
                 if(bestBlockLocation != null) {
                     rc.setIndicatorDot(bestBlockLocation, 0, 200, 0);
 
-                    if(rc.canPlaceDirt(bestBlockLocation)) rc.placeDirt(bestBlockLocation);
+                    int catDistance = bestBlockLocation.distanceSquaredTo(closestCatLocation);
+
+                    if(catDistance <= closestCatLocation.distanceSquaredTo(bestBlockLocation) && rc.canPlaceDirt(bestBlockLocation)) {
+                        rc.placeDirt(bestBlockLocation);
+                    }
                 }
+            }
+
+            if(rc.getHealth() < 250) {
+                Communications.setPanicMode(true);
+                Communications.setPanicKingLocation(spawnLocation);
             }
 
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;

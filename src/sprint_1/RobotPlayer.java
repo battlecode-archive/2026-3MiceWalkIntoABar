@@ -547,19 +547,26 @@ public class RobotPlayer {
                 Micro.tickCooldown();
 
                 boolean panicMode = Communications.getPanicMode();
-                MapLocation kingLocation = Communications.getKingLocation();
 
-                if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
+                if(panicMode) {
+                    MapLocation panicKingLocation = Communications.getPanicKingLocation();
+
                     senseEnvironment();
 
                     if(rc.isMovementReady()) {
-                        targetLocation = Utils.clampOnMap(kingLocation.translate((Globals.location.x - kingLocation.x) * 10, (Globals.location.y - kingLocation.y) * 10));
-
-                        rc.setIndicatorLine(Globals.location, targetLocation, 0, 255, 255);
+                        targetLocation = panicKingLocation;
 
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
                         moveSmart(direction);
+
+                        if(rc.canBecomeRatKing()) {
+                            rc.becomeRatKing();
+
+                            Communications.setPanicMode(false);
+
+                            RobotPlayer.run(rc);
+                        }
                     }
                 } else if (Micro.inMicro()) {
                     if(rc.getRawCheese() > 20) {
