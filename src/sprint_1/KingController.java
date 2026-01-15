@@ -12,7 +12,7 @@ import battlecode.common.Message;
 import battlecode.common.RobotController;
 
 public class KingController {
-    private static int EMERGENCY_KING_HP = 200;
+    private static int EMERGENCY_KING_HP = 300;
     private static int DEFEND_KING = 400;
     private static int KING_AVOID_CAT_TIMER = 10;
 
@@ -471,9 +471,18 @@ public class KingController {
                 }
             }
 
-            if(rc.getHealth() < EMERGENCY_KING_HP) {
+            if(rc.getHealth() < EMERGENCY_KING_HP && !Communications.getPanicMode()) {
                 Communications.setPanicMode(true);
-                Communications.setPanicKingLocation(spawnLocation);
+
+                int nMines = Communications.getMineCount();
+
+                if (nMines > 0) {
+                    int mineIndex = random.nextInt(nMines);
+
+                    Communications.setPanicKingLocation(Communications.getMine(mineIndex));
+                } else {
+                    Communications.setPanicKingLocation(spawnLocation);
+                }
             }
 
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
