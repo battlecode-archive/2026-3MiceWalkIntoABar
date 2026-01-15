@@ -9,6 +9,7 @@ import battlecode.common.MapLocation;
 
 public class Pathfinding {
     public static boolean failed = false;
+    public static MapLocation lastLocation;
 
     private static MapLocation target;
     private static MapLocation closestGoal;
@@ -54,7 +55,7 @@ public class Pathfinding {
             closestGoalDistance = distance;
         }
 
-        // Globals.rc.setIndicatorDot(location, (int)(data[location.y * Globals.mapWidth + location.x] & 0b111111111111111) * 9, 0, 0);
+        Globals.rc.setIndicatorDot(location, (int)(data[location.y * Globals.mapWidth + location.x] & 0b111111111111111) * 9, 0, 0);
     }
 
     private static MapLocation popLocationFromQueue() {
@@ -75,6 +76,12 @@ public class Pathfinding {
         failed = false;
 
         Globals.rc.setIndicatorLine(Globals.location, target, 0, 255, 0);
+
+        if(target != lastLocation) {
+            backupMode = false;
+        }
+
+        lastLocation = target;
 
         // int startByteCode = Clock.getBytecodeNum();
 
