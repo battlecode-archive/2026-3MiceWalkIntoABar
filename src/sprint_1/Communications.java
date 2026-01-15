@@ -151,7 +151,7 @@ public class Communications {
    
     // bits 36 - 108
     public static void setKingLocation(MapLocation location, int i) throws GameActionException {
-        if(i>0) System.out.println("Setting King "+i+" Location to "+location);
+        // if(i>0) System.out.println("Setting King "+i+" Location to "+location);
         write(196-12*i, 6, location.x);
         write(202-12*i, 6, location.y);
     }
@@ -200,7 +200,7 @@ public class Communications {
         MapLocation tLocation = null;
         for(int i = 0;i < 5;i++){
             tLocation=Communications.getKingLocation(i);
-            System.out.println("King "+i+" Location: "+tLocation);
+            // System.out.println("King "+i+" Location: "+tLocation);
             if(tLocation.x == 0) return i;
           
         }
