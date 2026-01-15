@@ -367,7 +367,9 @@ public class RobotPlayer {
                 if(rc.getRoundNum()>30){
                     Communications.setKingDuplicateMode(false);
                 }
-                if(catInfos.length > 0 && Utils.manhatanDistance(Globals.location, catInfos[0].getLocation()) <= 3) {
+                
+
+                if(catInfos.length > 0 && Utils.limmyDistance(Globals.location, catInfos[0].getLocation()) <= 4) {
                     panicMode = true;
                 } else {
                     panicMode = false;
@@ -408,6 +410,26 @@ public class RobotPlayer {
 
                 if (Micro.inMicro()) {
                     Micro.runKingMicro(enemyInfos, catInfos);
+
+                    Globals.update();
+
+                    Communications.setKingLocation(Globals.location);
+
+                    if(catInfos.length > 0) {
+                        Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
+
+                        tryPlaceDirtOptimized(direction);
+
+                        Communications.setRatSpawnType(0);
+                        trySpawnOptimized(direction);
+                    }
+
+                    if(enemyInfos.length > 0) {
+                        Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
+
+                        Communications.setRatSpawnType(0);
+                        trySpawnOptimized(direction);
+                    }
                 } else {
                     senseEnvironment();
 
@@ -470,13 +492,6 @@ public class RobotPlayer {
                     Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
 
                     tryPlaceDirtOptimized(direction);
-
-                    Communications.setRatSpawnType(0);
-                    trySpawnOptimized(direction);
-                }
-
-                if(enemyInfos.length > 0) {
-                    Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
 
                     Communications.setRatSpawnType(0);
                     trySpawnOptimized(direction);
