@@ -53,6 +53,8 @@ public class Communications {
         int firstWord = bitIndex / WORD_LENGTH;
         int lastWord = (bitIndex + bitLength - 1) / WORD_LENGTH;
 
+        System.out.println("Writing to " + bitIndex + " : " + value);
+
         for (int wordIndex = firstWord; wordIndex <= lastWord; wordIndex++) {
             int word = 0;
 
@@ -60,18 +62,26 @@ public class Communications {
                 word |= Globals.rc.readSharedArray(wordIndex);
             }
 
+            System.out.println("Word " + wordIndex + ": " + String.format("%10s", Integer.toBinaryString(word)).replace(' ', '0'));
+
             int wordBit = wordIndex * WORD_LENGTH;
             int wordWriteOffset = Math.max(0, bitIndex - wordBit);
 
             int mask = (1 << Math.min((bitIndex + bitLength - wordBit - wordWriteOffset), WORD_LENGTH)) - 1;
             mask = ~(mask << wordWriteOffset);
 
+            System.out.println("Mask " + String.format("%10s", Integer.toBinaryString(mask)).replace(' ', '0'));
+
             word &= mask;
 
             word |= ((value >>> Math.max(0, wordBit - bitIndex)) << wordWriteOffset) & WORD_MASK;
 
+            System.out.println("Result " + String.format("%10s", Integer.toBinaryString(word)).replace(' ', '0'));
+
             Globals.rc.writeSharedArray(wordIndex, word);
         }
+
+        System.out.println("End write");
     }
 
     public static int generateMineSqueak(MapLocation location) {
@@ -180,7 +190,7 @@ public class Communications {
         return read(111, 1) > 0;
     }
 
-    // bits 112 - 118
+    // bits 112 - 124
     public static void setPanicKingLocation(MapLocation location) throws GameActionException {
         write(112, 6, location.x);
         write(118, 6, location.y);
@@ -190,26 +200,26 @@ public class Communications {
         return new MapLocation(read(112, 6), read(118, 6));
     }
 
-    // bit 118
+    // bit 124
     public static void setDefenseMode(boolean panic) throws GameActionException {
         if(panic) {
-            write(118, 1, 1);
+            write(124, 1, 1);
         } else{
-            write(118, 1, 0);
+            write(124, 1, 0);
         }
     }
 
     public static boolean getDefenseMode() throws GameActionException {
-        return read(118, 1) > 0;
+        return read(124, 1) > 0;
     }
 
-    // bits 119 - 131
+    // bits 125 - 137
     public static void setDefenseLocation(MapLocation location) throws GameActionException {
-        write(119, 6, location.x);
-        write(125, 6, location.y);
+        write(125, 6, location.x);
+        write(131, 6, location.y);
     }
 
     public static MapLocation getDefenseLocation() throws GameActionException {
-        return new MapLocation(read(119, 6), read(125, 6));
+        return new MapLocation(read(125, 6), read(131, 6));
     }
 }

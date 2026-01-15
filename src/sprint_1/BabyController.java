@@ -504,6 +504,8 @@ public class BabyController {
                 if(rc.isMovementReady()) {
                     targetLocation = panicKingLocation;
 
+                    System.out.println(targetLocation);
+
                     Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
                     moveDumb(direction);
