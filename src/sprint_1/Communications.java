@@ -180,7 +180,7 @@ public class Communications {
         return read(111, 1) > 0;
     }
 
-    // bits 112 - 108
+    // bits 112 - 118
     public static void setPanicKingLocation(MapLocation location) throws GameActionException {
         write(112, 6, location.x);
         write(118, 6, location.y);
@@ -188,5 +188,28 @@ public class Communications {
 
     public static MapLocation getPanicKingLocation() throws GameActionException {
         return new MapLocation(read(112, 6), read(118, 6));
+    }
+
+    // bit 118
+    public static void setDefenseMode(boolean panic) throws GameActionException {
+        if(panic) {
+            write(118, 1, 1);
+        } else{
+            write(118, 1, 0);
+        }
+    }
+
+    public static boolean getDefenseMode() throws GameActionException {
+        return read(118, 1) > 0;
+    }
+
+    // bits 119 - 131
+    public static void setDefenseLocation(MapLocation location) throws GameActionException {
+        write(119, 6, location.x);
+        write(125, 6, location.y);
+    }
+
+    public static MapLocation getDefenseLocation() throws GameActionException {
+        return new MapLocation(read(119, 6), read(125, 6));
     }
 }

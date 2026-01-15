@@ -546,6 +546,7 @@ public class RobotPlayer {
                 Micro.tickCooldown();
 
                 boolean panicMode = Communications.getPanicMode();
+                boolean defenseMode = Communications.getDefenseMode();
 
                 if (Micro.inMicro()) {
                     if(rc.getRawCheese() > 20) {
@@ -563,7 +564,7 @@ public class RobotPlayer {
 
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
-                        moveSmart(direction);
+                        moveDumb(direction);
 
                         if(rc.canBecomeRatKing()) {
                             rc.becomeRatKing();
@@ -572,6 +573,20 @@ public class RobotPlayer {
 
                             RobotPlayer.run(rc);
                         }
+                    }
+                } else if(defenseMode) {
+                    MapLocation defenseKingLocation = Communications.getDefenseLocation();
+
+                    if(Utils.limmyDistance(Globals.location, defenseKingLocation) > 15) rc.disintegrate();
+
+                    senseEnvironment();
+
+                    if(rc.isMovementReady()) {
+                        targetLocation = defenseKingLocation;
+
+                        Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+
+                        moveDumb(direction);
                     }
                 } else if (state.equals("locateCheese")) {
                     senseEnvironment();

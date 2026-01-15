@@ -12,13 +12,15 @@ import battlecode.common.Message;
 import battlecode.common.RobotController;
 
 public class KingController {
+    private static int EMERGENCY_KING_HP = 200;
+    private static int DEFEND_KING = 400;
+    private static int KING_AVOID_CAT_TIMER = 10;
+
     private static Random random = new Random();
 
     public static RobotController rc;
 
     private static MapLocation spawnLocation;
-
-    private static boolean panicMode = false;
 
     private static MapLocation escapeCatLocation;
     private static int lastSeenCatTimer = 0;
@@ -142,72 +144,6 @@ public class KingController {
                 trySpawn(Globals.location.translate(-2, 2));
                 trySpawn(Globals.location.translate(-2, 1));
                 trySpawn(Globals.location.translate(-1, 2));
-                
-                break;
-        }
-    }
-
-    private static void tryPlaceDirt(MapLocation location) throws GameActionException {
-        if (Globals.rc.canPlaceDirt(location)) {
-            Globals.rc.placeDirt(location);
-        }
-    }
-
-    private static void tryPlaceDirtOptimized(Direction direction) throws GameActionException {
-        switch(direction) {
-            case Direction.NORTH:
-                tryPlaceDirt(Globals.location.translate(0, 2));
-                tryPlaceDirt(Globals.location.translate(-1, 2));
-                tryPlaceDirt(Globals.location.translate(1, 2));
-                
-                break;
-
-            case Direction.NORTHEAST:
-                tryPlaceDirt(Globals.location.translate(2, 2));
-                tryPlaceDirt(Globals.location.translate(1, 2));
-                tryPlaceDirt(Globals.location.translate(2, 1));
-                
-                break;
-
-            case Direction.EAST:
-                tryPlaceDirt(Globals.location.translate(2, 0));
-                tryPlaceDirt(Globals.location.translate(2, 1));
-                tryPlaceDirt(Globals.location.translate(2, -1));
-                
-                break;
-
-            case Direction.SOUTHEAST:
-                tryPlaceDirt(Globals.location.translate(2, -2));
-                tryPlaceDirt(Globals.location.translate(2, -1));
-                tryPlaceDirt(Globals.location.translate(1, -2));
-                
-                break;
-
-            case Direction.SOUTH:
-                tryPlaceDirt(Globals.location.translate(0, -2));
-                tryPlaceDirt(Globals.location.translate(-1, -2));
-                tryPlaceDirt(Globals.location.translate(1, -2));
-                
-                break;
-
-            case Direction.SOUTHWEST:
-                tryPlaceDirt(Globals.location.translate(-2, -2));
-                tryPlaceDirt(Globals.location.translate(-2, -1));
-                tryPlaceDirt(Globals.location.translate(-1, -2));
-                
-                break;
-
-            case Direction.WEST:
-                tryPlaceDirt(Globals.location.translate(-2, 0));
-                tryPlaceDirt(Globals.location.translate(-2, 1));
-                tryPlaceDirt(Globals.location.translate(-2, -1));
-                
-                break;
-
-            case Direction.NORTHWEST:
-                tryPlaceDirt(Globals.location.translate(-2, 2));
-                tryPlaceDirt(Globals.location.translate(-2, 1));
-                tryPlaceDirt(Globals.location.translate(-1, 2));
                 
                 break;
         }
@@ -368,7 +304,7 @@ public class KingController {
             if(closestCatLocation != null) {
                 escapeCatLocation = Utils.clampOnMap(new MapLocation(Globals.location.x + (Globals.location.x - closestCatLocation.x) * 10 / closestCatDistance, Globals.location.y + (Globals.location.y - closestCatLocation.y) * 10 / closestCatDistance));
 
-                lastSeenCatTimer = 30;
+                lastSeenCatTimer = KING_AVOID_CAT_TIMER;
 
                 rc.setIndicatorLine(Globals.location, closestCatLocation, 255, 0, 0);
             }
@@ -378,6 +314,10 @@ public class KingController {
 
             if(Globals.enemyInfos.length > 3 || (Globals.enemyInfos.length > 0 && Globals.catInfos.length == 0)) {
                 Micro.enterMicro();
+            }
+
+            if(!Micro.inMicro()) {
+                Communications.setDefenseMode(false);
             }
 
             if (Micro.inMicro()) {
@@ -400,44 +340,51 @@ public class KingController {
                         }
                     }
 
-                    MapLocation bestSpawnLocation = null;
-                    int bestSpawnDistance = 0;
-
-                    for(int i = 0; i < 16; i++) {
-                        int access = i;
-
-                        if(access >= 6) access += 3;
-                        if(access >= 11) access += 3;
-                        if(access >= 16) access += 3;
-
-                        int x = access % 5 - 2;
-                        int y = access / 5 - 2;
-
-                        MapLocation location = Globals.location.translate(x, y);
-                        
-                        if(!rc.onTheMap(location)) continue;
-                        if(!rc.sensePassability(location)) continue;
-                        if(rc.senseRobotAtLocation(location) != null) continue;
-
-                        int ratDistance = location.distanceSquaredTo(closestRatLocation);
-
-                        if(bestSpawnLocation == null || ratDistance < bestSpawnDistance) {
-                            bestSpawnLocation = location;
-                            bestSpawnDistance = ratDistance;
+                    if(closestRatLocation != null) {
+                        if(rc.getHealth() < DEFEND_KING) {
+                            Communications.setDefenseMode(true);
+                            Communications.setDefenseLocation(closestRatLocation);
                         }
 
-                        rc.setIndicatorDot(location, 200, 200, 200);
-                    }
+                        MapLocation bestSpawnLocation = null;
+                        int bestSpawnDistance = 0;
 
-                    if(bestSpawnLocation != null) {
-                        rc.setIndicatorDot(bestSpawnLocation, 0, 200, 0);
+                        for(int i = 0; i < 16; i++) {
+                            int access = i;
 
-                        if(rc.canBuildRat(bestSpawnLocation)) {
-                            Direction direction = Utils.getDirectionTo(Globals.location, bestSpawnLocation);
+                            if(access >= 6) access += 3;
+                            if(access >= 11) access += 3;
+                            if(access >= 16) access += 3;
+
+                            int x = access % 5 - 2;
+                            int y = access / 5 - 2;
+
+                            MapLocation location = Globals.location.translate(x, y);
                             
-                            if(rc.canTurn(direction)) rc.turn(direction);
+                            if(!rc.onTheMap(location)) continue;
+                            if(!rc.sensePassability(location)) continue;
+                            if(rc.senseRobotAtLocation(location) != null) continue;
 
-                            rc.buildRat(bestSpawnLocation);
+                            int ratDistance = location.distanceSquaredTo(closestRatLocation);
+
+                            if(bestSpawnLocation == null || ratDistance < bestSpawnDistance) {
+                                bestSpawnLocation = location;
+                                bestSpawnDistance = ratDistance;
+                            }
+
+                            rc.setIndicatorDot(location, 200, 200, 200);
+                        }
+
+                        if(bestSpawnLocation != null) {
+                            rc.setIndicatorDot(bestSpawnLocation, 0, 200, 0);
+
+                            if(rc.canBuildRat(bestSpawnLocation)) {
+                                Direction direction = Utils.getDirectionTo(Globals.location, bestSpawnLocation);
+                                
+                                if(rc.canTurn(direction)) rc.turn(direction);
+
+                                rc.buildRat(bestSpawnLocation);
+                            }
                         }
                     }
                 }
@@ -518,20 +465,20 @@ public class KingController {
 
                     int catDistance = bestBlockLocation.distanceSquaredTo(closestCatLocation);
 
-                    if(catDistance <= closestCatLocation.distanceSquaredTo(bestBlockLocation) && rc.canPlaceDirt(bestBlockLocation)) {
+                    if(catDistance <= Globals.location.distanceSquaredTo(closestCatLocation) && rc.canPlaceDirt(bestBlockLocation)) {
                         rc.placeDirt(bestBlockLocation);
                     }
                 }
             }
 
-            if(rc.getHealth() < 250) {
+            if(rc.getHealth() < EMERGENCY_KING_HP) {
                 Communications.setPanicMode(true);
                 Communications.setPanicKingLocation(spawnLocation);
             }
 
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
 
-            if (!panicMode && rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE)) {
+            if (rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE)) {
                 MapLocation target = new MapLocation(Globals.mapWidth - Globals.location.x,
                     Globals.mapHeight - Globals.location.y);
 
