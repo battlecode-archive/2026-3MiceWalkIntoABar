@@ -596,29 +596,6 @@ public class Micro {
         }
 
         if (moveDirection != Direction.CENTER) {
-            if (rc.canTurn() && rc.canMove(moveDirection)) {
-                MapLocation targetSquare = Globals.location.add(moveDirection);
-
-                Direction turnForBetterMicro = null;
-
-                for (RobotInfo info : enemyInfos) {
-                    MapLocation enemyLocation = info.getLocation();
-
-                    if (enemyLocation.isAdjacentTo(targetSquare)) {
-                        turnForBetterMicro = Utils.getDirectionTo(targetSquare, enemyLocation);
-
-                        break;
-                    }
-                }
-
-                if (turnForBetterMicro != null) {
-                    rc.turn(turnForBetterMicro);
-                }
-            }
-
-            if (rc.canTurn())
-                rc.turn(moveDirection);
-
             if (rc.canMove(moveDirection))
                 rc.move(moveDirection);
         }
