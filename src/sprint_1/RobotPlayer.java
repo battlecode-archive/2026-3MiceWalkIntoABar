@@ -346,29 +346,39 @@ public class RobotPlayer {
             Micro.init(rc);
 
             spawnLocation = Globals.location;
+            int kingIdx=Communications.getKingIdx();
 
             int count = 0;
-            if(rc.getID()<10000){
-                Communications.setKingDuplicateMode(true);
-                MapInfo[] locs = rc.senseNearbyMapInfos();
-                MapLocation location = findPassable3x3Center(locs);
-                if(location!=null)
-                     Communications.setKingDuplicateLocation(location);
-                else
-                  Communications.setKingDuplicateMode(false);
-               
-            }
+
 
             while (true) {
+                // System.out.println("King Round " + kingIdx);
                 Globals.update();
                 RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
                 RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
                 boolean microSqueak = false;
-                if(rc.getRoundNum()>30){
-                    Communications.setKingDuplicateMode(false);
-                }
+                // if(rc.getRoundNum()>30){
+                //     Communications.setKingDuplicateMode(false);
+                // }
+                int currKingIdx=Communications.getKingIdx();
+                if(rc.getGlobalCheese() >=3000+500*currKingIdx && Communications.getKingDuplicateMode()==false ){
                 
+                    Communications.setKingDuplicateMode(true);
+                    MapLocation location;
+                    if(currKingIdx<Communications.getMineCount()){
+                        System.out.println("Current Mine Index: "+currKingIdx);
+                        location=Communications.getMine(currKingIdx);
+                    }else{
+                        MapInfo[] locs = rc.senseNearbyMapInfos();
+                        location = findPassable3x3Center(locs);
+                    }
 
+                    if(location!=null)
+                        Communications.setKingDuplicateLocation(location);
+                    else
+                    Communications.setKingDuplicateMode(false);
+               
+                }
                 if(catInfos.length > 0 && Utils.limmyDistance(Globals.location, catInfos[0].getLocation()) <= 4) {
                     panicMode = true;
                 } else {
@@ -413,7 +423,7 @@ public class RobotPlayer {
 
                     Globals.update();
 
-                    Communications.setKingLocation(Globals.location);
+                    Communications.setKingLocation(Globals.location,kingIdx);
 
                     if(catInfos.length > 0) {
                         Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
@@ -440,18 +450,24 @@ public class RobotPlayer {
                         int mineCount = Communications.getMineCount();
 
                         rc.setIndicatorLine(Globals.location, spawnLocation, 255, 255, 0);
+                        if(kingIdx<mineCount){
+                            targetLocation=Communications.getMine(kingIdx);
+                            rc.setIndicatorLine(Globals.location, targetLocation, 0, 255, 255);
+                        }else{
 
-                        for(int i = 0; i < mineCount; i++) {
-                            MapLocation mine = Communications.getMine(i);
+                            for(int i = 0; i < mineCount; i++) {
+                                MapLocation mine = Communications.getMine(i);
 
-                            rc.setIndicatorLine(Globals.location, mine, 0, 255, 255);
+                                rc.setIndicatorLine(Globals.location, mine, 0, 255, 255);
 
-                            targetLocation = targetLocation.translate(mine.x, mine.y);
-                            
-                            counter++;
+                                targetLocation = targetLocation.translate(mine.x, mine.y);
+                                
+                                counter++;
+                            }
+
+                            targetLocation = new MapLocation(targetLocation.x / counter, targetLocation.y / counter);
                         }
 
-                        targetLocation = new MapLocation(targetLocation.x / counter, targetLocation.y / counter);
 
                         rc.setIndicatorLine(Globals.location, targetLocation, 255, 255, 255);
 
@@ -475,17 +491,14 @@ public class RobotPlayer {
 
 
                 if(rc.getHealth()<=20){
-                    if(rc.getID()<10000){
-                        Communications.setKingLocation(new MapLocation(0, 0));
-                    }else{
-                        Communications.setKingDuplicateLocation(new MapLocation(0, 0));
-                    }
+                   
+                    Communications.setKingLocation(new MapLocation(0, 0),kingIdx);
+
                 }else{
-                    if(rc.getID()<10000){
-                        Communications.setKingLocation(Globals.location);
-                    }else{
-                        Communications.setKingDuplicateLocation(Globals.location);
-                    }
+                    
+                    Communications.setKingLocation(Globals.location,kingIdx);
+                                           
+                    
                 }
 
                 if(catInfos.length > 0) {
@@ -596,7 +609,7 @@ public class RobotPlayer {
         }
 
         private static boolean isBehindKing() throws GameActionException {
-            MapLocation king = Communications.getClosestRatKingLocation();
+            MapLocation king = Communications.getClosestKing(Globals.location);
 
             int cx = Globals.mapWidth / 2;
             int cy = Globals.mapHeight / 2;
@@ -629,7 +642,7 @@ public class RobotPlayer {
             }
 
             // dist to RichardTheLionheart normalized by max possible distance on this map (Manhatten)
-            MapLocation RichardTheLionheart = Communications.getClosestRatKingLocation();
+            MapLocation RichardTheLionheart = Communications.getClosestKing(Globals.location);
             int dist = Utils.manhatanDistance(Globals.location, RichardTheLionheart);
             int maxDist = (Globals.mapWidth - 1) + (Globals.mapHeight - 1);
             float normalizedDist = (maxDist > 0) ? (dist / (float) maxDist) : 0f; // 0..1
@@ -1008,6 +1021,8 @@ public class RobotPlayer {
             while (true) {
                 if(Communications.getKingDuplicateMode()){
                     KingMakerController.run(rc);
+                    Clock.yield();
+                    continue;
                 }
 
                 if(rc.getRoundNum() >= 1950 && rc.getGlobalCheese() > 200) {
@@ -1053,7 +1068,7 @@ public class RobotPlayer {
                 Micro.tickCooldown();
 
                 boolean panicMode = Communications.getPanicMode();
-                MapLocation kingLocation = Communications.getClosestRatKingLocation();
+                MapLocation kingLocation = Communications.getClosestKing(Globals.location);
 
                 if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                     senseEnvironment();
@@ -1139,7 +1154,7 @@ public class RobotPlayer {
 
                     fleeCat();
                 } else if (state.equals("returnCheese")) {
-                    MapLocation ratKingLocation = Communications.getClosestRatKingLocation();
+                    MapLocation ratKingLocation = Communications.getClosestKing(Globals.location);
 
                     if (rc.getRawCheese() == 0) {
                         goToState("locateCheese");
@@ -1294,7 +1309,7 @@ public class RobotPlayer {
                 Cats.tick();
 
                 boolean panicMode = Communications.getPanicMode();
-                MapLocation kingLocation = Communications.getClosestRatKingLocation();
+                MapLocation kingLocation = Communications.getClosestKing(Globals.location);
 
                 if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                     senseEnvironment();

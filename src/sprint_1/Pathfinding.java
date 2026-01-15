@@ -54,7 +54,7 @@ public class Pathfinding {
             closestGoalDistance = distance;
         }
 
-        Globals.rc.setIndicatorDot(location, (int)(data[location.y * Globals.mapWidth + location.x] & 0b111111111111111) * 9, 0, 0);
+        // Globals.rc.setIndicatorDot(location, (int)(data[location.y * Globals.mapWidth + location.x] & 0b111111111111111) * 9, 0, 0);
     }
 
     private static MapLocation popLocationFromQueue() {
@@ -74,7 +74,7 @@ public class Pathfinding {
     public static Direction getNextMove(MapLocation target) throws GameActionException {
         failed = false;
 
-        Globals.rc.setIndicatorLine(Globals.location, target, 0, 255, 0);
+        // Globals.rc.setIndicatorLine(Globals.location, target, 0, 255, 0);
 
         // int startByteCode = Clock.getBytecodeNum();
 

@@ -148,15 +148,68 @@ public class Communications {
         return read(634, 6);
     }
 
-    // bits 96 - 108
-    public static void setKingLocation(MapLocation location) throws GameActionException {
-        write(96, 6, location.x);
-        write(102, 6, location.y);
+   
+    // bits 36 - 108
+    public static void setKingLocation(MapLocation location, int i) throws GameActionException {
+        if(i>0) System.out.println("Setting King "+i+" Location to "+location);
+        write(196-12*i, 6, location.x);
+        write(202-12*i, 6, location.y);
     }
 
-    public static MapLocation getKingLocation() throws GameActionException {
-        return new MapLocation(read(96, 6), read(102, 6));
+    public static MapLocation getKingLocation(int i) throws GameActionException {
+        return new MapLocation(read(196-12*i, 6), read(202-12*i, 6));
     }
+    static int readKingX(int i) throws GameActionException {
+        return read(196 - 12*i, 6);
+    }
+
+    static int readKingY(int i) throws GameActionException {
+        return read(202 - 12*i, 6);
+    }
+
+    public static MapLocation getClosestKing(MapLocation loc) throws GameActionException {
+        int lx = loc.x;
+        int ly = loc.y;
+
+        int bestDist = 9999;
+        int bestX = -1, bestY = -1;
+
+        for (int i = 0; i < 5; i++) {
+            int kx = read(196 - 12*i, 6);
+            if (kx == 0) continue; // unused slot
+
+            int ky = read(202 - 12*i, 6);
+
+            int dx = lx - kx;
+            if (dx < 0) dx = -dx;
+            int dy = ly - ky;
+            if (dy < 0) dy = -dy;
+
+            int dist = dx + dy;
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestX = kx;
+                bestY = ky;
+            }
+        }
+
+        return bestX == -1 ? null : new MapLocation(bestX, bestY);
+    }
+
+    public static int getKingIdx() throws GameActionException{
+        MapLocation tLocation = null;
+        for(int i = 0;i < 5;i++){
+            tLocation=Communications.getKingLocation(i);
+            System.out.println("King "+i+" Location: "+tLocation);
+            if(tLocation.x == 0) return i;
+          
+        }
+        return 0;
+    }
+
+    // public static MapLocation getKingLocation() throws GameActionException {
+    //     return new MapLocation(read(96, 6), read(102, 6));
+    // }
 
     // bits 108 - 111
     public static void setRatSpawnType(int type) throws GameActionException {
@@ -202,18 +255,7 @@ public class Communications {
         write(120, 6, location.y);
     }
 
-    public static MapLocation getClosestRatKingLocation() throws GameActionException{
-        MapLocation kingLocation = getKingLocation();
-        MapLocation duplicateLocation = getKingDuplicateLocation();
-        if(kingLocation == NULL_LOCATION) return duplicateLocation;
-        if(duplicateLocation == NULL_LOCATION) return kingLocation;
-        if(Utils.limmyDistance(kingLocation,Globals.location)<Utils.limmyDistance(duplicateLocation,Globals.location)){
-            return kingLocation;
-        } else {
-            return duplicateLocation;
-        }
-        
-    }
+
     
 
 
