@@ -172,7 +172,7 @@ public class Micro {
                 rc.throwRat();
 
                 exhaustTimer = EXHAUSTION_TIME;
-            } else if(rc.canTurn() && rc.sensePassability(Globals.location.add(facing.rotateLeft()))) {
+            } else if(rc.canTurn() && rc.onTheMap(Globals.location.add(facing.rotateLeft())) && rc.sensePassability(Globals.location.add(facing.rotateLeft()))) {
                 rc.turn(facing.rotateLeft());
 
                 if(rc.canThrowRat()) {
@@ -180,7 +180,7 @@ public class Micro {
 
                     exhaustTimer = EXHAUSTION_TIME;
                 }
-            } else if(rc.canTurn() && rc.sensePassability(Globals.location.add(facing.rotateRight()))) {
+            } else if(rc.canTurn() && rc.onTheMap(Globals.location.add(facing.rotateRight())) && rc.sensePassability(Globals.location.add(facing.rotateRight()))) {
                 rc.turn(facing.rotateRight());
 
                 if(rc.canThrowRat()) {
@@ -200,12 +200,6 @@ public class Micro {
 
             if (rc.canCarryRat(closestEnemyLocation)) {
                 rc.carryRat(closestEnemyLocation);
-
-                exhaustTimer = EXHAUSTION_TIME;
-            }
-
-            if (rc.canThrowRat()) {
-                rc.throwRat();
 
                 exhaustTimer = EXHAUSTION_TIME;
             }
