@@ -10,6 +10,7 @@ import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
+import battlecode.common.UnitType;
 
 public class KingController {
     private static int EMERGENCY_KING_HP = 300;
@@ -327,6 +328,72 @@ public class KingController {
         }
     }
 
+    
+//code for directional king spawning
+    private static final Direction[] SECTORS = {
+        Direction.NORTH,
+        Direction.NORTHEAST,
+        Direction.EAST,
+        Direction.SOUTHEAST,
+        Direction.SOUTH,
+        Direction.SOUTHWEST,
+        Direction.WEST,
+        Direction.NORTHWEST
+    };
+//code for directional king spawning/explorationdelegation
+    private static Direction sampleExploreSector() {
+        double kx = (double) Globals.location.x / Globals.mapWidth;
+        double ky = (double) Globals.location.y / Globals.mapHeight;
+
+        double[] weights = new double[SECTORS.length];
+        double total = 0;
+
+        for (int i = 0; i < SECTORS.length; i++) {
+            Direction d = SECTORS[i];
+
+            double wx;
+            if (d.dx > 0) {          
+                wx = 1 - kx;
+            } else if (d.dx < 0) {   
+                wx = kx;
+            } else {                
+                wx = 0.5;
+            }
+
+            double wy;
+            if (d.dy > 0) {          
+                wy = 1 - ky;
+            } else if (d.dy < 0) {   
+                wy = ky;
+            } else {
+                wy = 0.5;
+            }
+
+            double w = wx + wy;
+            weights[i] = w;
+            total += w;
+        }
+
+        double r = random.nextDouble() * total;
+        for (int i = 0; i < SECTORS.length; i++) {
+            r -= weights[i];
+            if (r <= 0) return SECTORS[i];
+        }
+
+        return SECTORS[0];
+    }
+//spawns baby rat in a designated direction to explore
+    private static void spawnBaby() throws GameActionException {
+        Direction exploreDir = sampleExploreSector();
+
+        if (rc.getDirection() != exploreDir && rc.canTurn(exploreDir)) {
+            rc.turn(exploreDir);
+        }
+
+        trySpawnOptimized(exploreDir);
+        trySpawn(getRandomSpawnLocation());
+    }
+
     public static void run(RobotController rc) throws GameActionException {
         KingController.rc = rc;
 
@@ -586,6 +653,10 @@ public class KingController {
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
 
             if (rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE)) {
+                Communications.setRatSpawnType(0);
+                spawnBaby();
+                
+                /* 
                 MapLocation target = new MapLocation(Globals.mapWidth - Globals.location.x,
                     Globals.mapHeight - Globals.location.y);
 
@@ -597,10 +668,7 @@ public class KingController {
 
                 MapLocation location = getRandomSpawnLocation();
 
-                //if(shouldMakeCatKillers()) {
-                //    Communications.setRatSpawnType(1);
-                //} else {
-                    Communications.setRatSpawnType(0);
+                
 
                 if (rc.canBuildRat(location)) {
                     rc.buildRat(location);
@@ -610,7 +678,7 @@ public class KingController {
 
                         if (rc.canBuildRat(location)) rc.buildRat(location);
                     }
-                }
+                }*/
             }
 
             Clock.yield();
