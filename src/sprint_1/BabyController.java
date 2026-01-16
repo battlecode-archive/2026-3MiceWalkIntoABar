@@ -490,11 +490,7 @@ public class BabyController {
             boolean defenseMode = Communications.getDefenseMode();
 
             if (Micro.inMicro()) {
-                if(rc.getRawCheese() > 20) {
-                    Micro.runDefensiveMicro(enemyInfos);
-                } else {
-                    Micro.runMicro(enemyInfos);
-                }
+                Micro.runMicro(enemyInfos);
             } else if(defenseMode) {
                 MapLocation defenseKingLocation = Communications.getDefenseLocation();
 
