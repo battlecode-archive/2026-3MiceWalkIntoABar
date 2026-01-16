@@ -194,12 +194,6 @@ public class KingController {
         }
     }
 
-    public static boolean shouldMakeCatKillers() {
-        if(Globals.rc.getRoundNum() >= 1800 && Globals.rc.getGlobalCheese() > 400 && random.nextInt(3) == 0) return true;
-        if(Globals.rc.getRoundNum() >= 1000 && Globals.rc.getGlobalCheese() > 1500 && random.nextInt(3) == 0) return true;
-        
-        return Globals.rc.isCooperation() && Globals.rc.getRoundNum() >= 1000 && random.nextInt(3) == 0;
-    }
 
     public static boolean pickupClosestCheese() throws GameActionException {
         MapLocation currMapLocation = rc.getLocation();
@@ -603,11 +597,10 @@ public class KingController {
 
                 MapLocation location = getRandomSpawnLocation();
 
-                if(shouldMakeCatKillers()) {
-                    Communications.setRatSpawnType(1);
-                } else {
+                //if(shouldMakeCatKillers()) {
+                //    Communications.setRatSpawnType(1);
+                //} else {
                     Communications.setRatSpawnType(0);
-                }
 
                 if (rc.canBuildRat(location)) {
                     rc.buildRat(location);

@@ -446,13 +446,13 @@ public class BabyController {
                 if(rc.canBecomeRatKing()) rc.becomeRatKing();
             }
 
-            if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
-                CatKillerController.run(rc);
-            }
+            //if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
+            //    CatKillerController.run(rc);
+           //}
 
-            if(rc.getRoundNum() == 1500 && KingController.shouldMakeCatKillers()) {
-                CatKillerController.run(rc);
-            }
+            //if(rc.getRoundNum() == 1500 && KingController.shouldMakeCatKillers()) {
+            //    CatKillerController.run(rc);
+            //}
 
             Globals.update();
             Cats.tick();
