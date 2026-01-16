@@ -3,6 +3,7 @@ package sprint_1;
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
+import battlecode.common.Message;
 import battlecode.common.RobotInfo;
 import battlecode.common.Team;
 
@@ -13,22 +14,36 @@ public class Cats {
 
     public static boolean canSeeCat() throws GameActionException {
         RobotInfo[] cats = Globals.rc.senseNearbyRobots(-1, Team.NEUTRAL);
-
         if(cats.length > 0) {
             seeCat(cats[0].getLocation(), cats[0].getID());
-
+            
             return true;
         } else {
             return false;
         }
     }
+    public static boolean canHearSqueak() throws GameActionException {
+        Message[] squeaks = Globals.rc.readSqueaks(-1);
+        for(int i=squeaks.length-1;i>=0;i--) {
+            if(squeaks[i].getBytes()==1) {
+                seeCat(squeaks[i].getSource(), -1);
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public static void lookForCat() throws GameActionException {
+       
         RobotInfo[] cats = Globals.rc.senseNearbyRobots(-1, Team.NEUTRAL);
-
+        
+        canHearSqueak();
         if(cats.length > 0) {
+            Globals.rc.squeak(1);
             seeCat(cats[0].getLocation(), cats[0].getID());
         }
+        
     }
 
     public static void tick() {
