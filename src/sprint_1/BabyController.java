@@ -487,7 +487,6 @@ public class BabyController {
 
             Micro.tickCooldown();
 
-            boolean panicMode = Communications.getPanicMode();
             boolean defenseMode = Communications.getDefenseMode();
 
             if (Micro.inMicro()) {
@@ -496,32 +495,8 @@ public class BabyController {
                 } else {
                     Micro.runMicro(enemyInfos);
                 }
-            } else if(panicMode) {
-                MapLocation panicKingLocation = Communications.getPanicKingLocation();
-
-                senseEnvironment();
-
-                if(rc.isMovementReady()) {
-                    targetLocation = panicKingLocation;
-
-                    System.out.println(targetLocation);
-
-                    Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
-
-                    moveDumb(direction);
-
-                    if(rc.canBecomeRatKing()) {
-                        rc.becomeRatKing();
-
-                        Communications.setPanicMode(false);
-
-                        RobotPlayer.run(rc);
-                    }
-                }
             } else if(defenseMode) {
                 MapLocation defenseKingLocation = Communications.getDefenseLocation();
-
-                if(Utils.limmyDistance(Globals.location, defenseKingLocation) > 15) rc.disintegrate();
 
                 senseEnvironment();
 
@@ -663,8 +638,6 @@ public class BabyController {
 
             if (Micro.inMicro()) {
                 // rc.setIndicatorString("micro " + Micro.timer + " " + Micro.exhaustTimer);
-            } else if (panicMode) {
-                rc.setIndicatorString("What is better - to be born good, or to overcome your evil nature through great effort?");
             } else if (defenseMode) {
                 rc.setIndicatorString("Do not go gentle into that good night. Rage, rage against the dying of the light!");
             } else {
