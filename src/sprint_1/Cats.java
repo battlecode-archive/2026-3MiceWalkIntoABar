@@ -82,4 +82,8 @@ public class Cats {
 
         return direction;
     }
+
+    public static boolean shouldKillCats() {
+        return (Globals.rc.getRoundNum() >= 1800 && Globals.rc.getRawCheese() == 0);
+    }
 }

@@ -196,7 +196,7 @@ public class Micro {
         }
 
         if (closestEnemy != null) {
-            RobotPlayer.BabyController.pickupClosestCheese();
+            BabyController.pickupClosestCheese();
 
             if (rc.canCarryRat(closestEnemyLocation)) {
                 rc.carryRat(closestEnemyLocation);
@@ -214,6 +214,10 @@ public class Micro {
                 rc.attack(closestEnemyLocation, rc.getRawCheese());
 
                 exhaustTimer = EXHAUSTION_TIME;
+            }
+
+            if(closestEnemyDistance == 3 && rc.canPlaceRatTrap(rc.getLocation().add(rc.getDirection()))) {
+                rc.placeRatTrap(rc.getLocation().add(rc.getDirection()));
             }
         } else {
             for(int x = -1; x <= 1; x++) {
@@ -244,7 +248,7 @@ public class Micro {
         if(cellHeuristics == null) {
             rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer);
         } else {
-            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9]);
+            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[8]);
         }
     }
 
@@ -281,8 +285,12 @@ public class Micro {
                 cellHeuristics[access] += 10;
             }
 
+            if(rc.getID() == 13401) System.out.println(distance + " " + enemyLocation + " " + info.type + " " + location + " " + enemyLocation + " " + enemyInfos.length);
+
             if(distance == 2 && info.type == UnitType.BABY_RAT) {
-                cellHeuristics[access] -= 15;
+                if(rc.getID() == 13401) System.out.println(dx + " " + dy + " bad!");
+
+                cellHeuristics[access] -= 30;
             }
 
             // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
@@ -455,7 +463,7 @@ public class Micro {
                     Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
                     MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
 
-                    RobotPlayer.BabyController.pickupClosestCheese();
+                    BabyController.pickupClosestCheese();
 
                     if (rc.canCarryRat(enemyLocation)) {
                         rc.carryRat(enemyLocation);
@@ -492,7 +500,7 @@ public class Micro {
         if(cellHeuristics == null) {
             rc.setIndicatorString("Defensive Micro timer: " + timer + " exhaust: " + exhaustTimer);
         } else {
-            rc.setIndicatorString("Defensive Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9]);
+            rc.setIndicatorString("Defensive Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[8]);
         }
     }
 
@@ -596,29 +604,6 @@ public class Micro {
         }
 
         if (moveDirection != Direction.CENTER) {
-            if (rc.canTurn() && rc.canMove(moveDirection)) {
-                MapLocation targetSquare = Globals.location.add(moveDirection);
-
-                Direction turnForBetterMicro = null;
-
-                for (RobotInfo info : enemyInfos) {
-                    MapLocation enemyLocation = info.getLocation();
-
-                    if (enemyLocation.isAdjacentTo(targetSquare)) {
-                        turnForBetterMicro = Utils.getDirectionTo(targetSquare, enemyLocation);
-
-                        break;
-                    }
-                }
-
-                if (turnForBetterMicro != null) {
-                    rc.turn(turnForBetterMicro);
-                }
-            }
-
-            if (rc.canTurn())
-                rc.turn(moveDirection);
-
             if (rc.canMove(moveDirection))
                 rc.move(moveDirection);
         }
@@ -626,7 +611,7 @@ public class Micro {
         if(cellHeuristics == null) {
             rc.setIndicatorString("Micro timer: " + timer + " Cheese: " + rc.getAllCheese());
         } else {
-            rc.setIndicatorString("Micro timer: " + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9] + " Cheese: " + rc.getAllCheese());
+            rc.setIndicatorString("Micro timer: " + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[8] + " Cheese: " + rc.getAllCheese());
         }
     }
 
