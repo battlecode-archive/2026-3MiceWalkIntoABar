@@ -569,19 +569,19 @@ public class KingController {
                 }
             }
 
-            if(rc.getHealth() < EMERGENCY_KING_HP && rc.getAllCheese() > EMERGENCY_KING_CHEESE && !Communications.getPanicMode()) {
-                Communications.setPanicMode(true);
+            // if(rc.getHealth() < EMERGENCY_KING_HP && rc.getAllCheese() > EMERGENCY_KING_CHEESE && !Communications.getPanicMode()) {
+            //     Communications.setPanicMode(true);
 
-                int nMines = Communications.getMineCount();
+            //     int nMines = Communications.getMineCount();
 
-                if (nMines > 0) {
-                    int mineIndex = random.nextInt(nMines);
+            //     if (nMines > 0) {
+            //         int mineIndex = random.nextInt(nMines);
 
-                    Communications.setPanicKingLocation(Communications.getMine(mineIndex));
-                } else {
-                    Communications.setPanicKingLocation(spawnLocation);
-                }
-            }
+            //         Communications.setPanicKingLocation(Communications.getMine(mineIndex));
+            //     } else {
+            //         Communications.setPanicKingLocation(spawnLocation);
+            //     }
+            // }
 
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
 
