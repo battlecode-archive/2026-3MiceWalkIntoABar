@@ -137,7 +137,7 @@ public class Micro {
             int enemyDistance = Utils.limmyDistance(targetLocation, enemyLocation);
             int enemyScore = scoreEnemy(targetLocation, info);
 
-            if (closestEnemy == null || (enemyDistance < closestEnemyDistance || (enemyDistance == closestEnemyDistance && enemyScore < closestEnemyScore))) {
+            if (closestEnemy == null || (enemyDistance < closestEnemyDistance || (enemyDistance == closestEnemyDistance && enemyScore > closestEnemyScore))) {
                 closestEnemy = info;
                 closestEnemyDistance = enemyDistance;
                 closestEnemyScore = enemyScore;
