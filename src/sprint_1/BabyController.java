@@ -488,7 +488,7 @@ public class BabyController {
             Cats.tick();
             Map.tick();
 
-            RobotInfo[] enemyInfos = rc.senseNearbyRobots(9999, Globals.enemyTeam);
+            RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 
             boolean microSqueak = false;
             MapLocation microSqueakSourceLocation = null;
