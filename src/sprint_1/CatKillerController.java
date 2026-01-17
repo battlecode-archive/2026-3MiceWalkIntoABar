@@ -25,8 +25,11 @@ public class CatKillerController {
         MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
         for(MapInfo mapInfo: mapInfos) {
-            if(!mapInfo.isPassable())
+            if(mapInfo.isWall()) {
                 Map.update(mapInfo.getMapLocation(), false);
+            } else if(!mapInfo.isPassable() && (!mapInfo.isDirt() || rc.getRoundNum() < 20)) {
+                Map.updateTemporary(mapInfo.getMapLocation(), false);
+            }
         }
     }
 
@@ -86,11 +89,11 @@ public class CatKillerController {
         spawnLocation = Globals.location;
 
         targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-
+        int spawnRound =rc.getRoundNum();
         while (true) {
             Globals.update();
             Cats.tick();
-
+            Map.tick();
             boolean panicMode = Communications.getPanicMode();
             MapLocation kingLocation = Communications.getKingLocation();
 
@@ -113,36 +116,59 @@ public class CatKillerController {
 
                 if(Cats.lastSeenLocation != null) {
                     rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 255, 0, 0);
-
-                    targetLocation = Cats.lastSeenLocation;
+                    int r= random.nextInt(4);
+                    Direction behind=Cats.lastSeenDirection.opposite();
+                    switch(r){
+                        case 0:
+                            targetLocation=Cats.lastSeenLocation.add(behind);
+                            break;
+                        case 1:
+                            targetLocation=Cats.lastSeenLocation.translate(1, 0).add(behind);
+                            break;
+                        case 2:
+                            targetLocation=Cats.lastSeenLocation.translate(0, 1).add(behind);
+                            break;
+                        case 3:
+                            targetLocation=Cats.lastSeenLocation.translate(1, 1).add(behind);
+                            break;
+                    }
+                    
+                }else{
+                    return;
                 }
 
                 RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-
+                int cheeseToUse = rc.getGlobalCheese()>400||rc.getRawCheese()>2?2:0;
                 for(RobotInfo catInfo: catInfos) {
                     if(attacked) {
                         break;
                     }
+                    // System.out.println("Trying to place trap at"+rc.getLocation().translate(1, 0)+" can do it: "+rc.canPlaceCatTrap(rc.getLocation().translate(1,0)));
+                    // if(rc.canAttack(catInfo.getLocation())&&rc.canPlaceCatTrap(rc.getLocation().translate(1, 0))){
+                    //     rc.placeCatTrap(rc.getLocation().translate(1, 0));
+                    //     attacked = true;
+                    //     break;
+                    // }
                     if(rc.canAttack(catInfo.getLocation())) {
-                        rc.attack(catInfo.getLocation(), 2);
+                        rc.attack(catInfo.getLocation(), cheeseToUse);
                         attacked = true;
                         break;
                     }
 
                     if(rc.canAttack(catInfo.getLocation().translate(1, 0))) {
-                        rc.attack(catInfo.getLocation().translate(1, 0), 2);
+                        rc.attack(catInfo.getLocation().translate(1, 0), cheeseToUse);
                         attacked = true;
                         break;
                     }
 
                     if(rc.canAttack(catInfo.getLocation().translate(1, 1))) {
-                        rc.attack(catInfo.getLocation().translate(1, 1), 2);
+                        rc.attack(catInfo.getLocation().translate(1, 1), cheeseToUse);
                         attacked = true;
                         break;
                     }
 
                     if(rc.canAttack(catInfo.getLocation().translate(0, 1))) {
-                        rc.attack(catInfo.getLocation().translate(0, 1), 2);
+                        rc.attack(catInfo.getLocation().translate(0, 1), cheeseToUse);
                         attacked = true;
                         break;
                     }
@@ -166,26 +192,31 @@ public class CatKillerController {
                         if(attacked) {
                             break;
                         }
+                        // if(rc.canPlaceCatTrap(rc.getLocation())){
+                        //     rc.placeCatTrap(rc.getLocation());
+                        //     attacked = true;
+                        //     break;
+                        // }
                         if(rc.canAttack(catInfo.getLocation())) {
-                            rc.attack(catInfo.getLocation(), 2);
+                            rc.attack(catInfo.getLocation(), cheeseToUse);
                             attacked = true;
                             break;
                         }
 
                         if(rc.canAttack(catInfo.getLocation().translate(1, 0))) {
-                            rc.attack(catInfo.getLocation().translate(1, 0), 2);
+                            rc.attack(catInfo.getLocation().translate(1, 0), cheeseToUse);
                             attacked = true;
                             break;
                         }
 
                         if(rc.canAttack(catInfo.getLocation().translate(1, 1))) {
-                            rc.attack(catInfo.getLocation().translate(1, 1), 2);
+                            rc.attack(catInfo.getLocation().translate(1, 1), cheeseToUse);
                             attacked = true;
                             break;
                         }
 
                         if(rc.canAttack(catInfo.getLocation().translate(0, 1))) {
-                            rc.attack(catInfo.getLocation().translate(0, 1), 2);
+                            rc.attack(catInfo.getLocation().translate(0, 1), cheeseToUse);
                             attacked = true;
                             break;
                         }
@@ -199,7 +230,9 @@ public class CatKillerController {
             }
 
             rc.setIndicatorString("We, the unwilling, led by the unqualified, have done so much, with so little, for so long, that we now achieve the impossible with nothing.");
-
+            if(rc.getRoundNum()-spawnRound>150||rc.getHealth()<=40||!Cats.shouldKillCats()){
+                return;
+            }
             Clock.yield();
         }
     }
