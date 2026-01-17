@@ -171,7 +171,7 @@ public class BabyController {
                 Direction left = spawnExploreDir.rotateLeft();
                 Direction right = spawnExploreDir.rotateRight();
 
-                int jitter = random.nextInt(21) - 10; // [-10, +10]
+                int jitter = random.nextInt(51) - 25; // [-20, +20]
 
                 MapLocation jittered = baseTarget.translate(
                     (jitter > 0 ? left.dx : right.dx) * Math.abs(jitter),

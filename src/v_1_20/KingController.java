@@ -341,46 +341,39 @@ public class KingController {
         Direction.NORTHWEST
     };
 //code for directional king spawning/explorationdelegation
+    private static final double EXPLORATION_EXPONENT = 1.5;
+    private static final double[] directionDebt = new double[SECTORS.length];
+    private static double directionWeight(Direction d) {
+        int x = Globals.location.x;
+        int y = Globals.location.y;
+        int w = Globals.mapWidth;
+        int h = Globals.mapHeight;
+
+        int steps = Integer.MAX_VALUE;
+
+        if (d.dx > 0) steps = Math.min(steps, w - 1 - x);
+        else if (d.dx < 0) steps = Math.min(steps, x);
+
+        if (d.dy > 0) steps = Math.min(steps, h - 1 - y);
+        else if (d.dy < 0) steps = Math.min(steps, y);
+
+        return Math.pow(1.0 / Math.max(steps, 1), EXPLORATION_EXPONENT);
+    }
+
     private static Direction sampleExploreSector() {
-        double kx = (double) Globals.location.x / Globals.mapWidth;
-        double ky = (double) Globals.location.y / Globals.mapHeight;
+        int best = 0;
 
-        double[] weights = new double[SECTORS.length];
-        double total = 0;
-
-        for (int i = 0; i < SECTORS.length; i++) {
-            Direction d = SECTORS[i];
-
-            double wx;
-            if (d.dx > 0) {          
-                wx = 1 - kx;
-            } else if (d.dx < 0) {   
-                wx = kx;
-            } else {                
-                wx = 0.5;
+        for (int i = 1; i < SECTORS.length; i++) {
+            if (directionDebt[i] < directionDebt[best]) {
+                best = i;
             }
-
-            double wy;
-            if (d.dy > 0) {          
-                wy = 1 - ky;
-            } else if (d.dy < 0) {   
-                wy = ky;
-            } else {
-                wy = 0.5;
-            }
-
-            double w = wx + wy;
-            weights[i] = w;
-            total += w;
         }
 
-        double r = random.nextDouble() * total;
-        for (int i = 0; i < SECTORS.length; i++) {
-            r -= weights[i];
-            if (r <= 0) return SECTORS[i];
-        }
+        // Update debt
+        double w = directionWeight(SECTORS[best]);
+        directionDebt[best] += w;
 
-        return SECTORS[0];
+        return SECTORS[best];
     }
 //spawns baby rat in a designated direction to explore
     private static void spawnBaby() throws GameActionException {
