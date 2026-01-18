@@ -9,6 +9,7 @@ import battlecode.common.MapLocation;
 
 public class Pathfinding {
     public static boolean failed = false;
+    public static MapLocation lastLocation;
 
     private static MapLocation target;
     private static MapLocation closestGoal;
@@ -76,7 +77,11 @@ public class Pathfinding {
 
         Globals.rc.setIndicatorLine(Globals.location, target, 0, 255, 0);
 
-        // int startByteCode = Clock.getBytecodeNum();
+        if(target != lastLocation) {
+            backupMode = false;
+        }
+
+        lastLocation = target;
 
         if(backupMode) {
             backupModeTimer--;
@@ -175,9 +180,84 @@ public class Pathfinding {
             moveDirection = Bugnav.getNextMove(target);
         }
 
-        // int endBytcode = Clock.getBytecodeNum();
+        return moveDirection;
+    }
 
-        // Globals.rc.setIndicatorString("Pathfinding costed " + (endBytcode - startByteCode) + " " + closestGoal);
+    public static Direction getNextMoveBfs(MapLocation target) throws GameActionException {
+        Globals.rc.setIndicatorLine(Globals.location, target, 0, 255, 0);
+
+        Pathfinding.target = target;
+        closestGoal = null;
+        closestGoalDistance = 99999999;
+
+        queue = Constants.nullString4096.toCharArray();
+        queueHead = 0;
+        queueBase = 0;
+        data = Constants.nullString4096.toCharArray();
+
+        moveDirection = null;
+
+        complete = false;
+
+        addLocationToQueue(Globals.location, 0);
+
+        iterate(0);
+
+        iterate(1);
+        iterate(2);
+        iterate(3);
+        iterate(4);
+
+        iterate(5);
+        iterate(6);
+        iterate(7);
+        iterate(8);
+        iterate(9);
+        iterate(10);
+        iterate(11);
+        iterate(12);
+
+        iterate(13);
+        iterate(14);
+        iterate(15);
+        iterate(16);
+        iterate(17);
+        iterate(18);
+        iterate(19);
+        iterate(20);
+        iterate(21);
+        iterate(22);
+        iterate(23);
+        iterate(24);
+        
+        calculatePath();
+
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
+        calculatePath();
 
         return moveDirection;
     }

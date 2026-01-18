@@ -62,13 +62,14 @@ public class Communications {
             }
 
             int wordBit = wordIndex * WORD_LENGTH;
+            int wordWriteOffset = Math.max(0, bitIndex - wordBit);
 
-            int mask = (1 << Math.min((bitIndex + bitLength - wordBit), WORD_LENGTH)) - 1;
-            mask = mask << Math.max(0, bitIndex - wordBit);
+            int mask = (1 << Math.min((bitIndex + bitLength - wordBit - wordWriteOffset), WORD_LENGTH)) - 1;
+            mask = ~(mask << wordWriteOffset);
 
-            word &= ~mask;
+            word &= mask;
 
-            word |= ((value >>> Math.max(0, wordBit - bitIndex)) << Math.max(0, bitIndex - wordBit)) & WORD_MASK;
+            word |= ((value >>> Math.max(0, wordBit - bitIndex)) << wordWriteOffset) & WORD_MASK;
 
             Globals.rc.writeSharedArray(wordIndex, word);
         }
@@ -114,6 +115,20 @@ public class Communications {
         return new MapLocation(undiddleX(locationData), undiddleY(locationData));
     }
 
+    public static int generateCatSqueak(MapLocation catLocation){
+        int packedLocation = diddleXY(catLocation.x, catLocation.y);
+
+        int squeak = (4<<28) + packedLocation;
+
+        return squeak;
+    }
+
+    public static MapLocation decodeCatSqueak(int data) {
+        int locationData = data - ( 4 << 28 );
+
+        return new MapLocation(undiddleX(locationData), undiddleY(locationData));
+    }
+
     //mine indexes start at 0
     public static int addMine(MapLocation location) throws GameActionException {
         int x = location.x;
@@ -140,20 +155,8 @@ public class Communications {
         return new MapLocation(undiddleX(packed), undiddleY(packed));
     }
 
-    public static boolean isFoundMine(MapLocation location) throws GameActionException {
+    public static boolean foundMine(MapLocation location) throws GameActionException {
         return location.equals(getMine(0)) || location.equals(getMine(1)) || location.equals(getMine(2)) || location.equals(getMine(3)) || location.equals(getMine(4)) || location.equals(getMine(5)) || location.equals(getMine(6)) || location.equals(getMine(7));
-    }
-
-    public static boolean nearMine(MapLocation location, int index) throws GameActionException {
-        MapLocation mine = getMine(index);
-
-        if(mine == null) return false;
-
-        return Utils.limmyDistance(location, mine) <= 4;
-    }
-
-    public static boolean nearMine(MapLocation location) throws GameActionException {
-        return nearMine(location, 0) || nearMine(location, 1) || nearMine(location, 2) || nearMine(location, 3) || nearMine(location, 4) || nearMine(location, 5) || nearMine(location, 6) || nearMine(location, 7);
     }
 
     public static int getMineCount() throws GameActionException {
@@ -204,6 +207,38 @@ public class Communications {
 
     public static boolean getRushMode() throws GameActionException {
         return read(113, 1) > 0;
+    }
+      // bits 112 - 124
+    public static void setPanicKingLocation(MapLocation location) throws GameActionException {
+        write(112, 6, location.x);
+        write(118, 6, location.y);
+    }
+
+    public static MapLocation getPanicKingLocation() throws GameActionException {
+        return new MapLocation(read(112, 6), read(118, 6));
+    }
+
+    // bit 124
+    public static void setDefenseMode(boolean panic) throws GameActionException {
+        if(panic) {
+            write(124, 1, 1);
+        } else{
+            write(124, 1, 0);
+        }
+    }
+
+    public static boolean getDefenseMode() throws GameActionException {
+        return read(124, 1) > 0;
+    }
+
+    // bits 125 - 137
+    public static void setDefenseLocation(MapLocation location) throws GameActionException {
+        write(125, 6, location.x);
+        write(131, 6, location.y);
+    }
+
+    public static MapLocation getDefenseLocation() throws GameActionException {
+        return new MapLocation(read(125, 6), read(131, 6));
     }
 
 
@@ -429,5 +464,5 @@ public class Communications {
 
 
 
-    }
+    }  
 }
