@@ -210,7 +210,7 @@ public class Micro {
                 exhaustTimer = EXHAUSTION_TIME;
             }
 
-            if(closestEnemyDistance == 3 && rc.canPlaceRatTrap(rc.getLocation().add(rc.getDirection()))) {
+            if(Utils.limmyDistance(Globals.location, closestEnemyLocation) == 2 && rc.canPlaceRatTrap(rc.getLocation().add(rc.getDirection()))) {
                 rc.placeRatTrap(rc.getLocation().add(rc.getDirection()));
             }
         } else {
