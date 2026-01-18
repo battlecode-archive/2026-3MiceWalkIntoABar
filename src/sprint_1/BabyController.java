@@ -185,8 +185,48 @@ public class BabyController {
                 targetLocation = getLookForCheeseLocation();
             }
         } else if (newState.equals("fleeCat")) {
-            targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x,
-                    Globals.mapHeight - spawnLocation.y);
+            Cats.lookForCat();
+
+            if (Cats.lastSeenLocation != null) {
+                MapLocation base = Cats.lastSeenLocation;
+                Direction catDir = Cats.lastSeenDirection;
+                MapLocation me = Globals.location;
+
+                boolean inFront =
+                    base.directionTo(me) == catDir
+                    || base.translate(1, 0).directionTo(me) == catDir
+                    || base.translate(0, 1).directionTo(me) == catDir
+                    || base.translate(1, 1).directionTo(me) == catDir;
+
+                if (inFront) {
+                    Direction left = catDir.rotateLeft();
+                    Direction right = catDir.rotateRight();
+
+                    if (rc.canMove(left)) {
+                        targetLocation = me.add(left);
+                    } else if (rc.canMove(right)) {
+                        targetLocation = me.add(right);
+                    } else {
+                        targetLocation = me.add(catDir.opposite());
+                    }
+                }
+
+            }
+
+
+
+
+            senseEnvironment();
+
+            if (rc.isMovementReady()) {
+                Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+
+                moveSmartFleeing(direction);
+            }
+
+            Cats.lookForCat();
+
+            
 
             fleeingCatTimer = 5;
         }
@@ -639,15 +679,36 @@ public class BabyController {
             } else if (state.equals("fleeCat")) {
                 Cats.lookForCat();
 
-                if(Cats.lastSeenLocation != null) {
-                    rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 255, 0, 0);
+                if (Cats.lastSeenLocation != null) {
+                   MapLocation base = Cats.lastSeenLocation;
+                    Direction catDir = Cats.lastSeenDirection;
+                    MapLocation me = Globals.location;
 
-                    targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate((Globals.location.x - Cats.lastSeenLocation.x) * 10, (Globals.location.y - Cats.lastSeenLocation.y) * 10));
+                    boolean inFront =
+                        base.directionTo(me) == catDir
+                        || base.translate(1, 0).directionTo(me) == catDir
+                        || base.translate(0, 1).directionTo(me) == catDir
+                        || base.translate(1, 1).directionTo(me) == catDir;
+
+                    if (inFront) {
+                        Direction left = catDir.rotateLeft();
+                        Direction right = catDir.rotateRight();
+
+                        if (rc.canMove(left)) {
+                            targetLocation = me.add(left);
+                        } else if (rc.canMove(right)) {
+                            targetLocation = me.add(right);
+                        } else {
+                            targetLocation = me.add(catDir.opposite());
+                        }
+                    }
+
                 }
 
-                if (fleeingCatTimer <= 0) {
+                if (fleeingCatTimer <= 0 || rc.getLocation().equals(targetLocation)) {
                     goToState(previousState);
                 }
+
 
                 senseEnvironment();
 

@@ -143,31 +143,29 @@ public class CatKillerController {
                             targetLocation=Cats.lastSeenLocation.translate(1, 1).add(behind);
                             break;
                     }
-                    System.out.println("Cat Direction: "+Cats.lastSeenDirection+" Direction from cat to me: "+Cats.lastSeenLocation.directionTo(Globals.location));
                     Direction catDir = Cats.lastSeenDirection;
-                    MapLocation me = Globals.location;
                     MapLocation base = Cats.lastSeenLocation;
 
                     boolean inFront =
-                        base.directionTo(me) == catDir
-                        || base.translate(1, 0).directionTo(me) == catDir
-                        || base.translate(0, 1).directionTo(me) == catDir
-                        || base.translate(1, 1).directionTo(me) == catDir;
+                        base.directionTo(Globals.location) == catDir
+                        || base.translate(1, 0).directionTo(Globals.location) == catDir
+                        || base.translate(0, 1).directionTo(Globals.location) == catDir
+                        || base.translate(1, 1).directionTo(Globals.location) == catDir;
 
                     int minDist =
                         Math.min(
                             Math.min(
-                                Utils.limmyDistance(me, base),
-                                Utils.limmyDistance(me, base.translate(1, 0))
+                                Utils.limmyDistance(Globals.location, base),
+                                Utils.limmyDistance(Globals.location, base.translate(1, 0))
                             ),
                             Math.min(
-                                Utils.limmyDistance(me, base.translate(0, 1)),
-                                Utils.limmyDistance(me, base.translate(1, 1))
+                                Utils.limmyDistance(Globals.location, base.translate(0, 1)),
+                                Utils.limmyDistance(Globals.location, base.translate(1, 1))
                             )
                         );
 
                     if (inFront && minDist <= 2) {
-                        targetLocation = me.add(catDir);
+                        targetLocation = Globals.location.add(catDir);
                         shouldCatTrap = true;
                     }
 
