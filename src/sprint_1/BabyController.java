@@ -541,11 +541,7 @@ public class BabyController {
                     moveSmart(direction);
                 }
             } else if (Micro.inMicro()) {
-                if(rc.getRawCheese() > 20) {
-                    Micro.runDefensiveMicro(enemyInfos);
-                } else {
-                    Micro.runMicro(enemyInfos);
-                }
+                Micro.runMicro(enemyInfos);
             } else if (state.equals("locateCheese")) {
                 senseEnvironment();
 
