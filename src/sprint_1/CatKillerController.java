@@ -82,6 +82,17 @@ public class CatKillerController {
             }
         }
     }
+    public static void moveTrap(Direction direction) throws GameActionException {
+        if (direction != null) {
+            
+
+            if (rc.canMove(direction)) {
+                rc.move(direction);
+            } else {
+                Map.update(Globals.location.add(direction), false);
+            }
+        }
+    }
 
     public static void run(RobotController rc) throws GameActionException {
         CatKillerController.rc = rc;
@@ -96,7 +107,7 @@ public class CatKillerController {
             Map.tick();
             boolean panicMode = Communications.getPanicMode();
             MapLocation kingLocation = Communications.getKingLocation();
-
+            boolean shouldCatTrap = false;
             if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                 senseEnvironment();
 
@@ -132,6 +143,34 @@ public class CatKillerController {
                             targetLocation=Cats.lastSeenLocation.translate(1, 1).add(behind);
                             break;
                     }
+                    System.out.println("Cat Direction: "+Cats.lastSeenDirection+" Direction from cat to me: "+Cats.lastSeenLocation.directionTo(Globals.location));
+                    Direction catDir = Cats.lastSeenDirection;
+                    MapLocation me = Globals.location;
+                    MapLocation base = Cats.lastSeenLocation;
+
+                    boolean inFront =
+                        base.directionTo(me) == catDir
+                        || base.translate(1, 0).directionTo(me) == catDir
+                        || base.translate(0, 1).directionTo(me) == catDir
+                        || base.translate(1, 1).directionTo(me) == catDir;
+
+                    int minDist =
+                        Math.min(
+                            Math.min(
+                                Utils.limmyDistance(me, base),
+                                Utils.limmyDistance(me, base.translate(1, 0))
+                            ),
+                            Math.min(
+                                Utils.limmyDistance(me, base.translate(0, 1)),
+                                Utils.limmyDistance(me, base.translate(1, 1))
+                            )
+                        );
+
+                    if (inFront && minDist <= 2) {
+                        targetLocation = me.add(catDir);
+                        shouldCatTrap = true;
+                    }
+
                     
                 }else{
                     return;
@@ -140,7 +179,7 @@ public class CatKillerController {
                 RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
                 int cheeseToUse = rc.getGlobalCheese()>400||rc.getRawCheese()>2?2:0;
                 for(RobotInfo catInfo: catInfos) {
-                    if(attacked) {
+                    if(attacked || shouldCatTrap) {
                         break;
                     }
                     // System.out.println("Trying to place trap at"+rc.getLocation().translate(1, 0)+" can do it: "+rc.canPlaceCatTrap(rc.getLocation().translate(1,0)));
@@ -180,8 +219,19 @@ public class CatKillerController {
                     if (Pathfinding.failed) {
                         targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
                     }
+                    if(!shouldCatTrap){
+                        moveDumb(direction);
+                    }else{
+                        moveTrap(direction);
+                    }
+                    
+                    if(shouldCatTrap&&!attacked){
+                        if(rc.canPlaceCatTrap(Globals.location)){
+                            rc.placeCatTrap(Globals.location);
+                            attacked=true;
+                        }
+                    }
 
-                    moveDumb(direction);   
                 }
 
                 Globals.update();

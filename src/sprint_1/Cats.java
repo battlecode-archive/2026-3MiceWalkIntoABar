@@ -43,6 +43,7 @@ public class Cats {
         canHearSqueak();
         if(cats.length > 0) {
             Globals.rc.squeak(Communications.generateCatSqueak(cats[0].getLocation()));
+            lastSeenDirection = cats[0].getDirection();
             seeCat(cats[0].getLocation(), cats[0].getID());
         }
         
