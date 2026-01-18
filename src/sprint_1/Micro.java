@@ -168,6 +168,10 @@ public class Micro {
         Direction facing = rc.getDirection();
 
         if (carryingUnit != null && rc.isActionReady()) {
+            if(closestEnemyLocation!= null&& rc.canTurn(Globals.location.directionTo(closestEnemyLocation))) {
+                // System.out.println("turnnig to enemy");
+                rc.turn(Globals.location.directionTo(closestEnemyLocation));
+            }
             if(rc.canThrowRat()) {
                 rc.throwRat();
 
