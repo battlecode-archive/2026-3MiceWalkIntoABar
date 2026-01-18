@@ -11,6 +11,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
+import battlecode.common.UnitType;
 
 public class BabyController {
     public static final int TRAP_MIN_CHEESE = 800; // min cheese to be able to place trap
@@ -427,36 +428,13 @@ public class BabyController {
         for (int i = 0; i < mapInfos.length; i++) {
             if (mapInfos[i].hasCheeseMine() && (cheeseMineLocation == null || !Communications.foundMine(mapInfos[i].getMapLocation()))) {
                 cheeseMineLocation = mapInfos[i].getMapLocation();
-
+                Communications.MeshComms.addSqueak(Squeaks.TYPE_MINE, Squeaks.TYPE_MINE, 4,Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y) , Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y));
                 // rc.setTimelineMarker("Discovered cheese mine! " + cheeseMineLocation, 0, 255, 0);
 
                 break;
             }
         }
-        Message[] squeaks = rc.readSqueaks(-1);
-        int lastBytes = -1;
         
-
-        for (int i = 0; i < squeaks.length; i++) {
-            int message = squeaks[i].getBytes();
-            
-
-            if (message == lastBytes)
-                continue;
-
-            lastBytes = message;
-            
-
-            if((message >> 28) == 1) { //is mine squeak
-                MapLocation location = Communications.readMineSqueak(message);
-
-                if (!Communications.foundMine(location)&&cheeseMineLocation == null) {
-                    cheeseMineLocation = location;
-
-                    // rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
-                }
-            }
-        }
 
     }
 
@@ -498,6 +476,7 @@ public class BabyController {
         enterState(state);
 
         while (true) {
+            
             if(rc.getRoundNum() >= 1950 && rc.getGlobalCheese() > 200) {
                 if(rc.canBecomeRatKing()) rc.becomeRatKing();
             }
@@ -513,22 +492,22 @@ public class BabyController {
             Globals.update();
             Cats.tick();
             Map.tick();
-
+            Communications.MeshComms.parseSqueaks();
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 
-            boolean microSqueak = false;
-            MapLocation microSqueakSourceLocation = null;
-            MapLocation microSqueakTargetLocation = null;
+            boolean microSqueak = Communications.MeshComms.microSqueakHeard;
+            MapLocation microSqueakSourceLocation = Communications.MeshComms.microSqueakSourceLocation;
+            MapLocation microSqueakTargetLocation = Communications.MeshComms.microSqueakTargetLocation;
 
-            for (Message message : Globals.squeaks) {
-                int data = message.getBytes();
+            // for (Message message : Globals.squeaks) {
+            //     int data = message.getBytes();
 
-                if(data >> 28 == 3) { // is micro squeak
-                    microSqueak = true;
-                    microSqueakSourceLocation = message.getSource();
-                    microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
-                }
-            }
+            //     if(data >> 28 == 3) { // is micro squeak
+            //         microSqueak = true;
+            //         microSqueakSourceLocation = message.getSource();
+            //         microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
+            //     }
+            // }
 
             if ((enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0) {
                 if(enemyInfos.length > 0) rc.setIndicatorLine(Globals.location, enemyInfos[0].getLocation(), 255, 84, 195);
@@ -537,6 +516,14 @@ public class BabyController {
                     rc.setIndicatorLine(Globals.location, microSqueakSourceLocation, 255, 84, 195);
                     rc.setIndicatorLine(Globals.location, microSqueakTargetLocation, 255 / 2, 84 / 2, 195 / 2);
                 }
+                for(RobotInfo enemyInfo: enemyInfos) {
+                        if(enemyInfo.getType() == UnitType.RAT_KING) {
+
+                            Communications.MeshComms.addSqueak(Squeaks.TYPE_MICRO, Squeaks.TYPE_ENEMY_KING, 5,Communications.diddleXY(enemyInfo.getLocation().x, enemyInfo.getLocation().y) , Communications.diddleXY(enemyInfo.getLocation().x, enemyInfo.getLocation().y));
+                            // System.out.println("FOUND ENEMY KING, ENTERING MICRO");
+                            break;
+                        }
+                    }
                 
                 Micro.enterMicro();
             }
@@ -627,8 +614,7 @@ public class BabyController {
             } else if (state.equals("returnCheese")) {
                 MapLocation ratKingLocation = Communications.getKingLocation();
                 if(cheeseMineLocation != null){
-                    int squeak = Communications.generateMineSqueak(cheeseMineLocation);
-                    rc.squeak(squeak);
+                    Communications.MeshComms.addSqueak(Squeaks.TYPE_MINE, Squeaks.TYPE_MINE, 4,Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y) , Communications.diddleXY(cheeseMineLocation.x, cheeseMineLocation.y));
                 }
 
                 if (rc.getRawCheese() == 0 && cheeseMineLocation != null) {
@@ -699,7 +685,7 @@ public class BabyController {
             } else {
                 rc.setIndicatorString(state);
             }
-
+            Communications.MeshComms.executeSqueak();
             Clock.yield();
         }
     }

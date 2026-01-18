@@ -270,6 +270,10 @@ public class Communications {
         public static MapLocation enemyKingLocation;
         public static int enemyKingLastSeenTTL=0;
 
+
+        public static int  numTimesCatSpotted=0;
+        public static boolean miceRallyCatAttack = false;
+
         public static boolean foundMine(MapLocation location)  {
             return location.equals(mine0) || location.equals(mine1) || location.equals(mine2) || location.equals(mine3) || location.equals(mine4) || location.equals(mine5) || location.equals(mine6) || location.equals(mine7);
         }
@@ -332,6 +336,11 @@ public class Communications {
                 case Squeaks.TYPE_ENEMY_KING:
                     enemyKingLocation = decodePayloadLocation(payload);
                     enemyKingLastSeenTTL=6;
+                case Squeaks.TYPE_CAT_SPOTTED:
+                    numTimesCatSpotted++;
+                    if(numTimesCatSpotted>=5){
+                        miceRallyCatAttack=true;
+                    }
                     // System.out.println("Found King at "+enemyKingLocation);
                 // Add more cases as needed
             }
@@ -345,6 +354,8 @@ public class Communications {
             microSqueakHeard = false;
             microSqueakSourceLocation = null;
             microSqueakTargetLocation = null;
+            numTimesCatSpotted=0;
+            miceRallyCatAttack = false;
             int limit = Math.max(0,squeaks.length- 10);
             for (int i = squeaks.length-1; i >= limit; i--) {
                     int message = squeaks[i].getBytes();

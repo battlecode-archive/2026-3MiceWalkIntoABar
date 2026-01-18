@@ -102,6 +102,6 @@ public class Cats {
     }
 
     public static boolean shouldKillCats() {
-        return (Globals.rc.getRoundNum() >= 1800 || (Globals.rc.isCooperation()&& Globals.rc.getRoundNum() >= 400 && Globals.rc.getGlobalCheese() > 800));
+        return Communications.MeshComms.miceRallyCatAttack||(Globals.rc.getRoundNum() >= 1800 || (Globals.rc.isCooperation()&& Globals.rc.getRoundNum() >= 400 && Globals.rc.getGlobalCheese() > 800));
     }
 }

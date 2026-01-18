@@ -314,13 +314,11 @@ public class KingController {
             lastBytes = message;
             lastSqueakSource = sourceId;
 
-            if((message >> 28) == 1) { //is mine squeak
-                MapLocation location = Communications.readMineSqueak(message);
-
-                if (!Communications.foundMine(location)) {
-                    Communications.addMine(location);
-
-                    rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
+            if(Squeaks.getTypeA(message)==Squeaks.TYPE_MINE){
+                MapLocation mineLocation = Communications.MeshComms.decodePayloadLocation(Squeaks.getPayloadA(message));
+                if (!Communications.foundMine(mineLocation)) {
+                    Communications.addMine(mineLocation);
+                    rc.setTimelineMarker("Located Mine MESH " + mineLocation, 0, 0, 255);
                 }
             }
         }
