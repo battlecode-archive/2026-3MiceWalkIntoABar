@@ -126,7 +126,7 @@ public class CatKillerController {
                 Cats.lookForCat();
 
                 if(Cats.lastSeenLocation != null) {
-                    rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 255, 0, 0);
+                    // rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 255, 0, 0);
                     int r= random.nextInt(4);
                     Direction behind=Cats.lastSeenDirection.opposite();
                     switch(r){

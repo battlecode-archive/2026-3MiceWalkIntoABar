@@ -5,6 +5,7 @@ import java.util.Random;
 import battlecode.common.Clock;
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
+import battlecode.common.GameConstants;
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
@@ -472,6 +473,31 @@ public class BabyController {
                 break;
             }
         }
+        Message[] squeaks = rc.readSqueaks(-1);
+        int lastBytes = -1;
+        
+
+        for (int i = 0; i < squeaks.length; i++) {
+            int message = squeaks[i].getBytes();
+            
+
+            if (message == lastBytes)
+                continue;
+
+            lastBytes = message;
+            
+
+            if((message >> 28) == 1) { //is mine squeak
+                MapLocation location = Communications.readMineSqueak(message);
+
+                if (!Communications.foundMine(location)&&cheeseMineLocation == null) {
+                    cheeseMineLocation = location;
+
+                    // rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
+                }
+            }
+        }
+
     }
 
     private static void fleeCat() throws GameActionException {
@@ -516,7 +542,7 @@ public class BabyController {
                 if(rc.canBecomeRatKing()) rc.becomeRatKing();
             }
 
-            //if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
+            //if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) { 
             //    CatKillerController.run(rc);
            //}
 
@@ -640,8 +666,12 @@ public class BabyController {
                 fleeCat();
             } else if (state.equals("returnCheese")) {
                 MapLocation ratKingLocation = Communications.getKingLocation();
+                if(cheeseMineLocation != null){
+                    int squeak = Communications.generateMineSqueak(cheeseMineLocation);
+                    rc.squeak(squeak);
+                }
 
-                if (rc.getRawCheese() == 0) {
+                if (rc.getRawCheese() == 0 && cheeseMineLocation != null) {
                     goToState("locateCheese");
                 } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
                     if(rc.canTurn()) rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
@@ -649,9 +679,9 @@ public class BabyController {
                     tryTransferCheese(ratKingLocation);
 
                     if(cheeseMineLocation != null) {
-                        int squeak = Communications.generateMineSqueak(cheeseMineLocation);
+                        // squeak = Communications.generateMineSqueak(cheeseMineLocation);
 
-                        rc.squeak(squeak);
+                        // rc.squeak(squeak);
 
                         cheeseMineLocation = null;
                     }
