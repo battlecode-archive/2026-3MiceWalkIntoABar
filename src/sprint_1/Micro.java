@@ -595,32 +595,43 @@ public class Micro {
             moveDirection = Direction.NORTHEAST;
         }
 
-        if (moveDirection != Direction.CENTER) {
-            if (rc.canTurn() && rc.canMove(moveDirection)) {
-                MapLocation targetSquare = Globals.location.add(moveDirection);
+        if (rc.canMove(moveDirection)) rc.move(moveDirection);
 
-                Direction turnForBetterMicro = null;
+        Globals.update();
 
-                for (RobotInfo info : enemyInfos) {
-                    MapLocation enemyLocation = info.getLocation();
+        RobotInfo closestEnemy = null;
+        int closestEnemyDistance = 0;
 
-                    if (enemyLocation.isAdjacentTo(targetSquare)) {
-                        turnForBetterMicro = Utils.getDirectionTo(targetSquare, enemyLocation);
+        for (RobotInfo info : enemyInfos) {
+            MapLocation enemyLocation = info.getLocation();
+            int enemyDistance = Globals.location.distanceSquaredTo(enemyLocation);
 
-                        break;
-                    }
-                }
+            if (closestEnemy == null || enemyDistance < closestEnemyDistance) {
+                closestEnemy = info;
+                closestEnemyDistance = enemyDistance;
+            }
+        }
 
-                if (turnForBetterMicro != null) {
-                    rc.turn(turnForBetterMicro);
+        if (closestEnemy != null) {
+            MapLocation closestEnemyLocation = closestEnemy.getLocation();
+            Direction closestEnemyDirection = Utils.getDirectionTo(Globals.location, closestEnemyLocation);
+
+            MapLocation inFrontOfClosestEnemyLocation = closestEnemyLocation.add(closestEnemy.getDirection());
+            MapLocation towardsEnemyLocation = Globals.location.add(closestEnemyDirection).add(closestEnemyDirection);
+            MapLocation rightEnemyLocation = Globals.location.add(closestEnemyDirection.rotateRight()).add(closestEnemyDirection.rotateRight());
+            MapLocation leftEnemyLocation = Globals.location.add(closestEnemyDirection.rotateLeft()).add(closestEnemyDirection.rotateLeft());
+
+            if (closestEnemy.getType() != UnitType.RAT_KING) {
+                if (rc.canPlaceRatTrap(inFrontOfClosestEnemyLocation)) {
+                    rc.placeRatTrap(inFrontOfClosestEnemyLocation);
+                } else if (rc.canPlaceRatTrap(towardsEnemyLocation)) {
+                    rc.placeRatTrap(towardsEnemyLocation);
+                } else if (rc.canPlaceRatTrap(rightEnemyLocation)) {
+                    rc.placeRatTrap(rightEnemyLocation);
+                } else if (rc.canPlaceRatTrap(leftEnemyLocation)) {
+                    rc.placeRatTrap(leftEnemyLocation);
                 }
             }
-
-            if (rc.canTurn())
-                rc.turn(moveDirection);
-
-            if (rc.canMove(moveDirection))
-                rc.move(moveDirection);
         }
 
         Globals.update();
