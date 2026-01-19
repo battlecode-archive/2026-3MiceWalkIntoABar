@@ -83,7 +83,7 @@ public class CatKillerController {
     }
 
     public static void run(RobotController rc) throws GameActionException {
-        random.setSeed(Seed.getSeed(rc));
+        Seed.setSeed(random);
 
         CatKillerController.rc = rc;
 

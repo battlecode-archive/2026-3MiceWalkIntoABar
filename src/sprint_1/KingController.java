@@ -262,7 +262,7 @@ public class KingController {
     }
 
     public static void run(RobotController rc) throws GameActionException {
-        random.setSeed(Seed.getSeed(rc));
+        Seed.setSeed(random);
 
         KingController.rc = rc;
 

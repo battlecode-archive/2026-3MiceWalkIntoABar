@@ -472,7 +472,7 @@ public class BabyController {
     }
 
     public static void run(RobotController rc) throws GameActionException {
-        random.setSeed(Seed.getSeed(rc));
+        Seed.setSeed(random);
 
         BabyController.rc = rc;
 
