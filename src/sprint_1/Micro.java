@@ -196,7 +196,7 @@ public class Micro {
         }
 
         if (closestEnemy != null) {
-            RobotPlayer.BabyController.pickupClosestCheese();
+            BabyController.pickupClosestCheese();
 
             if (rc.canCarryRat(closestEnemyLocation)) {
                 rc.carryRat(closestEnemyLocation);
@@ -455,7 +455,7 @@ public class Micro {
                     Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
                     MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
 
-                    RobotPlayer.BabyController.pickupClosestCheese();
+                    BabyController.pickupClosestCheese();
 
                     if (rc.canCarryRat(enemyLocation)) {
                         rc.carryRat(enemyLocation);
