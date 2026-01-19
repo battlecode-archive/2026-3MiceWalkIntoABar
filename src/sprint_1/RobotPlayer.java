@@ -21,12 +21,6 @@ public class RobotPlayer {
         if (rc.getType() == UnitType.RAT_KING) {
             KingController.run(rc);
         } else {
-            boolean panicMode = Communications.getPanicMode();
-
-            if(panicMode) {
-                PanicController.run(rc);
-            }
-
             int type = Communications.getRatSpawnType();
 
             if (type == 1) {
@@ -34,14 +28,6 @@ public class RobotPlayer {
             } else {
                 BabyController.run(rc);
             }
-        }
-    }
-
-    public class PanicController {
-        public static void run(RobotController rc) throws GameActionException {
-            Clock.yield();
-            Clock.yield();
-            Clock.yield();
         }
     }
 }
