@@ -473,6 +473,8 @@ public class BabyController {
     }
 
     public static void run(RobotController rc) throws GameActionException {
+        random.setSeed(rc.getID());
+
         BabyController.rc = rc;
 
         spawnLocation = Globals.location;

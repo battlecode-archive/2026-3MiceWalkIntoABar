@@ -263,6 +263,8 @@ public class KingController {
     }
 
     public static void run(RobotController rc) throws GameActionException {
+        random.setSeed(rc.getID());
+        
         KingController.rc = rc;
 
         Micro.init(rc);

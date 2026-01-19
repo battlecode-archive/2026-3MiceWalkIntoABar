@@ -84,6 +84,8 @@ public class CatKillerController {
     }
 
     public static void run(RobotController rc) throws GameActionException {
+        random.setSeed(rc.getID());
+        
         CatKillerController.rc = rc;
 
         spawnLocation = Globals.location;

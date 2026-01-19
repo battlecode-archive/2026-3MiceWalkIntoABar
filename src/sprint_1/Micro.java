@@ -204,16 +204,14 @@ public class Micro {
                 exhaustTimer = EXHAUSTION_TIME;
             }
 
-            if (rc.canThrowRat()) {
-                rc.throwRat();
-
-                exhaustTimer = EXHAUSTION_TIME;
-            }
-
             if (rc.canAttack(closestEnemyLocation)) {
                 rc.attack(closestEnemyLocation, rc.getRawCheese());
 
                 exhaustTimer = EXHAUSTION_TIME;
+            }
+
+            if(Utils.limmyDistance(Globals.location, closestEnemyLocation) == 2 && rc.canPlaceRatTrap(rc.getLocation().add(rc.getDirection()))) {
+                rc.placeRatTrap(rc.getLocation().add(rc.getDirection()));
             }
         } else {
             for(int x = -1; x <= 1; x++) {
@@ -244,12 +242,14 @@ public class Micro {
         if(cellHeuristics == null) {
             rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer);
         } else {
-            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9]);
+            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[8]);
         }
     }
 
     private static void updateMicroAt(int dx, int dy) throws GameActionException {
         int access = (dy + 1) * 3 + (dx + 1);
+
+        if(rc.getID() == 10128 && rc.getRoundNum() == 21) System.out.println("Updating " + access + " " + dx + " " + dy);
 
         cellHeuristics[access] = (char) 200;
 
@@ -277,26 +277,32 @@ public class Micro {
                 cellHeuristics[access] += 30;
             }
 
-            if(location.isAdjacentTo(enemyLocation) && (location.equals(enemyLocation.add(enemyFacing)) || location.equals(enemyLocation.add(enemyFacing.rotateLeft())) || location.equals(enemyLocation.add(enemyFacing.rotateRight()))) && ((dx != 0 && dy == 0) || (dx == 0 && dy != 0))) {
+            if(location.isAdjacentTo(enemyLocation) && (location.equals(enemyLocation.add(enemyFacing)) || location.equals(enemyLocation.add(enemyFacing.rotateLeft())) || location.equals(enemyLocation.add(enemyFacing.rotateRight()))) && (location.x != enemyLocation.x && location.y != enemyLocation.y)) {
                 cellHeuristics[access] += 10;
             }
 
+            if(rc.getID() == 10128 && rc.getRoundNum() == 21) System.out.println(distance + " " + location + " " + enemyLocation + " " + info.type + " " + enemyInfos.length);
+
             if(distance == 2 && info.type == UnitType.BABY_RAT) {
-                cellHeuristics[access] -= 15;
+                cellHeuristics[access] -= 30;
             }
 
             // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
         }
 
+        if(rc.getID() == 10128 && rc.getRoundNum() == 21) System.out.println((int)cellHeuristics[access]);
+
         for (RobotInfo info : allyInfos) {
             cellHeuristics[access] += -Utils.limmyDistance(location, info.getLocation()) * 2;
 
-            if(info.getLocation().isAdjacentTo(location)) {
-                cellHeuristics[access] -= 15;
-            }
+            // if(info.getLocation().isAdjacentTo(location)) {
+            //     cellHeuristics[access] -= 15;
+            // }
 
             // rc.setIndicatorLine(Globals.location, info.location, 50, 50, 50);
         }
+
+        if(rc.getID() == 10128 && rc.getRoundNum() == 21) System.out.println((int)cellHeuristics[access]);
 
         for (Message message : Globals.squeaks) {
             int data = message.getBytes();
@@ -313,10 +319,14 @@ public class Micro {
             }
         }
 
+        if(rc.getID() == 10128 && rc.getRoundNum() == 21) System.out.println((int)cellHeuristics[access]);
+
         MapLocation ratKingLocation = Communications.getKingLocation();
         Direction awayFromKing = Utils.flip(Utils.getDirectionTo(Globals.location, ratKingLocation));
         cellHeuristics[access] -= Math.min(Math.sqrt(location.distanceSquaredTo(Globals.location.add(awayFromKing))), 10);
         cellHeuristics[access] -= Math.min(Utils.limmyDistance(location, Globals.location.add(awayFromKing)), 10);
+
+        if(rc.getID() == 10128 && rc.getRoundNum() == 21) System.out.println((int)cellHeuristics[access]);
 
         if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && rc.senseRobotAtLocation(location) != null)
             cellHeuristics[access] += -30;
@@ -324,6 +334,8 @@ public class Micro {
             cellHeuristics[access] = (char) 0;
         if (!rc.onTheMap(location))
             cellHeuristics[access] = (char) 0;
+
+        if(rc.getID() == 10128 && rc.getRoundNum() == 21) System.out.println((int)cellHeuristics[access]);
     }
 
     public static void runDefensiveMicro(RobotInfo[] enemyInfos) throws GameActionException {
