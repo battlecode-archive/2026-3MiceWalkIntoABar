@@ -255,6 +255,38 @@ public class KingController {
             }
         }
     }
+    
+    public static void pickupCheese() throws GameActionException {
+        MapLocation base = Globals.location;
+        MapLocation m;
+
+        m = base.translate(-1, -1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(0, -1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(1, -1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(-1, 0);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base;
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(1, 0);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(-1, 1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(0, 1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(1, 1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+    }
 
     public static boolean shouldMakeCatKillers() {
         if(Globals.rc.getRoundNum() >= 1800 && Globals.rc.getGlobalCheese() > 400) return true;
@@ -275,6 +307,8 @@ public class KingController {
 
         while (true) {
             Globals.update();
+            
+            pickupCheese();
 
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
             RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
