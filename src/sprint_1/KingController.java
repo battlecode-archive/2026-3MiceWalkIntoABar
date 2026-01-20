@@ -11,8 +11,6 @@ import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
-import battlecode.common.Team;
-import battlecode.common.UnitType;
 
 public class KingController {
     private static Random random = new Random();
@@ -146,69 +144,44 @@ public class KingController {
         }
     }
 
-    private static void tryPlaceDirt(MapLocation location) throws GameActionException {
-        if (Globals.rc.canPlaceDirt(location)) {
-            Globals.rc.placeDirt(location);
+    private static void placeBlockingDirt(MapLocation blockLocation) throws GameActionException {
+        MapLocation bestBlockLocation = null;
+        int bestBlockDistance = 0;
+
+        for(int i = 0; i < 16; i++) {
+            int access = i;
+
+            if(access >= 6) access += 3;
+            if(access >= 11) access += 3;
+            if(access >= 16) access += 3;
+
+            int x = access % 5 - 2;
+            int y = access / 5 - 2;
+
+            MapLocation location = Globals.location.translate(x, y);
+
+            if(!rc.onTheMap(location)) continue;
+            if(!rc.sensePassability(location)) continue;
+            if(rc.senseRobotAtLocation(location) != null) continue;
+
+            int blockDistance = location.distanceSquaredTo(blockLocation);
+
+            if(bestBlockLocation == null || blockDistance < bestBlockDistance) {
+                bestBlockLocation = location;
+                bestBlockDistance = blockDistance;
+            }
+
+            rc.setIndicatorDot(location, 200, 200, 200);
         }
-    }
 
-    private static void tryPlaceDirtOptimized(Direction direction) throws GameActionException {
-        switch(direction) {
-            case Direction.NORTH:
-                tryPlaceDirt(Globals.location.translate(0, 2));
-                tryPlaceDirt(Globals.location.translate(-1, 2));
-                tryPlaceDirt(Globals.location.translate(1, 2));
-                
-                break;
+        if(bestBlockLocation != null) {
+            rc.setIndicatorDot(bestBlockLocation, 0, 200, 0);
 
-            case Direction.NORTHEAST:
-                tryPlaceDirt(Globals.location.translate(2, 2));
-                tryPlaceDirt(Globals.location.translate(1, 2));
-                tryPlaceDirt(Globals.location.translate(2, 1));
-                
-                break;
+            int blockDistance = bestBlockLocation.distanceSquaredTo(blockLocation);
 
-            case Direction.EAST:
-                tryPlaceDirt(Globals.location.translate(2, 0));
-                tryPlaceDirt(Globals.location.translate(2, 1));
-                tryPlaceDirt(Globals.location.translate(2, -1));
-                
-                break;
-
-            case Direction.SOUTHEAST:
-                tryPlaceDirt(Globals.location.translate(2, -2));
-                tryPlaceDirt(Globals.location.translate(2, -1));
-                tryPlaceDirt(Globals.location.translate(1, -2));
-                
-                break;
-
-            case Direction.SOUTH:
-                tryPlaceDirt(Globals.location.translate(0, -2));
-                tryPlaceDirt(Globals.location.translate(-1, -2));
-                tryPlaceDirt(Globals.location.translate(1, -2));
-                
-                break;
-
-            case Direction.SOUTHWEST:
-                tryPlaceDirt(Globals.location.translate(-2, -2));
-                tryPlaceDirt(Globals.location.translate(-2, -1));
-                tryPlaceDirt(Globals.location.translate(-1, -2));
-                
-                break;
-
-            case Direction.WEST:
-                tryPlaceDirt(Globals.location.translate(-2, 0));
-                tryPlaceDirt(Globals.location.translate(-2, 1));
-                tryPlaceDirt(Globals.location.translate(-2, -1));
-                
-                break;
-
-            case Direction.NORTHWEST:
-                tryPlaceDirt(Globals.location.translate(-2, 2));
-                tryPlaceDirt(Globals.location.translate(-2, 1));
-                tryPlaceDirt(Globals.location.translate(-1, 2));
-                
-                break;
+            if(blockDistance <= Globals.location.distanceSquaredTo(blockLocation) && rc.canPlaceDirt(bestBlockLocation)) {
+                rc.placeDirt(bestBlockLocation);
+            }
         }
     }
 
@@ -271,16 +244,16 @@ public class KingController {
 
         spawnLocation = Globals.location;
 
-        int count = 0;
-
         while (true) {
             Globals.update();
 
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
-            RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+            
+            Globals.senseCats();
+
             boolean microSqueak = false;
 
-            if(catInfos.length > 0 && Utils.manhatanDistance(Globals.location, catInfos[0].getLocation()) <= 3) {
+            if(Globals.catInfos.length > 0 && Utils.manhatanDistance(Globals.location, Globals.catInfos[0].getLocation()) <= 3) {
                 panicMode = true;
             } else {
                 panicMode = false;
@@ -288,7 +261,7 @@ public class KingController {
             
             Communications.setPanicMode(panicMode);
 
-            if (enemyInfos.length > 0 || catInfos.length > 0 || microSqueak) {
+            if (enemyInfos.length > 0 || Globals.catInfos.length > 0 || microSqueak) {
                 Micro.enterMicro();
             }
 
@@ -320,7 +293,7 @@ public class KingController {
             }
 
             if (Micro.inMicro()) {
-                Micro.runKingMicro(enemyInfos, catInfos);
+                Micro.runKingMicro(enemyInfos, Globals.catInfos);
             } else {
                 senseEnvironment();
 
@@ -366,10 +339,47 @@ public class KingController {
 
             Communications.setKingLocation(Globals.location);
 
-            if(catInfos.length > 0) {
-                Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
+            if(Globals.catInfos.length > 0) {
+                MapLocation closestCatLocation = null;
+                int closestCatDistance = 0;
 
-                tryPlaceDirtOptimized(direction);
+                for(int i = 0; i < Globals.catInfos.length; i++) {
+                    MapLocation location = Globals.catInfos[i].location;
+                    int distance = Utils.limmyDistance(location, Globals.location);
+
+                    if(closestCatLocation == null || distance < closestCatDistance) {
+                        closestCatLocation = location;
+                        closestCatDistance = distance;
+                    }
+
+                    MapLocation location2 = Globals.catInfos[i].location.translate(1, 0);
+                    int distance2 = Utils.limmyDistance(location2, Globals.location);
+
+                    if(closestCatLocation == null || distance2 < closestCatDistance) {
+                        closestCatLocation = location2;
+                        closestCatDistance = distance2;
+                    }
+
+                    MapLocation location3 = Globals.catInfos[i].location.translate(0, 1);
+                    int distance3 = Utils.limmyDistance(location3, Globals.location);
+
+                    if(closestCatLocation == null || distance3 < closestCatDistance) {
+                        closestCatLocation = location3;
+                        closestCatDistance = distance3;
+                    }
+
+                    MapLocation location4 = Globals.catInfos[i].location.translate(1, 1);
+                    int distance4 = Utils.limmyDistance(location4, Globals.location);
+
+                    if(closestCatLocation == null || distance4 < closestCatDistance) {
+                        closestCatLocation = location4;
+                        closestCatDistance = distance4;
+                    }
+                }
+
+                placeBlockingDirt(closestCatLocation);
+                
+                Direction direction = Utils.getDirectionTo(Globals.location, closestCatLocation);
 
                 Communications.setRatSpawnType(0);
                 trySpawnOptimized(direction);
@@ -417,8 +427,6 @@ public class KingController {
             }
 
             Clock.yield();
-
-            count++;
         }
     }
 }
