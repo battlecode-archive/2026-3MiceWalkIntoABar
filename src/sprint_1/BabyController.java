@@ -415,6 +415,9 @@ public class BabyController {
     }
 
     private static void fleeCat() throws GameActionException {
+        if(Cats.canSeeCat() && Cats.shouldKillCats()) {
+            CatKillerController.run(rc);
+        }
         if(Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 25) {
             if(Cats.lastSeenLocation.equals(lastFleedCatLocation) && Cats.lastSeenId == lastFleedCatId) {
                 if(rc.canAttack(Cats.lastSeenLocation)){
@@ -488,9 +491,9 @@ public class BabyController {
                 if(rc.canBecomeRatKing()) rc.becomeRatKing();
             }
 
-            if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
-                CatKillerController.run(rc);
-            }
+            // if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
+            //     CatKillerController.run(rc);
+            // }
 
             Globals.update();
             Cats.tick();

@@ -179,4 +179,18 @@ public class Communications {
     public static boolean getPanicMode() throws GameActionException {
         return read(111, 1) > 0;
     }
+    
+    public static int generateCatSqueak(MapLocation catLocation){
+        int packedLocation = diddleXY(catLocation.x, catLocation.y);
+
+        int squeak = (4<<28) + packedLocation;
+
+        return squeak;
+    }
+
+    public static MapLocation decodeCatSqueak(int data) {
+        int locationData = data - ( 4 << 28 );
+
+        return new MapLocation(undiddleX(locationData), undiddleY(locationData));
+    }
 }
