@@ -144,6 +144,47 @@ public class KingController {
         }
     }
 
+    private static MapLocation getClosestCatLocation() {
+        MapLocation closestCatLocation = null;
+        int closestCatDistance = 0;
+
+        for(int i = 0; i < Globals.catInfos.length; i++) {
+            MapLocation location = Globals.catInfos[i].location;
+            int distance = Utils.limmyDistance(location, Globals.location);
+
+            if(closestCatLocation == null || distance < closestCatDistance) {
+                closestCatLocation = location;
+                closestCatDistance = distance;
+            }
+
+            MapLocation location2 = Globals.catInfos[i].location.translate(1, 0);
+            int distance2 = Utils.limmyDistance(location2, Globals.location);
+
+            if(closestCatLocation == null || distance2 < closestCatDistance) {
+                closestCatLocation = location2;
+                closestCatDistance = distance2;
+            }
+
+            MapLocation location3 = Globals.catInfos[i].location.translate(0, 1);
+            int distance3 = Utils.limmyDistance(location3, Globals.location);
+
+            if(closestCatLocation == null || distance3 < closestCatDistance) {
+                closestCatLocation = location3;
+                closestCatDistance = distance3;
+            }
+
+            MapLocation location4 = Globals.catInfos[i].location.translate(1, 1);
+            int distance4 = Utils.limmyDistance(location4, Globals.location);
+
+            if(closestCatLocation == null || distance4 < closestCatDistance) {
+                closestCatLocation = location4;
+                closestCatDistance = distance4;
+            }
+        }
+
+        return closestCatLocation;
+    }
+
     private static void placeBlockingDirt(MapLocation blockLocation) throws GameActionException {
         MapLocation bestBlockLocation = null;
         int bestBlockDistance = 0;
@@ -181,6 +222,62 @@ public class KingController {
 
             if(blockDistance <= Globals.location.distanceSquaredTo(blockLocation) && rc.canPlaceDirt(bestBlockLocation)) {
                 rc.placeDirt(bestBlockLocation);
+            }
+        }
+    }
+
+    private static MapLocation getClosestEnemyLocation() {
+        MapLocation closestRatLocation = null;
+        int closestRatDistance = 0;
+
+        for(int i = 0; i < Globals.enemyInfos.length; i++) {
+            MapLocation location = Globals.enemyInfos[i].location;
+            int distance = Utils.limmyDistance(location, Globals.location);
+
+            if(closestRatLocation == null || distance < closestRatDistance) {
+                closestRatLocation = location;
+                closestRatDistance = distance;
+            }
+        }
+
+        return closestRatLocation;
+    }
+
+    private static void placeDefensiveRat(MapLocation targetLocation) throws GameActionException {
+        MapLocation bestLocation = null;
+        int bestDistance = 0;
+
+        for(int i = 0; i < 16; i++) {
+            int access = i;
+
+            if(access >= 6) access += 3;
+            if(access >= 11) access += 3;
+            if(access >= 16) access += 3;
+
+            int x = access % 5 - 2;
+            int y = access / 5 - 2;
+
+            MapLocation location = Globals.location.translate(x, y);
+
+            if(!rc.onTheMap(location)) continue;
+            if(!rc.sensePassability(location)) continue;
+            if(rc.senseRobotAtLocation(location) != null) continue;
+
+            int distance = location.distanceSquaredTo(targetLocation);
+
+            if(bestLocation == null || distance < bestDistance) {
+                bestLocation = location;
+                bestDistance = distance;
+            }
+
+            rc.setIndicatorDot(location, 200, 200, 200);
+        }
+
+        if(bestLocation != null) {
+            rc.setIndicatorDot(bestLocation, 0, 200, 0);
+
+            if(rc.canBuildRat(bestLocation)) {
+                rc.canBuildRat(bestLocation);
             }
         }
     }
@@ -250,6 +347,7 @@ public class KingController {
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
             
             Globals.senseCats();
+            Globals.senseEnemies();
 
             boolean microSqueak = false;
 
@@ -339,52 +437,14 @@ public class KingController {
 
             Communications.setKingLocation(Globals.location);
 
-            if(Globals.catInfos.length > 0) {
-                MapLocation closestCatLocation = null;
-                int closestCatDistance = 0;
+            MapLocation closestCatLocation = getClosestCatLocation();
+            if(closestCatLocation != null) placeBlockingDirt(closestCatLocation);
 
-                for(int i = 0; i < Globals.catInfos.length; i++) {
-                    MapLocation location = Globals.catInfos[i].location;
-                    int distance = Utils.limmyDistance(location, Globals.location);
+            MapLocation closestEnemyLocation = getClosestEnemyLocation();
 
-                    if(closestCatLocation == null || distance < closestCatDistance) {
-                        closestCatLocation = location;
-                        closestCatDistance = distance;
-                    }
-
-                    MapLocation location2 = Globals.catInfos[i].location.translate(1, 0);
-                    int distance2 = Utils.limmyDistance(location2, Globals.location);
-
-                    if(closestCatLocation == null || distance2 < closestCatDistance) {
-                        closestCatLocation = location2;
-                        closestCatDistance = distance2;
-                    }
-
-                    MapLocation location3 = Globals.catInfos[i].location.translate(0, 1);
-                    int distance3 = Utils.limmyDistance(location3, Globals.location);
-
-                    if(closestCatLocation == null || distance3 < closestCatDistance) {
-                        closestCatLocation = location3;
-                        closestCatDistance = distance3;
-                    }
-
-                    MapLocation location4 = Globals.catInfos[i].location.translate(1, 1);
-                    int distance4 = Utils.limmyDistance(location4, Globals.location);
-
-                    if(closestCatLocation == null || distance4 < closestCatDistance) {
-                        closestCatLocation = location4;
-                        closestCatDistance = distance4;
-                    }
-                }
-
-                placeBlockingDirt(closestCatLocation);
-            }
-
-            if(enemyInfos.length > 0) {
-                Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
-
+            if(closestEnemyLocation != null) {
                 Communications.setRatSpawnType(0);
-                trySpawnOptimized(direction);
+                placeDefensiveRat(closestEnemyLocation);
             }
 
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
