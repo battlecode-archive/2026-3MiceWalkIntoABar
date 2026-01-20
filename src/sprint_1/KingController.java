@@ -255,6 +255,45 @@ public class KingController {
             }
         }
     }
+    public static boolean pickupClosestCheeseKing() throws GameActionException {
+        MapLocation base = rc.getLocation();
+        boolean pickedUp = false;
+
+        MapLocation m;
+
+        // row y = -1
+        m = base.translate(-1, -1);
+        if (rc.canPickUpCheese(m)) { rc.pickUpCheese(m); pickedUp = true; }
+
+        m = base.translate(0, -1);
+        if (rc.canPickUpCheese(m)) { rc.pickUpCheese(m); pickedUp = true; }
+
+        m = base.translate(1, -1);
+        if (rc.canPickUpCheese(m)) { rc.pickUpCheese(m); pickedUp = true; }
+
+        // row y = 0
+        m = base.translate(-1, 0);
+        if (rc.canPickUpCheese(m)) { rc.pickUpCheese(m); pickedUp = true; }
+
+        m = base; // center (under itself)
+        if (rc.canPickUpCheese(m)) { rc.pickUpCheese(m); pickedUp = true; }
+
+        m = base.translate(1, 0);
+        if (rc.canPickUpCheese(m)) { rc.pickUpCheese(m); pickedUp = true; }
+
+        // row y = +1
+        m = base.translate(-1, 1);
+        if (rc.canPickUpCheese(m)) { rc.pickUpCheese(m); pickedUp = true; }
+
+        m = base.translate(0, 1);
+        if (rc.canPickUpCheese(m)) { rc.pickUpCheese(m); pickedUp = true; }
+
+        m = base.translate(1, 1);
+        if (rc.canPickUpCheese(m)) { rc.pickUpCheese(m); pickedUp = true; }
+
+        return pickedUp;
+    }
+
 
     public static boolean shouldMakeCatKillers() {
         if(Globals.rc.getRoundNum() >= 1800 && Globals.rc.getGlobalCheese() > 400) return true;
@@ -275,7 +314,7 @@ public class KingController {
 
         while (true) {
             Globals.update();
-
+            pickupClosestCheeseKing();
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
             RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
             boolean microSqueak = false;
