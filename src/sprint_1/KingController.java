@@ -378,11 +378,6 @@ public class KingController {
                 }
 
                 placeBlockingDirt(closestCatLocation);
-                
-                Direction direction = Utils.getDirectionTo(Globals.location, closestCatLocation);
-
-                Communications.setRatSpawnType(0);
-                trySpawnOptimized(direction);
             }
 
             if(enemyInfos.length > 0) {
