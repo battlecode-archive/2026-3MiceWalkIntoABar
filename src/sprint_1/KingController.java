@@ -325,12 +325,12 @@ public class KingController {
                 senseEnvironment();
 
                 if (rc.isMovementReady()) {
-                    MapLocation targetLocation = spawnLocation;
+                    MapLocation targetLocation = new MapLocation(Globals.mapWidth / 2, Globals.mapHeight / 2);
                     int counter = 1;
 
                     int mineCount = Communications.getMineCount();
 
-                    rc.setIndicatorLine(Globals.location, spawnLocation, 255, 255, 0);
+                    rc.setIndicatorLine(Globals.location, targetLocation, 255, 255, 0);
 
                     for(int i = 0; i < mineCount; i++) {
                         MapLocation mine = Communications.getMine(i);
