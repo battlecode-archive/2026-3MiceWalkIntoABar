@@ -274,7 +274,7 @@ public class KingController {
         Direction.NORTHWEST
     };
 //code for directional king spawning/explorationdelegation
-    private static final double EXPLORATION_EXPONENT = 2;
+    private static final double EXPLORATION_EXPONENT = 2.5;
     private static final double[] directionDebt = new double[SECTORS.length];
     private static double directionWeight(Direction d) {
         int x = Globals.location.x;

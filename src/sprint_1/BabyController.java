@@ -504,7 +504,8 @@ public class BabyController {
         BabyController.rc = rc;
 
         spawnLocation = Globals.location;
-
+        spawnExploreDir = rc.getDirection();
+        usedSpawnExploreDir = false;
         Micro.init(rc);
 
         enterState(state);
