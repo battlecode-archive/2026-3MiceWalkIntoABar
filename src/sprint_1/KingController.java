@@ -262,6 +262,64 @@ public class KingController {
         return Globals.rc.isCooperation() && Globals.rc.getRoundNum() >= 1000 && random.nextInt(3) == 0;
     }
 
+//code for directional king spawning
+    private static final Direction[] SECTORS = {
+        Direction.NORTH,
+        Direction.NORTHEAST,
+        Direction.EAST,
+        Direction.SOUTHEAST,
+        Direction.SOUTH,
+        Direction.SOUTHWEST,
+        Direction.WEST,
+        Direction.NORTHWEST
+    };
+//code for directional king spawning/explorationdelegation
+    private static final double EXPLORATION_EXPONENT = 2;
+    private static final double[] directionDebt = new double[SECTORS.length];
+    private static double directionWeight(Direction d) {
+        int x = Globals.location.x;
+        int y = Globals.location.y;
+        int w = Globals.mapWidth;
+        int h = Globals.mapHeight;
+
+        int steps = Integer.MAX_VALUE;
+
+        if (d.dx > 0) steps = Math.min(steps, w - 1 - x);
+        else if (d.dx < 0) steps = Math.min(steps, x);
+
+        if (d.dy > 0) steps = Math.min(steps, h - 1 - y);
+        else if (d.dy < 0) steps = Math.min(steps, y);
+
+        return Math.pow(1.0 / Math.max(steps, 1), EXPLORATION_EXPONENT);
+    }
+
+    private static Direction sampleExploreSector() {
+        int best = 0;
+
+        for (int i = 1; i < SECTORS.length; i++) {
+            if (directionDebt[i] < directionDebt[best]) {
+                best = i;
+            }
+        }
+
+        // Update debt
+        double w = directionWeight(SECTORS[best]);
+        directionDebt[best] += w;
+
+        return SECTORS[best];
+    }
+//spawns baby rat in a designated direction to explore
+    private static void spawnBaby() throws GameActionException {
+        Direction exploreDir = sampleExploreSector();
+
+        if (rc.getDirection() != exploreDir && rc.canTurn(exploreDir)) {
+            rc.turn(exploreDir);
+        }
+
+        trySpawnOptimized(exploreDir);
+        trySpawn(getRandomSpawnLocation());
+    }
+    
     public static void run(RobotController rc) throws GameActionException {
         random.setSeed(rc.getID());
         
@@ -386,30 +444,8 @@ public class KingController {
 
             if (!panicMode && rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100)) {
                         
-                if(shouldMakeCatKillers()) {
-                    Communications.setRatSpawnType(1);
-                } else {
-                    Communications.setRatSpawnType(0);
-                }
-
-                MapLocation target = new MapLocation(Globals.mapWidth - Globals.location.x,
-                    Globals.mapHeight - Globals.location.y);
-
-                Direction direction = Utils.getDirectionTo(Globals.location, target);
-
-                trySpawnOptimized(direction);
-
-                MapLocation spawnLocation = getRandomSpawnLocation();
-
-                if (rc.canBuildRat(spawnLocation)) {
-                    rc.buildRat(spawnLocation);
-                } else {
-                    for(int i = 0; i < 16; i++) {
-                        spawnLocation = getSpawnLocationFromIndex(i);
-
-                        if (rc.canBuildRat(spawnLocation)) rc.buildRat(spawnLocation);
-                    }
-                }
+                Communications.setRatSpawnType(0);
+                spawnBaby();
             }
 
             if(!Micro.inMicro()) {
