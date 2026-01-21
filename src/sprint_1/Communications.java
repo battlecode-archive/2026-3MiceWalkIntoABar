@@ -1,5 +1,6 @@
 package sprint_1;
 
+import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 
@@ -180,17 +181,24 @@ public class Communications {
         return read(111, 1) > 0;
     }
     
-    public static int generateCatSqueak(MapLocation catLocation){
-        int packedLocation = diddleXY(catLocation.x, catLocation.y);
+    public static int generateCatSqueak(MapLocation catLocation, Direction catDirection) {
+        int packedLocation = diddleXY(catLocation.x, catLocation.y); 
+        int packedDir = catDirection.ordinal() << 12;                
 
-        int squeak = (4<<28) + packedLocation;
+        return (4 << 28) | packedDir | packedLocation;
+    }
+    public static MapLocation readCatLocation(int data) {
+        int payload = data & ((1 << 15) - 1); 
+        int locBits = payload & ((1 << 12) - 1);
 
-        return squeak;
+        return new MapLocation(undiddleX(locBits), undiddleY(locBits));
     }
 
-    public static MapLocation decodeCatSqueak(int data) {
-        int locationData = data - ( 4 << 28 );
+    public static Direction readCatDirection(int data) {
+        int payload = data & ((1 << 15) - 1);
+        int dirBits = (payload >>> 12) & 7;
 
-        return new MapLocation(undiddleX(locationData), undiddleY(locationData));
+        return Direction.values()[dirBits];
     }
+
 }

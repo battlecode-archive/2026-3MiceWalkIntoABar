@@ -84,8 +84,6 @@ public class CatKillerController {
     }
     public static void moveTrap(Direction direction) throws GameActionException {
         if (direction != null) {
-            
-
             if (rc.canMove(direction)) {
                 rc.move(direction);
             } else {
