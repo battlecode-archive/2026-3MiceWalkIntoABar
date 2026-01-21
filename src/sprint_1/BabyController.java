@@ -36,6 +36,9 @@ public class BabyController {
 
     public static boolean lookLeft = false;
 
+    private static Direction spawnExploreDir = null;
+    private static boolean usedSpawnExploreDir = false; 
+
     private static MapLocation getRandomMinePosition() throws GameActionException {
         int nMines = Communications.getMineCount();
 
@@ -159,10 +162,33 @@ public class BabyController {
 
         enterState(newState);
     }
-
     private static void enterState(String newState) throws GameActionException {
         if (newState.equals("locateCheese")) {
-            targetLocation = getLookForCheeseLocation();
+            if (!usedSpawnExploreDir && spawnExploreDir != null) {
+
+                int baseDist = Math.min(Globals.mapWidth, Globals.mapHeight);
+
+                MapLocation baseTarget = spawnLocation.translate(
+                    spawnExploreDir.dx * baseDist,
+                    spawnExploreDir.dy * baseDist
+                );
+
+                Direction left = spawnExploreDir.rotateLeft();
+                Direction right = spawnExploreDir.rotateRight();
+
+                int jitter = random.nextInt(51) - 25; // [-20, +20]
+
+                MapLocation jittered = baseTarget.translate(
+                    (jitter > 0 ? left.dx : right.dx) * Math.abs(jitter),
+                    (jitter > 0 ? left.dy : right.dy) * Math.abs(jitter)
+                );
+
+                targetLocation = Utils.clampOnMap(jittered);
+                usedSpawnExploreDir = true;
+
+            } else {
+                targetLocation = getLookForCheeseLocation();
+            }
         } else if (newState.equals("fleeCat")) {
             targetLocation = new MapLocation(Globals.mapWidth - spawnLocation.x,
                     Globals.mapHeight - spawnLocation.y);
