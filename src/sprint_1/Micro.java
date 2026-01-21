@@ -115,13 +115,16 @@ public class Micro {
                 throwDirection = Direction.NORTHEAST;
             }
 
+            System.out.println("throwin with " + value);
+
             if(rc.canTurn(throwDirection)) {
                 rc.turn(throwDirection);
-                rc.throwRat();
+                
+                if(rc.canThrowRat()) rc.throwRat();
 
                 exhaustTimer = EXHAUSTION_TIME;
             } else {
-                rc.throwRat();
+                if(rc.canThrowRat()) rc.throwRat();
 
                 exhaustTimer = EXHAUSTION_TIME;
             }
@@ -280,7 +283,7 @@ public class Micro {
         if(cellHeuristics == null) {
             rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer);
         } else {
-            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[8]);
+            rc.setIndicatorString("Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[9] + " S: " + (int)cellHeuristics[10] + " SE: " + (int)cellHeuristics[11] + " W: " + (int)cellHeuristics[12] + " C: " + (int)cellHeuristics[13] + " E: " + (int)cellHeuristics[14] + " NW: " + (int)cellHeuristics[15] + " N: " + (int)cellHeuristics[16] + " NE: " + (int)cellHeuristics[17]);
         }
     }
 
@@ -363,7 +366,7 @@ public class Micro {
     }
 
     private static void updateThrowingMicroAt(int dx, int dy) throws GameActionException {
-        int access = (dy + 1) * 3 + (dx + 1) + 0;
+        int access = (dy + 1) * 3 + (dx + 1) + 9;
 
         cellHeuristics[access] = (char) 200;
 
@@ -377,17 +380,65 @@ public class Micro {
         for (RobotInfo info : enemyInfos) {
             MapLocation enemyLocation = info.getLocation();
 
-            if(enemyLocation == Globals.location.translate(dx * 2, dy * 2)) cellHeuristics[access] += 100;
-            if(enemyLocation == Globals.location.translate(dx * 3, dy * 3)) cellHeuristics[access] += 40;
-            if(enemyLocation == Globals.location.translate(dx * 4, dy * 4)) cellHeuristics[access] += 10;
+            if(enemyLocation == Globals.location.translate(dx * 2, dy * 2)) {
+                cellHeuristics[access] += 10;
+                
+                rc.setIndicatorLine(Globals.location, enemyLocation, 255, 0, 0);
+            }
+
+            if(enemyLocation == Globals.location.translate(dx * 3, dy * 3)) {
+                cellHeuristics[access] += 4;
+                
+                rc.setIndicatorLine(Globals.location, enemyLocation, 255, 0, 0);
+            }
+
+            if(enemyLocation == Globals.location.translate(dx * 4, dy * 4)) {
+                cellHeuristics[access] += 1;
+                
+                rc.setIndicatorLine(Globals.location, enemyLocation, 255, 0, 0);
+            }
         }
 
         for (RobotInfo info : allyInfos) {
             MapLocation allyLocation = info.getLocation();
 
-            if(allyLocation == Globals.location.translate(dx * 2, dy * 2)) cellHeuristics[access] -= 100;
-            if(allyLocation == Globals.location.translate(dx * 3, dy * 3)) cellHeuristics[access] -= 40;
-            if(allyLocation == Globals.location.translate(dx * 4, dy * 4)) cellHeuristics[access] -= 10;
+            if(allyLocation == Globals.location.translate(dx * 2, dy * 2)) {
+                cellHeuristics[access] -= 10;
+                
+                rc.setIndicatorLine(Globals.location, allyLocation, 0, 255, 0);
+            }
+
+            if(allyLocation == Globals.location.translate(dx * 3, dy * 3)) {
+                cellHeuristics[access] -= 4;
+                
+                rc.setIndicatorLine(Globals.location, allyLocation, 0, 255, 0);
+            }
+
+            if(allyLocation == Globals.location.translate(dx * 4, dy * 4)) {
+                cellHeuristics[access] -= 1;
+                
+                rc.setIndicatorLine(Globals.location, allyLocation, 0, 255, 0);
+            }
+        }
+
+        if(!rc.onTheMap(Globals.location.translate(dx * 2, dy * 2)) || !Map.passable(Globals.location.translate(dx * 2, dy * 2))) {
+            cellHeuristics[access] += 40;                
+        }
+
+        if(!rc.onTheMap(Globals.location.translate(dx * 3, dy * 3)) || !Map.passable(Globals.location.translate(dx * 3, dy * 3))) {
+            cellHeuristics[access] += 30;                
+        }
+
+        if(!rc.onTheMap(Globals.location.translate(dx * 4, dy * 4)) || !Map.passable(Globals.location.translate(dx * 4, dy * 4))) {
+            cellHeuristics[access] += 20;                
+        }
+
+        if(!rc.onTheMap(Globals.location.translate(dx * 5, dy * 5)) || !Map.passable(Globals.location.translate(dx * 5, dy * 5))) {
+            cellHeuristics[access] += 10;                
+        }
+
+        if(!rc.onTheMap(Globals.location.translate(dx * 6, dy * 6)) || !Map.passable(Globals.location.translate(dx * 6, dy * 6))) {
+            cellHeuristics[access] += 10;                
         }
 
         MapLocation ratKingLocation = Communications.getKingLocation();
@@ -396,12 +447,16 @@ public class Micro {
 
         if(rc.isMovementReady()) {
             if(!rc.canMove(Direction.fromDelta(dx, dy))) cellHeuristics[access] = 0;
+        } else if (!rc.onTheMap(location)) {
+                cellHeuristics[access] = (char) 0;
         } else {
+            if (!rc.canSenseLocation(location))
+                cellHeuristics[access] -= 20;
+
             if (rc.canSenseLocation(location) && rc.senseRobotAtLocation(location) != null)
                 cellHeuristics[access] = 0;
+
             if (rc.canSenseLocation(location) && !rc.sensePassability(location))
-                cellHeuristics[access] = (char) 0;
-            if (!rc.onTheMap(location))
                 cellHeuristics[access] = (char) 0;
         }
     }
