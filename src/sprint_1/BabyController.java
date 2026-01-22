@@ -5,14 +5,11 @@ import java.util.Random;
 import battlecode.common.Clock;
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
-import battlecode.common.GameConstants;
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
-import battlecode.common.Team;
-import battlecode.common.UnitType;
 
 public class BabyController {
     public static final int TRAP_MIN_CHEESE = 800; // min cheese to be able to place trap
@@ -415,10 +412,12 @@ public class BabyController {
     }
 
     private static void fleeCat() throws GameActionException {
-        if(Cats.canSeeCat() && Cats.shouldKillCats()) {
+        
+        if((Cats.canHearSqueak() ||Cats.canSeeCat()) && Cats.shouldKillCats()) {
             CatKillerController.run(rc);
         }
-        if(Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 25) {
+        
+        if(Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 18) {
             if(Cats.lastSeenLocation.equals(lastFleedCatLocation) && Cats.lastSeenId == lastFleedCatId) {
                 if(rc.canAttack(Cats.lastSeenLocation)){
                     rc.attack(Cats.lastSeenLocation);
@@ -455,10 +454,24 @@ public class BabyController {
 
             lastFleedCatLocation = Cats.lastSeenLocation;
             lastFleedCatId = Cats.lastSeenId;
-
-            goToStateTemporary("fleeCat");
+            if(inCatVisionCone(rc.getLocation(), Cats.lastSeenLocation, Cats.lastSeenDirection)){
+                goToStateTemporary("fleeCat");
+            }
         }
     }
+    public static boolean inCatVisionCone(
+        MapLocation loc,
+        MapLocation catBase,
+        Direction catDir
+) {
+    int vx = (loc.x << 1) - ((catBase.x << 1) + 1);
+    int vy = (loc.y << 1) - ((catBase.y << 1) + 1);
+
+    if (vx * vx + vy * vy > 68) return false;
+
+    return vx * catDir.dx + vy * catDir.dy >= 0;
+}
+
 
     private static void tryTransferCheese(MapLocation location) throws GameActionException {
         if(rc.canTransferCheese(location, rc.getRawCheese())) rc.transferCheese(location, rc.getRawCheese());
