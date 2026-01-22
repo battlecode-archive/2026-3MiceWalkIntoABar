@@ -338,7 +338,7 @@ public class BabyController {
     public static void moveSmart(Direction direction) throws GameActionException {
         if (direction != null) {
             if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
-            fleeCat();
+
             if(rc.canRemoveDirt(Globals.location.add(direction))) {
                 rc.removeDirt(Globals.location.add(direction));
             }
@@ -417,7 +417,7 @@ public class BabyController {
             CatKillerController.run(rc);
         }
         
-        if((Cats.canSeeCat() || (Cats.canHearSqueak()) && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 24)) {
+        if(Cats.canSeeCat() || (Cats.canHearSqueak() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 18)) {
             if(rc.canAttack(Cats.lastSeenLocation)){
                 rc.attack(Cats.lastSeenLocation);
             }
@@ -436,64 +436,19 @@ public class BabyController {
 
             lastFleedCatLocation = Cats.lastSeenLocation;
             lastFleedCatId = Cats.lastSeenId;
-            if(inCatVision(rc.getLocation(), Cats.lastSeenLocation, Cats.lastSeenDirection)) {
+            if(inCatVisionCone(rc.getLocation(), Cats.lastSeenLocation, Cats.lastSeenDirection)) {
                 goToStateTemporary("fleeCat");
             }
         }
     }
-    public static boolean inCatVision(MapLocation loc, MapLocation catBase, Direction catDir) {
+    public static boolean inCatVisionCone(MapLocation loc, MapLocation catBase, Direction catDir) {
         int vx = (loc.x << 1) - ((catBase.x << 1) + 1);
         int vy = (loc.y << 1) - ((catBase.y << 1) + 1);
 
-        if (vx * vx + vy * vy > 68) return false;
+        if (vx * vx + vy * vy > 40) return false;
 
         return vx * catDir.dx + vy * catDir.dy >= 0;
     }
-    static MapLocation nearestOutsideCatVision(
-        MapLocation me,
-        MapLocation catBase,
-        Direction catDir,
-        RobotController rc
-) throws GameActionException {
-
-    if (!inCatVision(me, catBase, catDir)) return me;
-
-    Direction back = catDir.opposite();
-
-    // 90-degree side directions
-    Direction sideL = catDir.rotateLeft().rotateLeft();
-    Direction sideR = catDir.rotateRight().rotateRight();
-
-    Direction[] escapeDirs = {
-        rc.getDirection().opposite(),
-        back,
-        back.rotateLeft(),
-        back.rotateRight(),
-        sideL,
-        sideR
-    };
-
-    MapLocation best = null;
-    int bestDist = 999;
-
-    for (int i = 0; i < escapeDirs.length; i++) {
-        MapLocation t = me.add(escapeDirs[i]);
-
-        if (!rc.onTheMap(t)) continue;
-
-
-        if (!inCatVision(t, catBase, catDir)) {
-            int d = me.distanceSquaredTo(t);
-            if (d <= bestDist) {
-                bestDist = d;
-                best = t;
-            }
-        }
-    }
-
-    return best != null ? best : me;
-}
-
 
 
     private static void tryTransferCheese(MapLocation location) throws GameActionException {
@@ -588,7 +543,7 @@ public class BabyController {
                 }
             } else if (state.equals("locateCheese")) {
                 senseEnvironment();
-                fleeCat();
+
                 if (rc.isMovementReady()) {
                     Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
@@ -613,10 +568,10 @@ public class BabyController {
                     targetLocation = getLookForCheeseLocation();
                 }
 
-                
+                fleeCat();
             } else if(state.equals("pickupCheese")) {
                 senseEnvironment();
-                fleeCat();
+
                 if (rc.isMovementReady()) {
                     Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
 
@@ -650,9 +605,8 @@ public class BabyController {
                     }
                 }
 
-                
-            } else if (state.equals("returnCheese")) {
                 fleeCat();
+            } else if (state.equals("returnCheese")) {
                 MapLocation ratKingLocation = Communications.getKingLocation();
 
                 if (rc.getRawCheese() == 0) {
@@ -689,14 +643,14 @@ public class BabyController {
 
                 if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
 
-                
+                fleeCat();
             } else if (state.equals("fleeCat")) {
                 Cats.lookForCat();
 
                 if(Cats.lastSeenLocation != null) {
                     rc.setIndicatorLine(Globals.location, Cats.lastSeenLocation, 255, 0, 0);
-                    targetLocation = nearestOutsideCatVision(Globals.location, Cats.lastSeenLocation, Cats.lastSeenDirection, rc);
-                    // targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate((Globals.location.x - Cats.lastSeenLocation.x) * 10, (Globals.location.y - Cats.lastSeenLocation.y) * 10));
+
+                    targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate((Globals.location.x - Cats.lastSeenLocation.x) * 10, (Globals.location.y - Cats.lastSeenLocation.y) * 10));
                 }
 
                 if (fleeingCatTimer <= 0) {
