@@ -413,7 +413,7 @@ public class BabyController {
 
     private static void fleeCat() throws GameActionException {
         
-        if((Cats.canHearSqueak() ||Cats.canSeeCat()) && Cats.shouldKillCats()) {
+        if((Cats.canHearSqueak() || Cats.canSeeCat()) && Cats.shouldKillCats()) {
             CatKillerController.run(rc);
         }
         
@@ -467,7 +467,7 @@ public class BabyController {
     int vx = (loc.x << 1) - ((catBase.x << 1) + 1);
     int vy = (loc.y << 1) - ((catBase.y << 1) + 1);
 
-    if (vx * vx + vy * vy > 68) return false;
+    if (vx * vx + vy * vy > 40) return false;
 
     return vx * catDir.dx + vy * catDir.dy >= 0;
 }
