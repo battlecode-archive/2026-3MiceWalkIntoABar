@@ -417,40 +417,22 @@ public class BabyController {
             CatKillerController.run(rc);
         }
         
-        if(Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 18) {
-            if(Cats.lastSeenLocation.equals(lastFleedCatLocation) && Cats.lastSeenId == lastFleedCatId) {
-                if(rc.canAttack(Cats.lastSeenLocation)){
-                    rc.attack(Cats.lastSeenLocation);
-                }
-
-                if(rc.canAttack(Cats.lastSeenLocation.translate(0, 1))){
-                    rc.attack(Cats.lastSeenLocation.translate(0, 1));
-                }
-
-                if(rc.canAttack(Cats.lastSeenLocation.translate(1, 0))){
-                    rc.attack(Cats.lastSeenLocation.translate(1, 0));
-                }
-
-                if(rc.canAttack(Cats.lastSeenLocation.translate(1, 1))){
-                    rc.attack(Cats.lastSeenLocation.translate(1, 1));
-                }
-
-                if(!markedFleedCat) {
-                    System.out.println("Marking cat");
-
-                    for(int x = -1; x <= 2; x++) {
-                        for(int y = -1; y <= 2; y++) {
-                            Map.update(Cats.lastSeenLocation.translate(x, y), false);
-                        }
-                    }
-                }
-
-                markedFleedCat = true;
-
-                return;
+        if(Cats.canSeeCat() || (Cats.canHearSqueak() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 18)) {
+            if(rc.canAttack(Cats.lastSeenLocation)){
+                rc.attack(Cats.lastSeenLocation);
             }
 
-            markedFleedCat = false;
+            if(rc.canAttack(Cats.lastSeenLocation.translate(0, 1))){
+                rc.attack(Cats.lastSeenLocation.translate(0, 1));
+            }
+
+            if(rc.canAttack(Cats.lastSeenLocation.translate(1, 0))){
+                rc.attack(Cats.lastSeenLocation.translate(1, 0));
+            }
+
+            if(rc.canAttack(Cats.lastSeenLocation.translate(1, 1))){
+                rc.attack(Cats.lastSeenLocation.translate(1, 1));
+            } 
 
             lastFleedCatLocation = Cats.lastSeenLocation;
             lastFleedCatId = Cats.lastSeenId;

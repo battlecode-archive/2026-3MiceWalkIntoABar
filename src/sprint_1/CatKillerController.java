@@ -157,12 +157,12 @@ public class CatKillerController {
                     int minDist =
                         Math.min(
                             Math.min(
-                                Utils.limmyDistance(me, base),
-                                Utils.limmyDistance(me, base.translate(1, 0))
+                                Utils.manhatanDistance(me, base),
+                                Utils.manhatanDistance(me, base.translate(1, 0))
                             ),
                             Math.min(
-                                Utils.limmyDistance(me, base.translate(0, 1)),
-                                Utils.limmyDistance(me, base.translate(1, 1))
+                                Utils.manhatanDistance(me, base.translate(0, 1)),
+                                Utils.manhatanDistance(me, base.translate(1, 1))
                             )
                         );
 
