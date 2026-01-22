@@ -274,7 +274,7 @@ public class KingController {
         Direction.NORTHWEST
     };
 //code for directional king spawning/explorationdelegation
-    private static final double EXPLORATION_EXPONENT = 2.5;
+    private static final double EXPLORATION_EXPONENT = 3;
     private static final double[] directionDebt = new double[SECTORS.length];
     private static double directionWeight(Direction d) {
         int x = Globals.location.x;
@@ -444,7 +444,11 @@ public class KingController {
 
             if (!panicMode && rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100)) {
                         
-                Communications.setRatSpawnType(0);
+                if(shouldMakeCatKillers()) {
+                    Communications.setRatSpawnType(1);
+                } else {
+                    Communications.setRatSpawnType(0);
+                }
                 spawnBaby();
             }
 
