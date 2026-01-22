@@ -71,7 +71,7 @@ public class Cats {
         if(Cats.lastSeenLocation != null) {
             int catDistance = Utils.manhatanDistance(Globals.location, Cats.lastSeenLocation);
 
-            if(catDistance < 6) {
+            if(catDistance < 4) {
                 Direction right = direction.rotateRight().rotateRight();
 
                 Direction catDireciton = Utils.getDirectionTo(Globals.location, lastSeenLocation);
