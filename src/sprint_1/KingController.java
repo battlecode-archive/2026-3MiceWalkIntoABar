@@ -262,6 +262,33 @@ public class KingController {
         return Globals.rc.isCooperation() && Globals.rc.getRoundNum() >= 1000 && random.nextInt(3) == 0;
     }
 
+    private static boolean shouldSpawnRat(
+            boolean panicMode,
+            int targetMiceCount,
+            int enemyCount,
+            int totalCheese
+    ) {
+
+        boolean excessCheeseSpawn = totalCheese > 1500;
+
+        boolean normalSpawnCondition =
+                !panicMode
+                && rc.getCurrentRatCost() < (
+                    GameConstants.BUILD_ROBOT_BASE_COST
+                    + GameConstants.BUILD_ROBOT_COST_INCREASE
+                    * targetMiceCount
+                    / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE
+                );
+
+        boolean enemyEmergencySpawn =
+                enemyCount > 0 && totalCheese > 100;
+
+        return excessCheeseSpawn
+            || normalSpawnCondition
+            || enemyEmergencySpawn;
+    }
+
+
     public static void run(RobotController rc) throws GameActionException {
         random.setSeed(rc.getID());
         
@@ -384,7 +411,12 @@ public class KingController {
 
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
 
-            if (!panicMode && rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100)) {
+            if (shouldSpawnRat(
+                    panicMode,
+                    targetMiceCount,
+                    enemyInfos.length,
+                    rc.getAllCheese()
+            )) {
                         
                 if(shouldMakeCatKillers()) {
                     Communications.setRatSpawnType(1);
