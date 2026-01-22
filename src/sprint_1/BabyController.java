@@ -436,23 +436,19 @@ public class BabyController {
 
             lastFleedCatLocation = Cats.lastSeenLocation;
             lastFleedCatId = Cats.lastSeenId;
-            if(inCatVisionCone(rc.getLocation(), Cats.lastSeenLocation, Cats.lastSeenDirection)){
+            if(inCatVisionCone(rc.getLocation(), Cats.lastSeenLocation, Cats.lastSeenDirection)) {
                 goToStateTemporary("fleeCat");
             }
         }
     }
-    public static boolean inCatVisionCone(
-        MapLocation loc,
-        MapLocation catBase,
-        Direction catDir
-) {
-    int vx = (loc.x << 1) - ((catBase.x << 1) + 1);
-    int vy = (loc.y << 1) - ((catBase.y << 1) + 1);
+    public static boolean inCatVisionCone(MapLocation loc, MapLocation catBase, Direction catDir) {
+        int vx = (loc.x << 1) - ((catBase.x << 1) + 1);
+        int vy = (loc.y << 1) - ((catBase.y << 1) + 1);
 
-    if (vx * vx + vy * vy > 40) return false;
+        if (vx * vx + vy * vy > 40) return false;
 
-    return vx * catDir.dx + vy * catDir.dy >= 0;
-}
+        return vx * catDir.dx + vy * catDir.dy >= 0;
+    }
 
 
     private static void tryTransferCheese(MapLocation location) throws GameActionException {
