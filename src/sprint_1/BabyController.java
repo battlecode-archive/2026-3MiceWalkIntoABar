@@ -433,7 +433,7 @@ public class BabyController {
             } 
 
 
-            if(inCatPounceCone(rc.getLocation(), Cats.lastSeenLocation, Cats.lastSeenDirection)){
+            if(inCatVisionCone(rc.getLocation(), Cats.lastSeenLocation, Cats.lastSeenDirection)){
                 goToStateTemporary("fleeCat");
             }
         }
