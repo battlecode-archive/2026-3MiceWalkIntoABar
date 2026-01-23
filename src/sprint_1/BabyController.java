@@ -5,14 +5,11 @@ import java.util.Random;
 import battlecode.common.Clock;
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
-import battlecode.common.GameConstants;
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
-import battlecode.common.Team;
-import battlecode.common.UnitType;
 
 public class BabyController {
     public static final int TRAP_MIN_CHEESE = 800; // min cheese to be able to place trap
@@ -491,10 +488,6 @@ public class BabyController {
             if(rc.getRoundNum() >= 1950 && rc.getGlobalCheese() > 200) {
                 if(rc.canBecomeRatKing()) rc.becomeRatKing();
             }
-
-            // if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
-            //     CatKillerController.run(rc);
-            // }
 
             Globals.update();
             Globals.updateSqueaks();
