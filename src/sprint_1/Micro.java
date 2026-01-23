@@ -378,22 +378,28 @@ public class Micro {
         for (RobotInfo info : enemyInfos) {
             MapLocation enemyLocation = info.getLocation();
 
-            if(enemyLocation == Globals.location.translate(dx * 2, dy * 2)) {
-                cellHeuristics[access] += 10;
-                
-                rc.setIndicatorLine(Globals.location, enemyLocation, 255, 0, 0);
-            }
+            if(info.getType() == UnitType.RAT_KING) {
+                if(Utils.limmyDistance(Globals.location.translate(dx * 3, dy * 3), enemyLocation) <= 1) {
+                    cellHeuristics[access] += 60;
+                }
+            } else {
+                if(enemyLocation == Globals.location.translate(dx * 2, dy * 2)) {
+                    cellHeuristics[access] += 10;
+                    
+                    rc.setIndicatorLine(Globals.location, enemyLocation, 255, 0, 0);
+                }
 
-            if(enemyLocation == Globals.location.translate(dx * 3, dy * 3)) {
-                cellHeuristics[access] += 4;
-                
-                rc.setIndicatorLine(Globals.location, enemyLocation, 255, 0, 0);
-            }
+                if(enemyLocation == Globals.location.translate(dx * 3, dy * 3)) {
+                    cellHeuristics[access] += 4;
+                    
+                    rc.setIndicatorLine(Globals.location, enemyLocation, 255, 0, 0);
+                }
 
-            if(enemyLocation == Globals.location.translate(dx * 4, dy * 4)) {
-                cellHeuristics[access] += 1;
-                
-                rc.setIndicatorLine(Globals.location, enemyLocation, 255, 0, 0);
+                if(enemyLocation == Globals.location.translate(dx * 4, dy * 4)) {
+                    cellHeuristics[access] += 1;
+                    
+                    rc.setIndicatorLine(Globals.location, enemyLocation, 255, 0, 0);
+                }
             }
         }
 
