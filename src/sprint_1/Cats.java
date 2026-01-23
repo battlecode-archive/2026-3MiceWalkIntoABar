@@ -1,74 +1,53 @@
 package sprint_1;
 
+import java.util.Random;
+
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
-import battlecode.common.Message;
 import battlecode.common.RobotInfo;
 import battlecode.common.Team;
 
 public class Cats {
     public static MapLocation lastSeenLocation;
-    public static Direction lastSeenDirection;
+    public static Direction lastSeenFacing;
     public static int lastSeenId;
-    public static int seenTimer = 0;
+    private static int seenTimer = 0;
+    private static int avoidLocationTimer = 0;
 
     public static boolean canSeeCat() throws GameActionException {
-        RobotInfo[] cats = Globals.rc.senseNearbyRobots(-1, Team.NEUTRAL);
-        if(cats.length > 0) {
-            seeCat(cats[0].getLocation(), cats[0].getID());
-            lastSeenDirection = cats[0].getDirection();
-            return true;
-        } else {
-            return false;
-        }
-    }
-    public static boolean canHearSqueak() throws GameActionException {
-        Message[] squeaks = Globals.rc.readSqueaks(-1);
-        for(int i=squeaks.length-1;i>=0;i--) {
-            if(squeaks[i].getBytes() >> 28 == 4 ) {
-                seeCat(Communications.readCatSqueakLocation(squeaks[i].getBytes()), -1);
-                lastSeenDirection = Communications.readCatSqueakDirection(squeaks[i].getBytes());
-                return true;
-            }
-        }
-
-        return false;
+        return seenTimer > 0;
     }
 
     public static void lookForCat() throws GameActionException {
-       
         RobotInfo[] cats = Globals.rc.senseNearbyRobots(-1, Team.NEUTRAL);
         
-        canHearSqueak();
-        if(cats.length > 0) {
-            Globals.rc.squeak(Communications.generateCatSqueak(cats[0].getLocation(), cats[0].getDirection()));
-            lastSeenDirection = cats[0].getDirection();
-            seeCat(cats[0].getLocation(), cats[0].getID());
-        }
-        
+        if(cats.length == 0) return;
+
+        seeCat(cats[0].getLocation(), cats[0].getDirection(), cats[0].getID());
+
+        Globals.rc.squeak(Communications.generateCatSqueak(cats[0].getLocation(), cats[0].getDirection()));
     }
 
     public static void tick() {
         seenTimer--;
-
-        if(seenTimer <= 0) {
-            lastSeenLocation = null;
-        }
+        avoidLocationTimer--;
     }
 
-    private static void seeCat(MapLocation location, int id) {
+    public static void seeCat(MapLocation location, Direction facing, int id) {
         Cats.lastSeenLocation = location;
+        Cats.lastSeenFacing = facing;
         Cats.lastSeenId = id;
         
-        seenTimer = 20;
+        seenTimer = 4;
+        avoidLocationTimer = 20;
     }
 
     public static Direction avoid(Direction direction) throws GameActionException {
         if(direction == null) return null;
         if(direction == Direction.CENTER) return null;
 
-        if(Cats.lastSeenLocation != null) {
+        if(Cats.avoidLocationTimer > 0) {
             int catDistance = Utils.manhatanDistance(Globals.location, Cats.lastSeenLocation);
 
             if(catDistance < 6) {
@@ -101,7 +80,11 @@ public class Cats {
         return direction;
     }
 
-    public static boolean shouldKillCats() {
-        return (Globals.rc.getRoundNum() >= 1800 || (Globals.rc.isCooperation()&& Globals.rc.getRoundNum() >= 400 && Globals.rc.getGlobalCheese() > 800));
+    public static boolean shouldKillCats(Random random) {
+        boolean endOfGame = Globals.rc.getRoundNum() >= 1800;
+        boolean stillCooperation = Globals.rc.isCooperation() && Globals.rc.getRoundNum() >= 400 && Globals.rc.getGlobalCheese() > 800;
+        boolean probablySafe = Globals.rc.getRoundNum() >= 1000 && Globals.rc.getGlobalCheese() > 1400 && random.nextInt(2) == 0;
+
+        return (endOfGame || stillCooperation || probablySafe);
     }
 }
