@@ -27,8 +27,8 @@ public class Cats {
         Message[] squeaks = Globals.rc.readSqueaks(-1);
         for(int i=squeaks.length-1;i>=0;i--) {
             if(squeaks[i].getBytes() >> 28 == 4 ) {
-                seeCat(Communications.readCatLocation(squeaks[i].getBytes()), -1);
-                lastSeenDirection = Communications.readCatDirection(squeaks[i].getBytes());
+                seeCat(Communications.readCatSqueakLocation(squeaks[i].getBytes()), -1);
+                lastSeenDirection = Communications.readCatSqueakDirection(squeaks[i].getBytes());
                 return true;
             }
         }

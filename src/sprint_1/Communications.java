@@ -115,6 +115,27 @@ public class Communications {
         return new MapLocation(undiddleX(locationData), undiddleY(locationData));
     }
 
+    public static int generateCatSqueak(MapLocation catLocation, Direction catDirection) {
+        int packedLocation = diddleXY(catLocation.x, catLocation.y); 
+        int packedDir = catDirection.ordinal() << 12;                
+
+        return (4 << 28) | packedDir | packedLocation;
+    }
+
+    public static MapLocation readCatSqueakLocation(int data) {
+        int payload = data & ((1 << 15) - 1); 
+        int locBits = payload & ((1 << 12) - 1);
+
+        return new MapLocation(undiddleX(locBits), undiddleY(locBits));
+    }
+
+    public static Direction readCatSqueakDirection(int data) {
+        int payload = data & ((1 << 15) - 1);
+        int dirBits = (payload >>> 12) & 7;
+
+        return Direction.values()[dirBits];
+    }
+
     //mine indexes start at 0
     public static int addMine(MapLocation location) throws GameActionException {
         int x = location.x;
@@ -180,25 +201,4 @@ public class Communications {
     public static boolean getPanicMode() throws GameActionException {
         return read(111, 1) > 0;
     }
-    
-    public static int generateCatSqueak(MapLocation catLocation, Direction catDirection) {
-        int packedLocation = diddleXY(catLocation.x, catLocation.y); 
-        int packedDir = catDirection.ordinal() << 12;                
-
-        return (4 << 28) | packedDir | packedLocation;
-    }
-    public static MapLocation readCatLocation(int data) {
-        int payload = data & ((1 << 15) - 1); 
-        int locBits = payload & ((1 << 12) - 1);
-
-        return new MapLocation(undiddleX(locBits), undiddleY(locBits));
-    }
-
-    public static Direction readCatDirection(int data) {
-        int payload = data & ((1 << 15) - 1);
-        int dirBits = (payload >>> 12) & 7;
-
-        return Direction.values()[dirBits];
-    }
-
 }
