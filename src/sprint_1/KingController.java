@@ -356,24 +356,29 @@ public class KingController {
                 senseEnvironment();
 
                 if (rc.isMovementReady()) {
-                    MapLocation targetLocation = new MapLocation(Globals.mapWidth / 2, Globals.mapHeight / 2);
-                    int counter = 1;
-
-                    int mineCount = Communications.getMineCount();
+                    MapLocation targetLocation = spawnLocation;
 
                     rc.setIndicatorLine(Globals.location, targetLocation, 255, 255, 0);
+                    
+                    int mineCount = Communications.getMineCount();
 
-                    for(int i = 0; i < mineCount; i++) {
-                        MapLocation mine = Communications.getMine(i);
-
-                        rc.setIndicatorLine(Globals.location, mine, 0, 255, 255);
-
-                        targetLocation = targetLocation.translate(mine.x, mine.y);
+                    if(mineCount > 0) {
+                        targetLocation = new MapLocation(0, 0);
                         
-                        counter++;
-                    }
+                        int counter = 0;
 
-                    targetLocation = new MapLocation(targetLocation.x / counter, targetLocation.y / counter);
+                        for(int i = 0; i < mineCount; i++) {
+                            MapLocation mine = Communications.getMine(i);
+
+                            rc.setIndicatorLine(Globals.location, mine, 0, 255, 255);
+
+                            targetLocation = targetLocation.translate(mine.x, mine.y);
+                            
+                            counter++;
+                        }
+
+                        targetLocation = new MapLocation(targetLocation.x / counter, targetLocation.y / counter);
+                    }
 
                     rc.setIndicatorLine(Globals.location, targetLocation, 255, 255, 255);
 
