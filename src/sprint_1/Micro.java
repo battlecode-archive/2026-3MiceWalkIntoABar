@@ -115,8 +115,6 @@ public class Micro {
                 throwDirection = Direction.NORTHEAST;
             }
 
-            System.out.println("throwin with " + value);
-
             if(rc.canTurn(throwDirection)) {
                 rc.turn(throwDirection);
                 
