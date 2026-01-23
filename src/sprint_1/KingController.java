@@ -255,6 +255,38 @@ public class KingController {
             }
         }
     }
+    
+    public static void pickupCheese() throws GameActionException {
+        MapLocation base = Globals.location;
+        MapLocation m;
+
+        m = base.translate(-1, -1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(0, -1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(1, -1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(-1, 0);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base;
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(1, 0);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(-1, 1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(0, 1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(1, 1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+    }
 
 
 
@@ -272,6 +304,8 @@ public class KingController {
         while (true) {
             Globals.update();
             Globals.updateSqueaks();
+          
+            pickupCheese();
 
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
             RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
