@@ -5,14 +5,11 @@ import java.util.Random;
 import battlecode.common.Clock;
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
-import battlecode.common.GameConstants;
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
-import battlecode.common.Team;
-import battlecode.common.UnitType;
 
 public class BabyController {
     public static final int TRAP_MIN_CHEESE = 800; // min cheese to be able to place trap
@@ -484,17 +481,38 @@ public class BabyController {
         enterState(state);
 
         while (true) {
+            Globals.update();
+            Cats.tick();
+            Map.tick();
+
             if(rc.getRoundNum() >= 1950 && rc.getGlobalCheese() > 200) {
+                boolean kingMakingSqueak = false;
+                MapLocation kingMakingTargetLocation = null;
                 if(rc.canBecomeRatKing()) rc.becomeRatKing();
+                for (Message message : Globals.squeaks) {
+                    int data = message.getBytes();
+
+                    if(data >> 28 == 5) { // is micro squeak
+                        kingMakingSqueak = true;
+                        kingMakingTargetLocation = Communications.decodeMicroSqueak(data);
+                    }
+                }
+                
+                if(kingMakingSqueak){
+                    rc.squeak(Communications.generateKingMakerSqueak(kingMakingTargetLocation));
+                    targetLocation = kingMakingTargetLocation;
+                    System.out.println("Recieved target location for king making: " + kingMakingTargetLocation);
+                }else{
+                    rc.squeak(Communications.generateKingMakerSqueak(rc.getLocation()));
+                    System.out.println("No target location for king making, sending own location: " + rc.getLocation());
+                }
             }
 
             if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
                 CatKillerController.run(rc);
             }
 
-            Globals.update();
-            Cats.tick();
-            Map.tick();
+
 
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 

@@ -113,6 +113,19 @@ public class Communications {
 
         return new MapLocation(undiddleX(locationData), undiddleY(locationData));
     }
+    public static int generateKingMakerSqueak(MapLocation nKLocation){
+        int packedLocation = diddleXY(nKLocation.x, nKLocation.y);
+
+        int squeak = (5<<28) + packedLocation;
+
+        return squeak;
+    }
+
+    public static MapLocation decodeKingMakerSqueak(int data) {
+        int locationData = data - ( 5 << 28 );
+
+        return new MapLocation(undiddleX(locationData), undiddleY(locationData));
+    }
 
     //mine indexes start at 0
     public static int addMine(MapLocation location) throws GameActionException {
