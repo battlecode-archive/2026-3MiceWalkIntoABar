@@ -16,8 +16,6 @@ public class Map {
     private static int temporaryTilesHead1 = 0;
     private static int temporaryTilesHead2 = 0;
     private static int temporaryTilesHead3 = 0;
-    private static int temporaryTilesHead4 = 0;
-    private static int temporaryTilesHead5 = 0;
 
     public static void update(MapLocation location, boolean passable) throws GameActionException {
         int x = location.x;
@@ -113,10 +111,10 @@ public class Map {
                 data[access + Globals.mapWidth] |= 0b01000;
             }
 
-            temporaryTiles[temporaryTilesHead5] = (char)access;
-            temporaryTilesHead5++;
+            temporaryTiles[temporaryTilesHead3] = (char)access;
+            temporaryTilesHead3++;
 
-            if(temporaryTilesHead5 == 4096) temporaryTilesHead5 = 0;
+            if(temporaryTilesHead3 == 4096) temporaryTilesHead3 = 0;
 
             temporaryTilesTicker[access]++;
         }
@@ -167,8 +165,6 @@ public class Map {
         temporaryTilesBase = temporaryTilesHead1;
         temporaryTilesHead1 = temporaryTilesHead2;
         temporaryTilesHead2 = temporaryTilesHead3;
-        temporaryTilesHead3 = temporaryTilesHead4;
-        temporaryTilesHead4 = temporaryTilesHead5;
     }
 
     public static boolean passable(MapLocation location) {
