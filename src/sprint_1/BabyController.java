@@ -415,6 +415,12 @@ public class BabyController {
     }
 
     private static void fleeCat() throws GameActionException {
+        Cats.lookForCat();
+
+        if(Cats.canSeeCat() && Cats.shouldKillCats(random)) {
+            CatKillerController.run(rc);
+        }
+
         if(Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 25) {
             if(Cats.lastSeenLocation.equals(lastFleedCatLocation) && Cats.lastSeenId == lastFleedCatId) {
                 if(rc.canAttack(Cats.lastSeenLocation)){
@@ -434,8 +440,6 @@ public class BabyController {
                 }
 
                 if(!markedFleedCat) {
-                    System.out.println("Marking cat");
-
                     for(int x = -1; x <= 2; x++) {
                         for(int y = -1; y <= 2; y++) {
                             Map.update(Cats.lastSeenLocation.translate(x, y), false);
@@ -490,11 +494,12 @@ public class BabyController {
                 if(rc.canBecomeRatKing()) rc.becomeRatKing();
             }
 
-            if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
-                CatKillerController.run(rc);
-            }
+            // if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
+            //     CatKillerController.run(rc);
+            // }
 
             Globals.update();
+            Globals.updateSqueaks();
             Cats.tick();
             Map.tick();
 
@@ -511,6 +516,24 @@ public class BabyController {
                     microSqueak = true;
                     microSqueakSourceLocation = message.getSource();
                     microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
+                }
+
+                if(data >> 28 == 4) { // is cat squeak
+                    Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
+                }
+            }
+
+            for (Message message : Globals.immediateSqueaks) {
+                int data = message.getBytes();
+
+                if(data >> 28 == 3) { // is micro squeak
+                    microSqueak = true;
+                    microSqueakSourceLocation = message.getSource();
+                    microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
+                }
+
+                if(data >> 28 == 4) { // is cat squeak
+                    Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
                 }
             }
 
