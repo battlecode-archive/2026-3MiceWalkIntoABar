@@ -12,7 +12,6 @@ import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
 import battlecode.common.Team;
-import battlecode.common.UnitType;
 
 public class KingController {
     private static Random random = new Random();
@@ -306,6 +305,9 @@ public class KingController {
             Globals.updateSqueaks();
           
             pickupCheese();
+            if(rc.getRoundNum()%20==0){
+                    Communications.decrementAllLoads();
+            }
 
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
             RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
@@ -339,7 +341,7 @@ public class KingController {
                 lastBytes = message;
                 lastSqueakSource = sourceId;
 
-                if((message >> 28) == 1) { //is mine squeak
+                if((message >> 29) == 1) { //is mine squeak
                     MapLocation location = Communications.readMineSqueak(message);
 
                     if (!Communications.foundMine(location)) {
@@ -347,7 +349,11 @@ public class KingController {
 
                         rc.setTimelineMarker("Located Mine " + location, 0, 0, 255);
                     }
+                     MapLocation mineTarget = Communications.readMineSqueakTarget(message);
+                        int cheesePicked = Communications.readMineSqueakCheese(message);
+                        Communications.updateLoad(mineTarget,cheesePicked);
                 }
+
             }
 
             if (Micro.inMicro()) {

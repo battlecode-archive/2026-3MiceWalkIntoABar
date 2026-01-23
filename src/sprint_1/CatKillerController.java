@@ -108,7 +108,7 @@ public class CatKillerController {
             for (Message message : Globals.squeaks) {
                 int data = message.getBytes();
 
-                if(data >> 28 == 4) { // is cat squeak
+                if(data >> 29 == 4) { // is cat squeak
                     Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
                 }
             }
@@ -116,7 +116,7 @@ public class CatKillerController {
             for (Message message : Globals.immediateSqueaks) {
                 int data = message.getBytes();
 
-                if(data >> 28 == 4) { // is cat squeak
+                if(data >> 29 == 4) { // is cat squeak
                     Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
                 }
             }

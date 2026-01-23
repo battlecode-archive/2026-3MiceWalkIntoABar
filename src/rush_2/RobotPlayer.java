@@ -432,7 +432,7 @@ public class RobotPlayer {
                 for (Message message : Globals.squeaks) {
                     int data = message.getBytes();
 
-                    if(data >> 28 == 3) { // is micro squeak
+                    if(data >> 29 == 3) { // is micro squeak
                         microSqueak = true;
                     }
                 }

@@ -132,7 +132,7 @@ public class Communications {
         int packedLocation = diddleXY(catLocation.x, catLocation.y); 
         int packedDir = catDirection.ordinal() << 12;                
 
-        return (4 << 28) | packedDir | packedLocation;
+        return (4 << 29) | packedDir | packedLocation;
     }
 
     public static MapLocation readCatSqueakLocation(int data) {

@@ -22,7 +22,7 @@ public class BabyController {
 
     public static MapLocation spawnLocation;
     public static MapLocation cheeseMineLocation = null;
-
+    public static MapLocation targetedMineLocation = null;
     public static MapLocation targetLocation;
     public static RobotController rc;
 
@@ -32,6 +32,15 @@ public class BabyController {
     public static boolean markedFleedCat;
 
     public static boolean lookLeft = false;
+            private static int w0;
+        private static int w1;
+        private static int w2;
+        private static int w3;
+        private static int w4;
+        private static int w5;
+        private static int w6;
+        private static int w7;
+        private static int total;
 
     private static MapLocation getRandomMinePosition() throws GameActionException {
         int nMines = Communications.getMineCount();
@@ -45,28 +54,28 @@ public class BabyController {
         }
     }
 
-    private static MapLocation getLookForCheeseLocation() throws GameActionException {
-        int mineCount = Communications.getMineCount();
+        private static MapLocation getLookForCheeseLocation() throws GameActionException {
+            int mineCount = Communications.getMineCount();
 
-        if(mineCount <= 2 || random.nextInt(mineCount * 2) == 0) {
-            if(random.nextInt(3) == 0) {
-                MapLocation location = new MapLocation(Globals.mapWidth - Globals.location.x,
-                    Globals.mapHeight - Globals.location.y).translate(random.nextInt(30) - 15, random.nextInt(30) - 15);
+            if(mineCount <= 2 || random.nextInt(mineCount * 2) == 0) {
+                if(random.nextInt(3) == 0) {
+                    MapLocation location = new MapLocation(Globals.mapWidth - Globals.location.x,
+                        Globals.mapHeight - Globals.location.y).translate(random.nextInt(30) - 15, random.nextInt(30) - 15);
 
-                    if(!rc.onTheMap(location)) {
-                        return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-                    }
+                        if(!rc.onTheMap(location)) {
+                            return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                        }
 
-                    return location;
+                        return location;
+                } else {
+                    return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                }
             } else {
-                return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+                MapLocation mine = getRandomMinePositionByLoad();
+                targetedMineLocation = mine;
+                return mine;
             }
-        } else {
-            MapLocation mine = getRandomMinePosition();
-
-            return mine;
         }
-    }
 
     private static boolean isBehindKing() throws GameActionException {
         MapLocation king = Communications.getKingLocation();
@@ -323,7 +332,7 @@ public class BabyController {
         for(int i = 0; i < squeaks.length; i++) {
             int message = squeaks[i].getBytes();
 
-            if(message >> 28 == 2) { // is cheese squeak
+            if(message >> 29 == 2) { // is cheese squeak
                 MapLocation location = Communications.readCheeseSqueak(message);
 
                 targetLocation = location;
@@ -397,19 +406,19 @@ public class BabyController {
         }
     }
 
-    public static void lookForCheeseMine() throws GameActionException {
-        MapInfo[] mapInfos = rc.senseNearbyMapInfos();
+        public static void lookForCheeseMine() throws GameActionException {
+            MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
-        for (int i = 0; i < mapInfos.length; i++) {
-            if (mapInfos[i].hasCheeseMine() && (cheeseMineLocation == null || !Communications.foundMine(mapInfos[i].getMapLocation()))) {
-                cheeseMineLocation = mapInfos[i].getMapLocation();
+            for (int i = 0; i < mapInfos.length; i++) {
+                if (mapInfos[i].hasCheeseMine() && (cheeseMineLocation == null || !Communications.foundMine(mapInfos[i].getMapLocation()))) {
+                    cheeseMineLocation = mapInfos[i].getMapLocation();
+                    targetedMineLocation = mapInfos[i].getMapLocation();
+                    // rc.setTimelineMarker("Discovered cheese mine! " + cheeseMineLocation, 0, 255, 0);
 
-                // rc.setTimelineMarker("Discovered cheese mine! " + cheeseMineLocation, 0, 255, 0);
-
-                break;
+                    break;
+                }
             }
         }
-    }
 
     private static void fleeCat() throws GameActionException {
         Cats.lookForCat();
@@ -472,6 +481,52 @@ public class BabyController {
         if(rc.canTransferCheese(location.translate(0, -1), rc.getRawCheese())) rc.transferCheese(location.translate(0, -1), rc.getRawCheese());
         if(rc.canTransferCheese(location.translate(1, -1), rc.getRawCheese())) rc.transferCheese(location.translate(1, -1), rc.getRawCheese());
     }
+    private static void updateMapWeights() throws GameActionException{
+            int nMines = Communications.getMineCount();
+
+
+            // compute weights (inverse load)
+            w0 = (nMines > 0) ? 255 - Communications.getLoad(Communications.getMine(0)) : 0;
+            w1 = (nMines > 1) ? 255 - Communications.getLoad(Communications.getMine(1)) : 0;
+            w2 = (nMines > 2) ? 255 - Communications.getLoad(Communications.getMine(2)) : 0;
+            w3 = (nMines > 3) ? 255 - Communications.getLoad(Communications.getMine(3)) : 0;
+            w4 = (nMines > 4) ? 255 - Communications.getLoad(Communications.getMine(4)) : 0;
+            w5 = (nMines > 5) ? 255 - Communications.getLoad(Communications.getMine(5)) : 0;
+            w6 = (nMines > 6) ? 255 - Communications.getLoad(Communications.getMine(6)) : 0;
+            w7 = (nMines > 7) ? 255 - Communications.getLoad(Communications.getMine(7)) : 0;
+
+            // compute total weight
+           total = w0 + w1 + w2 + w3 + w4 + w5 + w6 + w7;
+
+        }
+        private static MapLocation getRandomMinePositionByLoad() throws GameActionException {
+            int nMines = Communications.getMineCount();
+
+            if (nMines <= 0) {
+                
+                return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+            }
+
+            if (total <= 0) {
+                // all mines full → pick uniformly
+                return Communications.getMine(random.nextInt(nMines));
+            }
+
+            int r = random.nextInt(total);
+
+            // pick mine based on cumulative weight
+            if (r < w0) return Communications.getMine(0); r -= w0;
+            if (r < w1) return Communications.getMine(1); r -= w1;
+            if (r < w2) return Communications.getMine(2); r -= w2;
+            if (r < w3) return Communications.getMine(3); r -= w3;
+            if (r < w4) return Communications.getMine(4); r -= w4;
+            if (r < w5) return Communications.getMine(5); r -= w5;
+            if (r < w6) return Communications.getMine(6); r -= w6;
+            if (r < w7) return Communications.getMine(7);
+
+            // fallback (shouldn't happen)
+            return Communications.getMine(nMines - 1);
+        }
 
     public static void run(RobotController rc) throws GameActionException {
         random.setSeed(rc.getID());
@@ -503,13 +558,13 @@ public class BabyController {
             for (Message message : Globals.squeaks) {
                 int data = message.getBytes();
 
-                if(data >> 28 == 3) { // is micro squeak
+                if(data >> 29 == 3) { // is micro squeak
                     microSqueak = true;
                     microSqueakSourceLocation = message.getSource();
                     microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
                 }
 
-                if(data >> 28 == 4) { // is cat squeak
+                if(data >> 29 == 4) { // is cat squeak
                     Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
                 }
             }
@@ -517,13 +572,13 @@ public class BabyController {
             for (Message message : Globals.immediateSqueaks) {
                 int data = message.getBytes();
 
-                if(data >> 28 == 3) { // is micro squeak
+                if(data >> 29 == 3) { // is micro squeak
                     microSqueak = true;
                     microSqueakSourceLocation = message.getSource();
                     microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
                 }
 
-                if(data >> 28 == 4) { // is cat squeak
+                if(data >> 29 == 4) { // is cat squeak
                     Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
                 }
             }
@@ -638,14 +693,17 @@ public class BabyController {
 
                     tryTransferCheese(ratKingLocation);
 
-                    if(cheeseMineLocation != null) {
-                        int squeak = Communications.generateMineSqueak(cheeseMineLocation);
+                    if(cheeseMineLocation != null || targetedMineLocation != null) {
+                        if(cheeseMineLocation==null){
+                            cheeseMineLocation=targetedMineLocation;
+                        }
+                        int squeak = Communications.generateMineSqueak(rc.getRawCheese(),targetedMineLocation,cheeseMineLocation);
 
                         rc.squeak(squeak);
 
                         cheeseMineLocation = null;
+                        targetedMineLocation = null;
                     }
-
                     goToState("locateCheese");
                 } else {
                     senseEnvironment();
