@@ -54,7 +54,7 @@ public class Pathfinding {
             closestGoalDistance = distance;
         }
 
-        Globals.rc.setIndicatorDot(location, (int)(data[location.y * Globals.mapWidth + location.x] & 0b111111111111111) * 9, 0, 0);
+        // Globals.rc.setIndicatorDot(location, (int)(data[location.y * Globals.mapWidth + location.x] & 0b111111111111111) * 9, 0, 0);
     }
 
     private static MapLocation popLocationFromQueue() {
@@ -289,8 +289,6 @@ public class Pathfinding {
             
             // full boxed
             case 0b11110:
-                System.out.println("\n\nStuck\n");
-                Globals.rc.setTimelineMarker("Stuck " + data, 255, 125, 0);
                 break;
 
             default:

@@ -1,5 +1,6 @@
 package sprint_1;
 
+import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 
@@ -61,13 +62,14 @@ public class Communications {
             }
 
             int wordBit = wordIndex * WORD_LENGTH;
+            int wordWriteOffset = Math.max(0, bitIndex - wordBit);
 
-            int mask = (1 << Math.min((bitIndex + bitLength - wordBit), WORD_LENGTH)) - 1;
-            mask = mask << Math.max(0, bitIndex - wordBit);
+            int mask = (1 << Math.min((bitIndex + bitLength - wordBit - wordWriteOffset), WORD_LENGTH)) - 1;
+            mask = ~(mask << wordWriteOffset);
 
-            word &= ~mask;
+            word &= mask;
 
-            word |= ((value >> Math.max(0, wordBit - bitIndex)) << Math.max(0, bitIndex - wordBit)) & WORD_MASK;
+            word |= ((value >>> Math.max(0, wordBit - bitIndex)) << wordWriteOffset) & WORD_MASK;
 
             Globals.rc.writeSharedArray(wordIndex, word);
         }
@@ -124,6 +126,27 @@ public class Communications {
         int locationData = data - ( 3 << 29 );
 
         return new MapLocation(undiddleX(locationData), undiddleY(locationData));
+    }
+
+    public static int generateCatSqueak(MapLocation catLocation, Direction catDirection) {
+        int packedLocation = diddleXY(catLocation.x, catLocation.y); 
+        int packedDir = catDirection.ordinal() << 12;                
+
+        return (4 << 28) | packedDir | packedLocation;
+    }
+
+    public static MapLocation readCatSqueakLocation(int data) {
+        int payload = data & ((1 << 15) - 1); 
+        int locBits = payload & ((1 << 12) - 1);
+
+        return new MapLocation(undiddleX(locBits), undiddleY(locBits));
+    }
+
+    public static Direction readCatSqueakDirection(int data) {
+        int payload = data & ((1 << 15) - 1);
+        int dirBits = (payload >>> 12) & 7;
+
+        return Direction.values()[dirBits];
     }
 
     //mine indexes start at 0
