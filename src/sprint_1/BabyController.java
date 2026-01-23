@@ -485,7 +485,7 @@ public class BabyController {
             Cats.tick();
             Map.tick();
 
-            if(rc.getRoundNum() >= 1950 && rc.getGlobalCheese() > 200) {
+            if(((rc.getRoundNum() >= 1000 && rc.getRoundNum() <= 1200 && (rc.isCooperation()||rc.getGlobalCheese()>=2000))|| rc.getRoundNum()>=1950)  && rc.getGlobalCheese() > 200) {
                 boolean kingMakingSqueak = false;
                 MapLocation kingMakingTargetLocation = null;
                 if(rc.canBecomeRatKing()) rc.becomeRatKing();
@@ -494,7 +494,7 @@ public class BabyController {
 
                     if(data >> 28 == 5) { // is micro squeak
                         kingMakingSqueak = true;
-                        kingMakingTargetLocation = Communications.decodeMicroSqueak(data);
+                        kingMakingTargetLocation = Communications.decodeKingMakerSqueak(data);
                     }
                 }
                 
