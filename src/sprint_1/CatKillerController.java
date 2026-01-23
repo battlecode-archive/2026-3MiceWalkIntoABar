@@ -34,44 +34,6 @@ public class CatKillerController {
         }
     }
 
-    public static void moveSmart(Direction direction) throws GameActionException {
-        if (direction != null) {
-            if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
-
-            if (rc.canMove(direction)) {
-                rc.move(direction);
-            } else {
-                Map.update(Globals.location.add(direction), false);
-            }
-
-            if(rc.canTurn()) {
-                if(lookLeft) {
-                    rc.turn(direction.rotateLeft().rotateLeft());
-                } else {
-                    rc.turn(direction.rotateRight().rotateRight());
-                }
-
-                lookLeft = !lookLeft;
-            }
-        }
-    }
-
-    public static void moveSmartFleeing(Direction direction) throws GameActionException {
-        if (direction != null) {
-            if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
-
-            if (rc.canMove(direction)) {
-                rc.move(direction);
-            } else {
-                Map.update(Globals.location.add(direction), false);
-            }
-
-            if(rc.canTurn()) {
-                rc.turn(direction.opposite());
-            }
-        }
-    }
-
     public static void moveDumb(Direction direction) throws GameActionException {
         if (direction != null) {
             if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
@@ -83,12 +45,46 @@ public class CatKillerController {
             }
         }
     }
-    public static void moveTrap(Direction direction) throws GameActionException {
+    public static void moveBait(Direction direction) throws GameActionException {
         if (direction != null) {
+            if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
+
             if (rc.canMove(direction)) {
                 rc.move(direction);
             } else {
                 Map.update(Globals.location.add(direction), false);
+            }
+
+            if(rc.canTurn()) rc.turn(direction.opposite());
+        }
+    }
+
+    private static void tryAttackCat(RobotInfo[] catInfos) throws GameActionException {
+        for(RobotInfo catInfo: catInfos) {
+            if(!rc.isActionReady()) break;
+
+            if(rc.canAttack(catInfo.getLocation())) {
+                rc.attack(catInfo.getLocation());
+
+                break;
+            }
+
+            if(rc.canAttack(catInfo.getLocation().translate(1, 0))) {
+                rc.attack(catInfo.getLocation().translate(1, 0));
+
+                break;
+            }
+
+            if(rc.canAttack(catInfo.getLocation().translate(1, 1))) {
+                rc.attack(catInfo.getLocation().translate(1, 1));
+
+                break;
+            }
+
+            if(rc.canAttack(catInfo.getLocation().translate(0, 1))) {
+                rc.attack(catInfo.getLocation().translate(0, 1));
+
+                break;
             }
         }
     }
@@ -130,177 +126,66 @@ public class CatKillerController {
             if(!Cats.canSeeCat()) BabyController.run(rc);
             
             senseEnvironment();
+            
+            int randomValue = random.nextInt(4);
+            Direction behind = Cats.lastSeenFacing.opposite();
 
-            boolean panicMode = Communications.getPanicMode();
-            MapLocation kingLocation = Communications.getKingLocation();
-            boolean shouldCatTrap = false;
+            switch(randomValue){
+                case 0:
+                    targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.add(behind));
+                    break;
+                case 1:
+                    targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate(1, 0).add(behind));
+                    break;
+                case 2:
+                    targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate(0, 1).add(behind));
+                    break;
+                case 3:
+                    targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate(1, 1).add(behind));
+                    break;
+            }
 
-            if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
-                if(rc.isMovementReady()) {
-                    targetLocation = Utils.clampOnMap(kingLocation.translate((Globals.location.x - kingLocation.x) * 10, (Globals.location.y - kingLocation.y) * 10));
+            MapLocation catLocation = Cats.lastSeenLocation;
+            Direction catFacing = Cats.lastSeenFacing;
+            MapLocation location = Globals.location;
 
-                    rc.setIndicatorLine(Globals.location, targetLocation, 0, 255, 255);
+            boolean shouldBait =
+                catLocation.add(catFacing).equals(location)
+                || catLocation.translate(1, 0).add(catFacing).equals(location)
+                || catLocation.translate(0, 1).add(catFacing).equals(location)
+                || catLocation.translate(1, 1).add(catFacing).equals(location);
 
-                    Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+            if (shouldBait) targetLocation = Utils.clampOnMap(location.add(catFacing));         
+            
+            rc.setIndicatorLine(location, Cats.lastSeenLocation, 255, 0, 0);
 
-                    moveSmart(direction);
-                }
+            if(!rc.isCooperation() || !shouldBait) tryAttackCat(rc.senseNearbyRobots(-1, Team.NEUTRAL));
+
+            if(!shouldBait && Cats.adjacentToCat(Globals.location, Cats.lastSeenLocation)) {
+                Direction direction = Utils.getDirectionTo(location, Cats.lastSeenLocation);
+                
+                if(rc.canTurn(direction)) rc.turn(direction);
             } else {
-                boolean attacked = false;
-
-                if(Cats.lastSeenLocation != null) {
-                    int randomValue = random.nextInt(4);
-                    Direction behind = Cats.lastSeenFacing.opposite();
-
-                    switch(randomValue){
-                        case 0:
-                            targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.add(behind));
-                            break;
-                        case 1:
-                            targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate(1, 0).add(behind));
-                            break;
-                        case 2:
-                            targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate(0, 1).add(behind));
-                            break;
-                        case 3:
-                            targetLocation = Utils.clampOnMap(Cats.lastSeenLocation.translate(1, 1).add(behind));
-                            break;
-                    }
-
-                    Direction catDir = Cats.lastSeenFacing;
-                    MapLocation me = Globals.location;
-                    MapLocation base = Cats.lastSeenLocation;
-
-                    boolean inFront =
-                        base.directionTo(me) == catDir
-                        || base.translate(1, 0).directionTo(me) == catDir
-                        || base.translate(0, 1).directionTo(me) == catDir
-                        || base.translate(1, 1).directionTo(me) == catDir;
-
-                    int minDist =
-                        Math.min(
-                            Math.min(
-                                Utils.limmyDistance(me, base),
-                                Utils.limmyDistance(me, base.translate(1, 0))
-                            ),
-                            Math.min(
-                                Utils.limmyDistance(me, base.translate(0, 1)),
-                                Utils.limmyDistance(me, base.translate(1, 1))
-                            )
-                        );
-
-                    if (inFront && minDist <= 2) {
-                        targetLocation = Utils.clampOnMap(me.add(catDir));
-                        shouldCatTrap = true;
-                    }                    
-                }else{
-                    return;
-                }
-
-                RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-
-                int cheeseToUse = rc.getGlobalCheese()>400||rc.getRawCheese()>2?2:0;
-
-                for(RobotInfo catInfo: catInfos) {
-                    if(attacked || shouldCatTrap) {
-                        break;
-                    }
-
-                    if(rc.canAttack(catInfo.getLocation())) {
-                        rc.attack(catInfo.getLocation(), cheeseToUse);
-                        attacked = true;
-                        break;
-                    }
-
-                    if(rc.canAttack(catInfo.getLocation().translate(1, 0))) {
-                        rc.attack(catInfo.getLocation().translate(1, 0), cheeseToUse);
-                        attacked = true;
-                        break;
-                    }
-
-                    if(rc.canAttack(catInfo.getLocation().translate(1, 1))) {
-                        rc.attack(catInfo.getLocation().translate(1, 1), cheeseToUse);
-                        attacked = true;
-                        break;
-                    }
-
-                    if(rc.canAttack(catInfo.getLocation().translate(0, 1))) {
-                        rc.attack(catInfo.getLocation().translate(0, 1), cheeseToUse);
-                        attacked = true;
-                        break;
-                    }
-                }
-
                 if (rc.isMovementReady()) {
-                    Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+                    Direction direction = Pathfinding.getNextMove(targetLocation);
 
-                    if (Pathfinding.failed) {
-                        targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-                    }
-                    if(!shouldCatTrap){
-                        moveDumb(direction);
+                    if(shouldBait){
+                        moveBait(direction);
                     }else{
-                        moveTrap(direction);
+                        moveDumb(direction);
                     }
-                    
-                    if(shouldCatTrap&&!attacked){
-                        if(rc.canPlaceCatTrap(Globals.location)){
-                            rc.placeCatTrap(Globals.location);
-                            attacked=true;
-                        }
-                    }
-
                 }
 
                 Globals.update();
-
-                if (!attacked) {
-                    catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-
-                    for(RobotInfo catInfo: catInfos) {
-                        if(attacked) {
-                            break;
-                        }
-                        // if(rc.canPlaceCatTrap(rc.getLocation())){
-                        //     rc.placeCatTrap(rc.getLocation());
-                        //     attacked = true;
-                        //     break;
-                        // }
-                        if(rc.canAttack(catInfo.getLocation())) {
-                            rc.attack(catInfo.getLocation(), cheeseToUse);
-                            attacked = true;
-                            break;
-                        }
-
-                        if(rc.canAttack(catInfo.getLocation().translate(1, 0))) {
-                            rc.attack(catInfo.getLocation().translate(1, 0), cheeseToUse);
-                            attacked = true;
-                            break;
-                        }
-
-                        if(rc.canAttack(catInfo.getLocation().translate(1, 1))) {
-                            rc.attack(catInfo.getLocation().translate(1, 1), cheeseToUse);
-                            attacked = true;
-                            break;
-                        }
-
-                        if(rc.canAttack(catInfo.getLocation().translate(0, 1))) {
-                            rc.attack(catInfo.getLocation().translate(0, 1), cheeseToUse);
-                            attacked = true;
-                            break;
-                        }
-                    }
-                }
-                
-
-                if (Globals.location.equals(targetLocation)) {
-                    targetLocation = new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
-                }
             }
 
-            if(rc.getRoundNum() - spawnRound > 150 || rc.getHealth()<=40){
-                return;
+            if(shouldBait && rc.canPlaceCatTrap(Globals.location.add(rc.getDirection()))){
+                rc.placeCatTrap(Globals.location.add(rc.getDirection()));
             }
+
+            tryAttackCat(rc.senseNearbyRobots(-1, Team.NEUTRAL));
+
+            if(rc.getRoundNum() - spawnRound > 30 || rc.getHealth() <= 40) BabyController.run(rc);
 
             rc.setIndicatorString("We, the unwilling, led by the unqualified, have done so much, with so little, for so long, that we now achieve the impossible with nothing.");
             

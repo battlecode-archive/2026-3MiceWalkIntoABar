@@ -80,11 +80,19 @@ public class Cats {
         return direction;
     }
 
-    public static boolean shouldKillCats(Random random) {
+    public static boolean shouldKillCats(Random random) throws GameActionException {
         boolean endOfGame = Globals.rc.getRoundNum() >= 1800;
         boolean stillCooperation = Globals.rc.isCooperation() && Globals.rc.getRoundNum() >= 400 && Globals.rc.getGlobalCheese() > 800;
         boolean probablySafe = Globals.rc.getRoundNum() >= 1000 && Globals.rc.getGlobalCheese() > 1400 && random.nextInt(2) == 0;
+        boolean panicing = Communications.getPanicMode();
 
-        return (endOfGame || stillCooperation || probablySafe);
+        return (endOfGame || stillCooperation || probablySafe || panicing);
     }
+
+    public static boolean adjacentToCat(MapLocation location, MapLocation catLocation) {
+        int dx = location.x - catLocation.x;
+        int dy = location.y - catLocation.y;
+
+        return dx >= -1 && dx <= 2 && dy >= -1 && dy <= 2;
+    } 
 }
