@@ -12,7 +12,6 @@ import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
 import battlecode.common.Team;
-import battlecode.common.UnitType;
 
 public class KingController {
     private static Random random = new Random();
@@ -363,8 +362,10 @@ public class KingController {
             }
 
             Globals.update();
-
-            Communications.setKingLocation(Globals.location);
+            if(rc.getID()<1000){
+                Communications.setKingLocation(Globals.location);
+            }
+            
 
             if(catInfos.length > 0) {
                 Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());

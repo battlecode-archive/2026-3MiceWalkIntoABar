@@ -10,6 +10,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
+import battlecode.common.UnitType;
 
 public class BabyController {
     public static final int TRAP_MIN_CHEESE = 800; // min cheese to be able to place trap
@@ -468,6 +469,44 @@ public class BabyController {
         if(rc.canTransferCheese(location.translate(0, -1), rc.getRawCheese())) rc.transferCheese(location.translate(0, -1), rc.getRawCheese());
         if(rc.canTransferCheese(location.translate(1, -1), rc.getRawCheese())) rc.transferCheese(location.translate(1, -1), rc.getRawCheese());
     }
+    public static boolean isFront3x3Empty(MapLocation ratLoc, Direction ratDir)
+        throws GameActionException {
+
+        MapLocation center = ratLoc.add(ratDir).add(ratDir);
+        RobotController rc = Globals.rc;
+
+        MapLocation m;
+
+        m = center.translate(-1, -1);
+        if (!rc.onTheMap(m) || !rc.sensePassability(m)) return false;
+
+        m = center.translate(0, -1);
+        if (!rc.onTheMap(m) || !rc.sensePassability(m)) return false;
+
+        m = center.translate(1, -1);
+        if (!rc.onTheMap(m) || !rc.sensePassability(m)) return false;
+
+        m = center.translate(-1, 0);
+        if (!rc.onTheMap(m) || !rc.sensePassability(m)) return false;
+
+        m = center;
+        if (!rc.onTheMap(m) || !rc.sensePassability(m)) return false;
+
+        m = center.translate(1, 0);
+        if (!rc.onTheMap(m) || !rc.sensePassability(m)) return false;
+
+        m = center.translate(-1, 1);
+        if (!rc.onTheMap(m) || !rc.sensePassability(m)) return false;
+
+        m = center.translate(0, 1);
+        if (!rc.onTheMap(m) || !rc.sensePassability(m)) return false;
+
+        m = center.translate(1, 1);
+        if (!rc.onTheMap(m) || !rc.sensePassability(m)) return false;
+
+        return true;
+    }
+
 
     public static void run(RobotController rc) throws GameActionException {
         random.setSeed(rc.getID());
@@ -485,10 +524,10 @@ public class BabyController {
             Cats.tick();
             Map.tick();
 
-            if(((rc.getRoundNum() >= 1000 && rc.getRoundNum() <= 1200 && (rc.isCooperation()||rc.getGlobalCheese()>=2000))|| rc.getRoundNum()>=1950)  && rc.getGlobalCheese() > 200) {
+            if(((rc.getRoundNum() >= 800 && rc.getRoundNum() <= 900 && (rc.isCooperation()||rc.getGlobalCheese()>=2000))|| rc.getRoundNum()>=1950)  && rc.getGlobalCheese() > 200) {
                 boolean kingMakingSqueak = false;
                 MapLocation kingMakingTargetLocation = null;
-                if(rc.canBecomeRatKing()) rc.becomeRatKing();
+                if(rc.canBecomeRatKing()) {rc.becomeRatKing(); KingController.run(rc);}
                 for (Message message : Globals.squeaks) {
                     int data = message.getBytes();
 
@@ -503,8 +542,12 @@ public class BabyController {
                     targetLocation = kingMakingTargetLocation;
                     System.out.println("Recieved target location for king making: " + kingMakingTargetLocation);
                 }else{
-                    rc.squeak(Communications.generateKingMakerSqueak(rc.getLocation()));
-                    System.out.println("No target location for king making, sending own location: " + rc.getLocation());
+                    if(isFront3x3Empty(Globals.location, rc.getDirection())){
+                        rc.squeak(Communications.generateKingMakerSqueak(rc.getLocation()));
+                        System.out.println("No target location for king making, sending own location: " + rc.getLocation());
+                        targetLocation = rc.getLocation().add(rc.getDirection()).add(rc.getDirection());
+                    }
+                    
                 }
             }
 
@@ -632,7 +675,12 @@ public class BabyController {
                 fleeCat();
             } else if (state.equals("returnCheese")) {
                 MapLocation ratKingLocation = Communications.getKingLocation();
-
+                RobotInfo[] teammates=rc.senseNearbyRobots(-1, Globals.allyTeam);
+                for( RobotInfo info : teammates){
+                    if(info.getType()==UnitType.RAT_KING){
+                        ratKingLocation=info.getLocation();
+                    }
+                }
                 if (rc.getRawCheese() == 0) {
                     goToState("locateCheese");
                 } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
