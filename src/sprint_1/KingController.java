@@ -256,11 +256,7 @@ public class KingController {
         }
     }
 
-    public static boolean shouldMakeCatKillers() {
-        if(Globals.rc.getRoundNum() >= 1800 && Globals.rc.getGlobalCheese() > 400) return true;
-        
-        return Globals.rc.isCooperation() && Globals.rc.getRoundNum() >= 1000 && random.nextInt(3) == 0;
-    }
+
 
     public static void run(RobotController rc) throws GameActionException {
         random.setSeed(rc.getID());
@@ -275,6 +271,7 @@ public class KingController {
 
         while (true) {
             Globals.update();
+            Globals.updateSqueaks();
 
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
             RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
@@ -371,27 +368,18 @@ public class KingController {
 
                 tryPlaceDirtOptimized(direction);
 
-                Communications.setRatSpawnType(0);
                 trySpawnOptimized(direction);
             }
 
             if(enemyInfos.length > 0) {
                 Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
 
-                Communications.setRatSpawnType(0);
                 trySpawnOptimized(direction);
             }
 
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
 
             if (!panicMode && rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100)) {
-                        
-                if(shouldMakeCatKillers()) {
-                    Communications.setRatSpawnType(1);
-                } else {
-                    Communications.setRatSpawnType(0);
-                }
-
                 MapLocation target = new MapLocation(Globals.mapWidth - Globals.location.x,
                     Globals.mapHeight - Globals.location.y);
 
