@@ -269,7 +269,7 @@ public class KingController {
             int totalCheese
     ) {
 
-        boolean excessCheeseSpawn = totalCheese > 1500;
+        boolean excessCheeseSpawn = totalCheese > 2500;
 
         boolean normalSpawnCondition =
                 !panicMode
