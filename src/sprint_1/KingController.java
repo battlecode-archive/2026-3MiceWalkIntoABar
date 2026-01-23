@@ -271,6 +271,7 @@ public class KingController {
 
         while (true) {
             Globals.update();
+            Globals.updateSqueaks();
 
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
             RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);

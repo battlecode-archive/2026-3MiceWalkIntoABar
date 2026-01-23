@@ -101,11 +101,14 @@ public class CatKillerController {
         int spawnRound =rc.getRoundNum();
         while (true) {
             Globals.update();
+            Globals.updateSqueaks();
             Cats.tick();
             Map.tick();
+
             boolean panicMode = Communications.getPanicMode();
             MapLocation kingLocation = Communications.getKingLocation();
             boolean shouldCatTrap = false;
+
             if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                 senseEnvironment();
 

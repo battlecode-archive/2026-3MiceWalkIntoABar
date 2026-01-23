@@ -496,6 +496,7 @@ public class BabyController {
             // }
 
             Globals.update();
+            Globals.updateSqueaks();
             Cats.tick();
             Map.tick();
 
