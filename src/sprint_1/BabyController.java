@@ -336,9 +336,10 @@ public class BabyController {
     }
 
     public static void moveSmart(Direction direction) throws GameActionException {
+        Cats.lookForCat();
         if (direction != null) {
             if(rc.getDirection() != direction && rc.canTurn(direction)) rc.turn(direction);
-
+            Cats.lookForCat();
             if(rc.canRemoveDirt(Globals.location.add(direction))) {
                 rc.removeDirt(Globals.location.add(direction));
             }
@@ -358,6 +359,7 @@ public class BabyController {
 
                 lookLeft = !lookLeft;
             }
+            Cats.lookForCat();
         }
     }
 
@@ -412,12 +414,22 @@ public class BabyController {
     }
 
     private static void fleeCat() throws GameActionException {
-        
-        if((Cats.canHearSqueak() || Cats.canSeeCat()) && Cats.shouldKillCats(random)) {
+        Message [] squeaks = rc.readSqueaks(-1);
+        for (int i = squeaks.length-1; i >= 0; i--) {
+            int data = squeaks[i].getBytes();
+            System.out.println("cat from squeak");
+            if(data >> 28 == 4) { // is cat squeak
+                Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
+                break;
+            }
+        }
+
+        if((Cats.canSeeCat()) && Cats.shouldKillCats(random)) {
             CatKillerController.run(rc);
         }
+
         
-        if(Cats.canSeeCat() || (Cats.canHearSqueak() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 18)) {
+        if(Cats.canSeeCat()  && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 18) {
             if(rc.canAttack(Cats.lastSeenLocation)){
                 rc.attack(Cats.lastSeenLocation);
             }
@@ -436,7 +448,7 @@ public class BabyController {
 
             lastFleedCatLocation = Cats.lastSeenLocation;
             lastFleedCatId = Cats.lastSeenId;
-            if(inCatVisionCone(rc.getLocation(), Cats.lastSeenLocation, Cats.lastSeenDirection)) {
+            if(inCatVisionCone(rc.getLocation(), Cats.lastSeenLocation, Cats.lastSeenFacing)) {
                 goToStateTemporary("fleeCat");
             }
         }
@@ -445,7 +457,7 @@ public class BabyController {
         int vx = (loc.x << 1) - ((catBase.x << 1) + 1);
         int vy = (loc.y << 1) - ((catBase.y << 1) + 1);
 
-        if (vx * vx + vy * vy > 40) return false;
+        if (vx * vx + vy * vy > 68) return false;
 
         return vx * catDir.dx + vy * catDir.dy >= 0;
     }
@@ -486,7 +498,7 @@ public class BabyController {
             Globals.updateSqueaks();
             Cats.tick();
             Map.tick();
-
+            Cats.lookForCat();
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
 
             boolean microSqueak = false;
