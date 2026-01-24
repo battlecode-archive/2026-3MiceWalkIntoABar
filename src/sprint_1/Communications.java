@@ -172,12 +172,12 @@ public class Communications {
 
     // bits 96 - 108
     public static void setKingLocation(MapLocation location, int i) throws GameActionException {
-        write(96-12*i, 6, location.x);
-        write(102-12*i, 6, location.y);
+        write(296-12*i, 6, location.x);
+        write(302-12*i, 6, location.y);
     }
 
     public static MapLocation getKingLocation(int i) throws GameActionException {
-        return new MapLocation(read(96-12*i, 6), read(102-12*i, 6));
+        return new MapLocation(read(296-12*i, 6), read(302-12*i, 6));
     }
     public static MapLocation getClosestKing(MapLocation location) throws GameActionException{
         MapLocation kLocation = getKingLocation(0 );
@@ -194,6 +194,25 @@ public class Communications {
                 kLocation = tLocation;
             }
         }
+        System.out.println(kLocation);
+        return kLocation;
+    }
+    public static int getClosestKingIdx(MapLocation location) throws GameActionException{
+        int kLocation = 0;
+        MapLocation tLocation = null;
+        int mdist = 10000;
+        int cdist=0;
+        for(int i = 0;i < 5;i++){
+            tLocation=Communications.getKingLocation(i);
+            if(tLocation.x == 0) continue;
+            cdist = Utils.manhatanDistance(location, tLocation);
+            
+            if(cdist<mdist){
+                mdist = cdist;
+                kLocation = i;
+            }
+        }
+        // System.out.println(kLocation);
         return kLocation;
     }
     public static int getKingIdx() throws GameActionException{
@@ -203,7 +222,7 @@ public class Communications {
             if(tLocation.x == 0) return i;
           
         }
-        return 0;
+        return 4;
     }
 
     // bits 108 - 111

@@ -22,6 +22,7 @@ public class BabyController {
 
     public static MapLocation spawnLocation;
     public static MapLocation cheeseMineLocation = null;
+    public static int closestKingIdx = -1;
 
     public static MapLocation targetLocation;
     public static RobotController rc;
@@ -545,6 +546,26 @@ public class BabyController {
             boolean panicMode = Communications.getPanicMode();
             MapLocation kingLocation = Communications.getClosestKing(Globals.location);
 
+            if(Communications.getSpawnNewKing()){
+                targetLocation = Communications.getNextKingLocation();
+                senseEnvironment();
+                if(rc.canBecomeRatKing()){ 
+                    rc.becomeRatKing();
+                    Communications.setSpawnNewKing(false);
+                    KingController.run(rc);
+                }
+                if(rc.isMovementReady()) {
+   
+                    Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+
+                    moveSmart(direction);
+                }
+                if(rc.canBecomeRatKing()){ 
+                    rc.becomeRatKing();
+                    Communications.setSpawnNewKing(false);
+                    KingController.run(rc);
+                }
+            }
             if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                 senseEnvironment();
 
@@ -629,7 +650,10 @@ public class BabyController {
 
                 fleeCat();
             } else if (state.equals("returnCheese")) {
-                MapLocation ratKingLocation = Communications.getClosestKing(Globals.location);
+                if(closestKingIdx == -1){
+                    closestKingIdx = Communications.getClosestKingIdx(Globals.location);
+                }
+                MapLocation ratKingLocation = Communications.getKingLocation(closestKingIdx);
 
                 if (rc.getRawCheese() == 0) {
                     goToState("locateCheese");
@@ -645,6 +669,7 @@ public class BabyController {
 
                         cheeseMineLocation = null;
                     }
+                    closestKingIdx = -1;
 
                     goToState("locateCheese");
                 } else {

@@ -22,7 +22,76 @@ public class KingController {
     private static boolean panicMode = false;
 
     public static int kingidx=8;
+    public static boolean spawnedKing = false;
 
+    public static boolean shouldSpawnNewKing() throws GameActionException{
+        boolean endOfMath = rc.getRoundNum() >= 1950;
+        boolean enoughCheese = rc.getGlobalCheese() > 2500;
+        boolean holdingMedium = rc.getGlobalCheese() > 1000 && rc.getRoundNum() > 800;
+        if(endOfMath || (!spawnedKing && (rc.getRoundNum() < 1150 && (enoughCheese || holdingMedium)))){
+            MapLocation nextLoc = findPassable3x3Center(rc.senseNearbyMapInfos());
+            if(nextLoc != null){
+                Communications.setNextKingLocation(nextLoc);
+                Communications.setSpawnNewKing(true);
+                spawnedKing = true;
+                return true;
+            }
+        }
+        return false;
+    }
+    public static MapLocation findPassable3x3Center(MapInfo[] locs) {
+        MapLocation o = rc.getLocation();
+
+        // 11x11 grid centered on king
+        boolean[] seen = new boolean[121];
+        boolean[] pass = new boolean[121];
+
+        for (int i = 0; i < locs.length; i++) {
+            MapLocation m = locs[i].getMapLocation();
+            int dx = m.x - o.x;
+            int dy = m.y - o.y;
+
+            if (dx < -5 || dx > 5 || dy < -5 || dy > 5) continue;
+
+            int idx = (dx + 5) * 11 + (dy + 5);
+            seen[idx] = true;
+            pass[idx] = locs[i].isPassable();
+        }
+
+        // Candidate centers must allow a full 3x3 (±1) inside vision
+        for (int cx = 1; cx <= 9; cx++) {
+            for (int cy = 1; cy <= 9; cy++) {
+
+                int dx = cx - 5;
+                int dy = cy - 5;
+
+                // Exclude overlap with king 3x3
+                if (Math.abs(dx) <= 2 && Math.abs(dy) <= 2) continue;
+
+                int c = cx * 11 + cy;
+
+                // Check full 3x3
+                if (
+                    seen[c] && pass[c] &&
+
+                    seen[c - 12] && pass[c - 12] &&
+                    seen[c - 11] && pass[c - 11] &&
+                    seen[c - 10] && pass[c - 10] &&
+
+                    seen[c - 1]  && pass[c - 1]  &&
+                    seen[c + 1]  && pass[c + 1]  &&
+
+                    seen[c + 10] && pass[c + 10] &&
+                    seen[c + 11] && pass[c + 11] &&
+                    seen[c + 12] && pass[c + 12]
+                ) {
+                    return o.translate(dx, dy);
+                }
+            }
+        }
+
+        return null;
+    }
     private static MapLocation getSpawnLocationFromIndex(int index) {
         switch (index) {
             case 0:
@@ -312,7 +381,7 @@ public class KingController {
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
             RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
             boolean microSqueak = false;
-
+            shouldSpawnNewKing();
             if(catInfos.length > 0 && Utils.manhatanDistance(Globals.location, catInfos[0].getLocation()) <= 3) {
                 panicMode = true;
             } else {
@@ -360,15 +429,15 @@ public class KingController {
                 if (rc.isMovementReady()) {
                     MapLocation targetLocation = spawnLocation;
                     int counter = 1;
-
-                    int mineCount = Communications.getMineCount();
-
+                    int ccIdx=Communications.getKingIdx()+1;
+                    int mineCount = Communications.getMineCount()/ (ccIdx);
+                    int start =  kingidx*mineCount;
                     rc.setIndicatorLine(Globals.location, spawnLocation, 255, 255, 0);
-
-                    for(int i = 0; i < mineCount; i++) {
+                    System.out.println("idx: "+ kingidx+" Start: "+ start+ "Minecount: "+ mineCount+ " spawning:"+ Communications.getSpawnNewKing());
+                    for(int i = 0; i < Math.min(Communications.getMineCount(),1000); i++) {
                         MapLocation mine = Communications.getMine(i);
 
-                        rc.setIndicatorLine(Globals.location, mine, 0, 255, 255);
+                        // rc.setIndicatorLine(Globals.location, mine, 0, 255, 255);
 
                         targetLocation = targetLocation.translate(mine.x, mine.y);
                         
@@ -396,7 +465,7 @@ public class KingController {
             }
 
             Globals.update();
-
+            
             Communications.setKingLocation(Globals.location,kingidx);
 
             if(catInfos.length > 0) {
@@ -435,7 +504,7 @@ public class KingController {
                     }
                 }
             }
-            System.out.println("KingIdx: "+ kingidx);
+            // System.out.println("KingIdx: "+ kingidx);
             if(!Micro.inMicro()) {
                 rc.setIndicatorString("Cheese: " + rc.getGlobalCheese());
             }
