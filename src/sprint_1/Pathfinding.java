@@ -11,6 +11,7 @@ public class Pathfinding {
     public static boolean failed = false;
 
     private static MapLocation target;
+    private static MapLocation lastTarget;
     private static MapLocation closestGoal;
     private static int closestGoalDistance;
 
@@ -37,8 +38,6 @@ public class Pathfinding {
     private static int backupModeDistance;
     private static int backupModeTimer;
 
-    private static Random random = new Random();
-
     private static void addLocationToQueue(MapLocation location, int depth) throws GameActionException {
         queue[queueHead] = (char)location.x;
         queue[queueHead + 1] = (char)location.y;
@@ -54,7 +53,7 @@ public class Pathfinding {
             closestGoalDistance = distance;
         }
 
-        Globals.rc.setIndicatorDot(location, (int)(data[location.y * Globals.mapWidth + location.x] & 0b111111111111111) * 9, 0, 0);
+        // Globals.rc.setIndicatorDot(location, (int)(data[location.y * Globals.mapWidth + location.x] & 0b111111111111111) * 9, 0, 0);
     }
 
     private static MapLocation popLocationFromQueue() {
@@ -74,11 +73,15 @@ public class Pathfinding {
     public static Direction getNextMove(MapLocation target) throws GameActionException {
         failed = false;
 
-        Globals.rc.setIndicatorLine(Globals.location, target, 0, 255, 0);
+        if(lastTarget == null || !lastTarget.equals(target)) backupMode = false;
+
+        lastTarget = target;
 
         // int startByteCode = Clock.getBytecodeNum();
 
         if(backupMode) {
+            Globals.rc.setIndicatorLine(Globals.location, target, 255, 255, 0);
+
             backupModeTimer--;
 
             if(Globals.location.distanceSquaredTo(target) < backupModeDistance) {
@@ -92,6 +95,8 @@ public class Pathfinding {
             } else {
                 return Bugnav.getNextMove(target);
             }
+        } else {
+            Globals.rc.setIndicatorLine(Globals.location, target, 0, 255, 0);
         }
 
         Pathfinding.target = target;
@@ -289,8 +294,6 @@ public class Pathfinding {
             
             // full boxed
             case 0b11110:
-                System.out.println("\n\nStuck\n");
-                Globals.rc.setTimelineMarker("Stuck " + data, 255, 125, 0);
                 break;
 
             default:
