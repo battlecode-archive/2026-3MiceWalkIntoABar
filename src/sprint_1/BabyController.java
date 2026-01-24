@@ -532,7 +532,7 @@ public class BabyController {
                 }
             }
 
-            if ((enemyInfos.length > 0 || microSqueak) && Micro.cooldownTimer <= 0) {
+            if ((enemyInfos.length > 0 || microSqueak || rc.getCarrying() != null) && Micro.cooldownTimer <= 0) {
                 if(enemyInfos.length > 0) rc.setIndicatorLine(Globals.location, enemyInfos[0].getLocation(), 255, 84, 195);
                 
                 if(microSqueak) {

@@ -265,7 +265,7 @@ public class Micro {
                 }
             }
 
-            timer = 0;
+            if(rc.getCarrying() != null) timer = 0;
         }
 
         if(rc.canTurn()) rc.turn(facing.opposite());
