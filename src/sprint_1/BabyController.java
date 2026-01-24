@@ -61,6 +61,10 @@ public class BabyController {
             } else {
                 return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
             }
+        } else if (mineCount > 0 && random.nextInt(2) == 0) {
+            MapLocation mine = Communications.getMine(Communications.getPriorityMine());
+
+            return mine;
         } else {
             MapLocation mine = getRandomMinePosition();
 

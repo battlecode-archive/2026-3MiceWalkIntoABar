@@ -12,7 +12,6 @@ import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
 import battlecode.common.Team;
-import battlecode.common.UnitType;
 
 public class KingController {
     private static Random random = new Random();
@@ -21,6 +20,8 @@ public class KingController {
     private static MapLocation spawnLocation;
 
     private static boolean panicMode = false;
+
+    private static int prioritizeMineTimer = 0;
 
     private static MapLocation getSpawnLocationFromIndex(int index) {
         switch (index) {
@@ -288,8 +289,6 @@ public class KingController {
         if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
     }
 
-
-
     public static void run(RobotController rc) throws GameActionException {
         random.setSeed(rc.getID());
         
@@ -298,8 +297,6 @@ public class KingController {
         Micro.init(rc);
 
         spawnLocation = Globals.location;
-
-        int count = 0;
 
         while (true) {
             Globals.update();
@@ -434,13 +431,27 @@ public class KingController {
                 }
             }
 
-            if(!Micro.inMicro()) {
-                rc.setIndicatorString("Cheese: " + rc.getGlobalCheese());
+            int mineCount = Communications.getMineCount();
+
+            if(prioritizeMineTimer <= 0 && mineCount > 0) {
+                int priorityMine = Communications.getPriorityMine();
+
+                priorityMine++;
+
+                if(priorityMine >= mineCount) priorityMine = 0;
+
+                Communications.setPriorityMine(priorityMine);
+
+                prioritizeMineTimer = 20;
             }
 
-            Clock.yield();
+            if(mineCount > 0) {
+                rc.setIndicatorLine(Globals.location, Communications.getMine(Communications.getPriorityMine()), 255, 255, 0);
+            }
 
-            count++;
+            prioritizeMineTimer--;
+
+            Clock.yield();
         }
     }
 }
