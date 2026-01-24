@@ -264,6 +264,8 @@ public class Micro {
                     }
                 }
             }
+
+            timer = 0;
         }
 
         if(rc.canTurn()) rc.turn(facing.opposite());
@@ -475,6 +477,71 @@ public class Micro {
 
         cellHeuristics = Constants.nullString4096.toCharArray();
 
+        RobotInfo carryingUnit = rc.getCarrying();
+
+        if(carryingUnit != null && rc.isActionReady()) {
+            updateThrowingMicroAt(-1, -1);
+            updateThrowingMicroAt(0, -1);
+            updateThrowingMicroAt(1, -1);
+
+            updateThrowingMicroAt(-1, 0);
+            updateThrowingMicroAt(1, 0);
+
+            updateThrowingMicroAt(-1, 1);
+            updateThrowingMicroAt(0, 1);
+            updateThrowingMicroAt(1, 1);
+
+            int value = cellHeuristics[9];
+            Direction throwDirection = Direction.SOUTHWEST;
+
+            if (cellHeuristics[10] > value) {
+                value = cellHeuristics[10];
+                throwDirection = Direction.SOUTH;
+            }
+
+            if (cellHeuristics[11] > value) {
+                value = cellHeuristics[11];
+                throwDirection = Direction.SOUTHEAST;
+            }
+
+            if (cellHeuristics[12] > value) {
+                value = cellHeuristics[12];
+                throwDirection = Direction.WEST;
+            }
+
+            if (cellHeuristics[14] > value) {
+                value = cellHeuristics[14];
+                throwDirection = Direction.EAST;
+            }
+
+            if (cellHeuristics[15] > value) {
+                value = cellHeuristics[15];
+                throwDirection = Direction.NORTHWEST;
+            }
+
+            if (cellHeuristics[16] > value) {
+                value = cellHeuristics[16];
+                throwDirection = Direction.NORTH;
+            }
+
+            if (cellHeuristics[17] > value) {
+                value = cellHeuristics[17];
+                throwDirection = Direction.NORTHEAST;
+            }
+
+            if(rc.canTurn(throwDirection)) {
+                rc.turn(throwDirection);
+                
+                if(rc.canThrowRat()) rc.throwRat();
+
+                exhaustTimer = EXHAUSTION_TIME;
+            } else {
+                if(rc.canThrowRat()) rc.throwRat();
+
+                exhaustTimer = EXHAUSTION_TIME;
+            }
+        }
+
         updateDefensiveMicroAt(-1, 0);
         updateDefensiveMicroAt(-1, 1);
         updateDefensiveMicroAt(-1, -1);
@@ -530,21 +597,38 @@ public class Micro {
             moveDirection = Direction.NORTHEAST;
         }
 
+        MapLocation targetLocation = Globals.location;
+
+        if (moveDirection != Direction.CENTER && rc.canMove(moveDirection)) {
+            targetLocation = Globals.location.add(moveDirection);
+        }
+
+        RobotInfo closestEnemy = null;
+        int closestEnemyDistance = 0;
+        int closestEnemyScore = 0;
+        MapLocation closestEnemyLocation = null;
+
+        for (RobotInfo info : enemyInfos) {
+            MapLocation enemyLocation = info.getLocation();
+
+            if(info.type == UnitType.RAT_KING) enemyLocation = enemyLocation.add(Utils.getDirectionTo(enemyLocation, targetLocation));
+
+            int enemyDistance = Utils.limmyDistance(targetLocation, enemyLocation);
+            int enemyScore = scoreEnemy(targetLocation, info);
+
+            if (closestEnemy == null || (enemyDistance < closestEnemyDistance || (enemyDistance == closestEnemyDistance && enemyScore > closestEnemyScore))) {
+                closestEnemy = info;
+                closestEnemyDistance = enemyDistance;
+                closestEnemyScore = enemyScore;
+                closestEnemyLocation = enemyLocation;
+            }
+        }
+
         if (moveDirection != Direction.CENTER) {
             boolean dontTurn = false;
 
-            if (rc.canTurn() && rc.canMove(moveDirection)) {
-                MapLocation targetSquare = Globals.location.add(moveDirection);    
-
-                for (RobotInfo info : enemyInfos) {
-                    MapLocation enemyLocation = info.getLocation();
-
-                    if (enemyLocation.isAdjacentTo(targetSquare)) {
-                        dontTurn = true;
-
-                        break;
-                    }
-                }
+            if (closestEnemy != null && closestEnemyDistance == 1 && (!targetLocation.add(moveDirection).equals(closestEnemyLocation) || !targetLocation.add(moveDirection.rotateLeft()).equals(closestEnemyLocation) || !targetLocation.add(moveDirection.rotateRight()).equals(closestEnemyLocation))) {
+                dontTurn = true;
             }
 
             if(rc.canThrowRat()) dontTurn = true;
@@ -556,67 +640,47 @@ public class Micro {
                 rc.move(moveDirection);
         }
 
-        Globals.update();
+        Globals.update(); 
 
-        RobotInfo closestEnemy = null;
-        int closestEnemyDistance = 0;
+        Direction facing = rc.getDirection();
 
-        for (RobotInfo info : enemyInfos) {
-            MapLocation enemyLocation = info.getLocation();
-            int enemyDistance = Globals.location.distanceSquaredTo(enemyLocation);
-
-            if (closestEnemy == null || enemyDistance < closestEnemyDistance) {
-                closestEnemy = info;
-                closestEnemyDistance = enemyDistance;
-            }
-        }
-
-        if(closestEnemy != null && rc.canTurn()) {
-            rc.turn(Utils.getDirectionTo(Globals.location, closestEnemy.getLocation()));
-        }
-
-        if(closestEnemy == null) {
-            timer = 0;
-        }
-
-        if (rc.canThrowRat()) {
-            rc.throwRat();
-
-            exhaustTimer = EXHAUSTION_TIME;
+        if(rc.canTurn() && closestEnemy != null) {
+            rc.turn(Utils.getDirectionTo(Globals.location, closestEnemyLocation));
         }
 
         if (closestEnemy != null) {
-            for (RobotInfo info : enemyInfos) {
-                MapLocation enemyLocation = info.getLocation();
+            BabyController.pickupClosestCheese();
 
-                if (enemyLocation.isAdjacentTo(Globals.location) || (info.getType() == UnitType.RAT_KING
-                        && Utils.touchingRatKing(Globals.location, enemyLocation))) {
-                    Direction enemyDirection = Utils.getDirectionTo(Globals.location, enemyLocation);
-                    MapLocation enemyDirectionLocation = Globals.location.add(enemyDirection);
+            if (rc.canCarryRat(closestEnemyLocation)) {
+                rc.carryRat(closestEnemyLocation);
 
-                    BabyController.pickupClosestCheese();
+                exhaustTimer = EXHAUSTION_TIME;
+            }
 
-                    if (rc.canCarryRat(enemyLocation)) {
-                        rc.carryRat(enemyLocation);
+            if (rc.canAttack(closestEnemyLocation)) {
+                rc.attack(closestEnemyLocation);
 
-                        exhaustTimer = EXHAUSTION_TIME;
-                    }
+                exhaustTimer = EXHAUSTION_TIME;
+            }
 
-                    if (rc.canThrowRat()) {
-                        rc.throwRat();
-                        
+            if(Utils.limmyDistance(Globals.location, closestEnemyLocation) == 2 && rc.canPlaceRatTrap(rc.getLocation().add(rc.getDirection()))) {
+                rc.placeRatTrap(rc.getLocation().add(rc.getDirection()));
+            }
+        } else {
+            for(int x = -1; x <= 1; x++) {
+                for(int y = -1; y <= 1; y++) {
+                    MapLocation location = Globals.location.translate(x, y);
 
-                        exhaustTimer = EXHAUSTION_TIME;
-                    }
+                    if(rc.canAttack(location)) {
+                        rc.attack(location);
 
-                    if (rc.canAttack(enemyDirectionLocation)) {
-                        rc.attack(enemyDirectionLocation, rc.getRawCheese());
-
-                        exhaustTimer = EXHAUSTION_TIME;
+                        if(rc.canTurn()) rc.turn(Utils.getDirectionTo(Globals.location, location));
                     }
                 }
             }
         }
+
+        if(rc.canTurn()) rc.turn(facing.opposite());
 
         if(closestEnemy != null) {
             rc.squeak(Communications.generateMicroSqueak(closestEnemy.getLocation()));
@@ -629,9 +693,9 @@ public class Micro {
         }
 
         if(cellHeuristics == null) {
-            rc.setIndicatorString("Defensive Micro timer: " + timer + " exhaust: " + exhaustTimer);
+            rc.setIndicatorString("Def Micro timer: " + timer + " exhaust: " + exhaustTimer);
         } else {
-            rc.setIndicatorString("Defensive Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[0] + " S: " + (int)cellHeuristics[1] + " SE: " + (int)cellHeuristics[2] + " W: " + (int)cellHeuristics[3] + " C: " + (int)cellHeuristics[4] + " E: " + (int)cellHeuristics[5] + " NW: " + (int)cellHeuristics[6] + " N: " + (int)cellHeuristics[7] + " NE: " + (int)cellHeuristics[9]);
+            rc.setIndicatorString("Def Micro timer: " + timer + " exhaust: " + exhaustTimer + " SW: " + (int)cellHeuristics[9] + " S: " + (int)cellHeuristics[10] + " SE: " + (int)cellHeuristics[11] + " W: " + (int)cellHeuristics[12] + " C: " + (int)cellHeuristics[13] + " E: " + (int)cellHeuristics[14] + " NW: " + (int)cellHeuristics[15] + " N: " + (int)cellHeuristics[16] + " NE: " + (int)cellHeuristics[17]);
         }
     }
 
@@ -640,7 +704,9 @@ public class Micro {
 
         cellHeuristics[access] = (char) 200;
 
-        if (dx == 0 && dy == 0)
+        Direction facing = rc.getDirection();
+
+        if (dx == facing.dx && dy == facing.dy)
             cellHeuristics[access] = (char) 201;
 
         MapLocation location = Globals.location.translate(dx, dy);
@@ -648,7 +714,39 @@ public class Micro {
         for (RobotInfo info : enemyInfos) {
             MapLocation enemyLocation = info.getLocation();
 
-            cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
+            int distance = Utils.limmyDistance(location, enemyLocation);
+
+            cellHeuristics[access] += -distance * 3;
+
+            Direction enemyFacing = info.getDirection();
+
+            if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing))) {
+                cellHeuristics[access] += 5;
+            }
+
+            if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing)) && !location.equals(enemyLocation.add(enemyFacing.rotateLeft())) && !location.equals(enemyLocation.add(enemyFacing.rotateRight()))) {
+                cellHeuristics[access] += 30;
+            }
+
+            if(location.isAdjacentTo(enemyLocation) && (location.equals(enemyLocation.add(enemyFacing)) || location.equals(enemyLocation.add(enemyFacing.rotateLeft())) || location.equals(enemyLocation.add(enemyFacing.rotateRight()))) && (location.x != enemyLocation.x && location.y != enemyLocation.y)) {
+                cellHeuristics[access] += 10;
+            }
+
+            if(distance == 2 && info.type == UnitType.BABY_RAT) {
+                cellHeuristics[access] -= 30;
+            }
+
+            // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
+        }
+
+        for (RobotInfo info : allyInfos) {
+            cellHeuristics[access] += -Utils.limmyDistance(location, info.getLocation()) * 2;
+
+            // if(info.getLocation().isAdjacentTo(location)) {
+            //     cellHeuristics[access] -= 15;
+            // }
+
+            // rc.setIndicatorLine(Globals.location, info.location, 50, 50, 50);
         }
 
         for (Message message : Globals.squeaks) {
@@ -656,8 +754,13 @@ public class Micro {
 
             if(data >> 28 == 3) { // is micro squeak
                 MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
+                MapLocation allyLocation = message.getSource();
 
-                cellHeuristics[access] += Math.sqrt(location.distanceSquaredTo(enemyLocation)) * 3;
+                cellHeuristics[access] += -Utils.limmyDistance(location, enemyLocation) * 3;
+                cellHeuristics[access] += -Utils.limmyDistance(location, allyLocation) * 2;
+
+                // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
+                // rc.setIndicatorLine(Globals.location, allyLocation, 50, 50, 50);
             }
         }
 
