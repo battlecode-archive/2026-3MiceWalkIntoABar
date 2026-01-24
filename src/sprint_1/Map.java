@@ -63,11 +63,11 @@ public class Map {
             }
         }
 
-        if(passable) {
-            Globals.rc.setIndicatorDot(location, 0, 255, 0); // Green
-        } else {
-            Globals.rc.setIndicatorDot(location, 255, 0, 0); // Red
-        }
+        // if(passable) {
+        //     Globals.rc.setIndicatorDot(location, 0, 255, 0); // Green
+        // } else {
+        //     Globals.rc.setIndicatorDot(location, 255, 0, 0); // Red
+        // }
     }
 
     public static void updateTemporary(MapLocation location, boolean passable) throws GameActionException {
@@ -121,11 +121,11 @@ public class Map {
             temporaryTilesTicker[access]++;
         }
 
-        if(passable) {
-            Globals.rc.setIndicatorDot(location, 3, 252, 211); // Teal
-        } else {
-            Globals.rc.setIndicatorDot(location, 252, 211, 3); // Yellow
-        }
+        // if(passable) {
+        //     Globals.rc.setIndicatorDot(location, 3, 252, 211); // Teal
+        // } else {
+        //     Globals.rc.setIndicatorDot(location, 252, 211, 3); // Yellow
+        // }
     }
 
     public static void tick() throws GameActionException {
@@ -160,7 +160,7 @@ public class Map {
                     data[access + Globals.mapWidth] &= 0b10111;
                 }
 
-                Globals.rc.setIndicatorDot(new MapLocation(x, y), 227, 3, 252); // Purple
+                // Globals.rc.setIndicatorDot(new MapLocation(x, y), 227, 3, 252); // Purple
             }
         }
 

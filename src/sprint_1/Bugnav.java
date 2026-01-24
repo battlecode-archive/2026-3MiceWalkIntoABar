@@ -1,49 +1,53 @@
 package sprint_1;
 
 import battlecode.common.Direction;
+import battlecode.common.GameActionException;
+import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 
 
 public class Bugnav {
-    public static Direction followingObstacleDirection = Direction.NORTH;
-    public static Direction lastAvoidedDirection = null;
+    private static boolean followingObstacle;
+    private static int followingObstacleDistance;
+    private static Direction followWallDirection;
 
-    public static Direction getNextMove(MapLocation target) {
-        return _getNextMove(target, 0);
-    }
+    public static Direction getNextMove(MapLocation target) throws GameActionException {
+        if(followWallDirection == null) followWallDirection = Utils.getDirectionTo(Globals.location, target);
 
-    static Direction _getNextMove(MapLocation target, int depth) {
-        try {
-            Globals.rc.setIndicatorDot(target, 0, 255, 0);
-        } catch (Exception e) {
+        if(followingObstacle) {
+            int distance = Globals.location.distanceSquaredTo(target);
+            
+            if(distance < followingObstacleDistance) followingObstacle = false;
         }
+        
+        if(!followingObstacle) {
+            Direction targetDirection = Utils.getDirectionTo(Globals.location, target);
 
-        Direction targetDirection = Utils.getDirectionTo(Globals.location, target);
-
-        if(!Globals.rc.canMove(targetDirection) || Utils.flip(targetDirection) == lastAvoidedDirection) {
-            if(Globals.rc.canMove(followingObstacleDirection) && Utils.flip(followingObstacleDirection) != lastAvoidedDirection) {
-                lastAvoidedDirection = followingObstacleDirection;
-
-                Direction result = followingObstacleDirection;
-
-                followingObstacleDirection = targetDirection;
-
-                return result;
-            } else {
-                followingObstacleDirection = Utils.rotateLeft(followingObstacleDirection);
-
-                if(depth < 4) {
-                    return _getNextMove(target, depth + 1);
-                } else {
-                    return null;
-                }
+            if(Globals.rc.canMove(targetDirection)) {
+                followWallDirection = targetDirection;
+                
+                return targetDirection;
             }
-        } else {
-            followingObstacleDirection = Utils.rotateLeft(targetDirection);
-
-            lastAvoidedDirection = null;
         }
 
-        return targetDirection;
+        followingObstacle = true;
+        
+        followWallDirection = followWallDirection.rotateRight();
+
+        Direction lastPassableDirection = null;
+
+        for(int i = 0; i < 8; i++) {
+            if(Globals.rc.canMove(followWallDirection)) {
+                lastPassableDirection = followWallDirection;
+            } else if(lastPassableDirection != null) {
+                followWallDirection = lastPassableDirection;
+
+                return followWallDirection;
+            }
+
+            followWallDirection = followWallDirection.rotateLeft();
+        }
+
+        return followWallDirection;
     }
 }

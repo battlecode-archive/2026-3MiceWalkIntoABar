@@ -255,6 +255,38 @@ public class KingController {
             }
         }
     }
+    
+    public static void pickupCheese() throws GameActionException {
+        MapLocation base = Globals.location;
+        MapLocation m;
+
+        m = base.translate(-1, -1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(0, -1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(1, -1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(-1, 0);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base;
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(1, 0);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(-1, 1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(0, 1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+
+        m = base.translate(1, 1);
+        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+    }
 
 
 
@@ -271,6 +303,9 @@ public class KingController {
 
         while (true) {
             Globals.update();
+            Globals.updateSqueaks();
+          
+            pickupCheese();
 
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
             RobotInfo[] catInfos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
@@ -367,25 +402,18 @@ public class KingController {
 
                 tryPlaceDirtOptimized(direction);
 
-                Communications.setRatSpawnType(0);
                 trySpawnOptimized(direction);
             }
 
             if(enemyInfos.length > 0) {
                 Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
 
-                Communications.setRatSpawnType(0);
                 trySpawnOptimized(direction);
             }
 
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
 
             if (!panicMode && rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100)) {
-                        
-
-                Communications.setRatSpawnType(0);
-
-
                 MapLocation target = new MapLocation(Globals.mapWidth - Globals.location.x,
                     Globals.mapHeight - Globals.location.y);
 

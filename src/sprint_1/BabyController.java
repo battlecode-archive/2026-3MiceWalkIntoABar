@@ -413,7 +413,7 @@ public class BabyController {
 
     private static void fleeCat() throws GameActionException {
         
-        if((Cats.canHearSqueak() || Cats.canSeeCat()) && Cats.shouldKillCats()) {
+        if((Cats.canHearSqueak() || Cats.canSeeCat()) && Cats.shouldKillCats(random)) {
             CatKillerController.run(rc);
         }
         
@@ -482,11 +482,8 @@ public class BabyController {
                 if(rc.canBecomeRatKing()) rc.becomeRatKing();
             }
 
-            // if(rc.getRoundNum() == 1000 && KingController.shouldMakeCatKillers()) {
-            //     CatKillerController.run(rc);
-            // }
-
             Globals.update();
+            Globals.updateSqueaks();
             Cats.tick();
             Map.tick();
 
@@ -503,6 +500,24 @@ public class BabyController {
                     microSqueak = true;
                     microSqueakSourceLocation = message.getSource();
                     microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
+                }
+
+                if(data >> 28 == 4) { // is cat squeak
+                    Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
+                }
+            }
+
+            for (Message message : Globals.immediateSqueaks) {
+                int data = message.getBytes();
+
+                if(data >> 28 == 3) { // is micro squeak
+                    microSqueak = true;
+                    microSqueakSourceLocation = message.getSource();
+                    microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
+                }
+
+                if(data >> 28 == 4) { // is cat squeak
+                    Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
                 }
             }
 
