@@ -90,7 +90,7 @@ public class Communications {
     public static int generateCheeseSqueak(MapLocation location){
         int packedLocation = diddleXY(location.x, location.y);
 
-        int squeak = (2<<28) + packedLocation;
+        int squeak = (2 << 28) + packedLocation;
 
         return squeak;
     }
@@ -104,7 +104,7 @@ public class Communications {
     public static int generateMicroSqueak(MapLocation enemyLocation){
         int packedLocation = diddleXY(enemyLocation.x, enemyLocation.y);
 
-        int squeak = (3<<28) + packedLocation;
+        int squeak = (3 << 28) + packedLocation;
 
         return squeak;
     }
@@ -180,7 +180,7 @@ public class Communications {
         return new MapLocation(read(96-12*i, 6), read(102-12*i, 6));
     }
     public static MapLocation getClosestKing(MapLocation location) throws GameActionException{
-        // MapLocation kLocation = getKingLocation(0 );
+        MapLocation kLocation = getKingLocation(0 );
         MapLocation tLocation = null;
         int mdist = 10000;
         int cdist=0;

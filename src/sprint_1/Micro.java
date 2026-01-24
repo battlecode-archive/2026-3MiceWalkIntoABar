@@ -447,7 +447,7 @@ public class Micro {
             cellHeuristics[access] += 10;                
         }
 
-        MapLocation ratKingLocation = Communications.getKingLocation();
+        MapLocation ratKingLocation = Communications.getClosestKing(Globals.location);
 
         if(Utils.limmyDistance(Globals.location.translate(dx * 3, dy * 3), ratKingLocation) <= 1) cellHeuristics[access] = 0;
 

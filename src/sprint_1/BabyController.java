@@ -69,7 +69,7 @@ public class BabyController {
     }
 
     private static boolean isBehindKing() throws GameActionException {
-        MapLocation king = Communications.getKingLocation();
+        MapLocation king = Communications.getClosestKing(Globals.location);
 
         int cx = Globals.mapWidth / 2;
         int cy = Globals.mapHeight / 2;
@@ -102,7 +102,7 @@ public class BabyController {
         }
 
         // dist to RichardTheLionheart normalized by max possible distance on this map (Manhatten)
-        MapLocation RichardTheLionheart = Communications.getKingLocation();
+        MapLocation RichardTheLionheart = Communications.getClosestKing(Globals.location);
         int dist = Utils.manhatanDistance(Globals.location, RichardTheLionheart);
         int maxDist = (Globals.mapWidth - 1) + (Globals.mapHeight - 1);
         float normalizedDist = (maxDist > 0) ? (dist / (float) maxDist) : 0f; // 0..1
@@ -543,7 +543,7 @@ public class BabyController {
             Micro.tickCooldown();
 
             boolean panicMode = Communications.getPanicMode();
-            MapLocation kingLocation = Communications.getKingLocation();
+            MapLocation kingLocation = Communications.getClosestKing(Globals.location);
 
             if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                 senseEnvironment();
@@ -629,7 +629,7 @@ public class BabyController {
 
                 fleeCat();
             } else if (state.equals("returnCheese")) {
-                MapLocation ratKingLocation = Communications.getKingLocation();
+                MapLocation ratKingLocation = Communications.getClosestKing(Globals.location);
 
                 if (rc.getRawCheese() == 0) {
                     goToState("locateCheese");

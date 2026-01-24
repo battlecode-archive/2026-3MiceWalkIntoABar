@@ -12,7 +12,6 @@ import battlecode.common.Message;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
 import battlecode.common.Team;
-import battlecode.common.UnitType;
 
 public class KingController {
     private static Random random = new Random();
@@ -21,6 +20,8 @@ public class KingController {
     private static MapLocation spawnLocation;
 
     private static boolean panicMode = false;
+
+    public static int kingidx=8;
 
     private static MapLocation getSpawnLocationFromIndex(int index) {
         switch (index) {
@@ -294,6 +295,7 @@ public class KingController {
         random.setSeed(rc.getID());
         
         KingController.rc = rc;
+        kingidx = Communications.getKingIdx();
 
         Micro.init(rc);
 
@@ -395,7 +397,7 @@ public class KingController {
 
             Globals.update();
 
-            Communications.setKingLocation(Globals.location);
+            Communications.setKingLocation(Globals.location,kingidx);
 
             if(catInfos.length > 0) {
                 Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
@@ -433,7 +435,7 @@ public class KingController {
                     }
                 }
             }
-
+            System.out.println("KingIdx: "+ kingidx);
             if(!Micro.inMicro()) {
                 rc.setIndicatorString("Cheese: " + rc.getGlobalCheese());
             }
