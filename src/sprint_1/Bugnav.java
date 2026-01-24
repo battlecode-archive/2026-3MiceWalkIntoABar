@@ -1,8 +1,9 @@
 package sprint_1;
 
+import java.util.Random;
+
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
-import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 
 
@@ -10,6 +11,9 @@ public class Bugnav {
     private static boolean followingObstacle;
     private static int followingObstacleDistance;
     private static Direction followWallDirection;
+    private static boolean followLeft;
+
+    private static Random random;
 
     public static Direction getNextMove(MapLocation target) throws GameActionException {
         if(followWallDirection == null) followWallDirection = Utils.getDirectionTo(Globals.location, target);
@@ -30,9 +34,19 @@ public class Bugnav {
             }
         }
 
+        if(!followingObstacle) {
+            if(random == null) random = new Random(Globals.rc.getID());
+
+            followLeft = random.nextBoolean();
+        }
+
         followingObstacle = true;
         
-        followWallDirection = followWallDirection.rotateRight();
+        if(followLeft) {
+            followWallDirection = followWallDirection.rotateRight();
+        } else {
+            followWallDirection = followWallDirection.rotateLeft();
+        }
 
         Direction lastPassableDirection = null;
 
@@ -45,7 +59,11 @@ public class Bugnav {
                 return followWallDirection;
             }
 
-            followWallDirection = followWallDirection.rotateLeft();
+            if(followLeft) {
+                followWallDirection = followWallDirection.rotateLeft();
+            } else {
+                followWallDirection = followWallDirection.rotateRight();
+            }
         }
 
         return followWallDirection;
