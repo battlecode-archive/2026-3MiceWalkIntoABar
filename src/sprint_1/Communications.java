@@ -201,4 +201,12 @@ public class Communications {
     public static boolean getPanicMode() throws GameActionException {
         return read(111, 1) > 0;
     }
+
+    public static void setPriorityMine(int index) throws GameActionException {
+        write(112, 6, index);
+    }
+
+    public static int getPriorityMine() throws GameActionException {
+        return read(112, 6);
+    }
 }
