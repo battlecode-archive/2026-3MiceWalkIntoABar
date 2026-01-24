@@ -194,7 +194,7 @@ public class Communications {
                 kLocation = tLocation;
             }
         }
-        System.out.println(kLocation);
+        // System.out.println(kLocation);
         return kLocation;
     }
     public static int getClosestKingIdx(MapLocation location) throws GameActionException{

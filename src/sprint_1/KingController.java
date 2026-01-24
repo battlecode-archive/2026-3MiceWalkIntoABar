@@ -26,9 +26,9 @@ public class KingController {
 
     public static boolean shouldSpawnNewKing() throws GameActionException{
         boolean endOfMath = rc.getRoundNum() >= 1950;
-        boolean enoughCheese = rc.getGlobalCheese() > 2500;
-        boolean holdingMedium = rc.getGlobalCheese() > 1000 && rc.getRoundNum() > 800;
-        if(endOfMath || (!spawnedKing && (rc.getRoundNum() < 1150 && (enoughCheese || holdingMedium)))){
+        boolean enoughCheese = rc.getGlobalCheese() > 3000+kingidx*500;
+        boolean holdingMedium = rc.getGlobalCheese() > 2000+kingidx*500 && rc.getRoundNum() > 1000 && kingidx<3 &&rc.getCurrentRatCost() >= 60;
+        if(endOfMath || ((Communications.getKingIdx() !=4 &&!spawnedKing) && (rc.getRoundNum() < 1150 && (enoughCheese || holdingMedium)))){
             MapLocation nextLoc = findPassable3x3Center(rc.senseNearbyMapInfos());
             if(nextLoc != null){
                 Communications.setNextKingLocation(nextLoc);
@@ -36,6 +36,9 @@ public class KingController {
                 spawnedKing = true;
                 return true;
             }
+        }
+        if(rc.getCurrentRatCost() < 60){
+           Communications.setSpawnNewKing(false); 
         }
         return false;
     }
@@ -429,12 +432,12 @@ public class KingController {
                 if (rc.isMovementReady()) {
                     MapLocation targetLocation = spawnLocation;
                     int counter = 1;
-                    int ccIdx=Communications.getKingIdx()+1;
-                    int mineCount = Communications.getMineCount()/ (ccIdx);
-                    int start =  kingidx*mineCount;
+                    
+                    int mineCount = Communications.getMineCount()- kingidx;
+                    int start = 0;
                     rc.setIndicatorLine(Globals.location, spawnLocation, 255, 255, 0);
                     System.out.println("idx: "+ kingidx+" Start: "+ start+ "Minecount: "+ mineCount+ " spawning:"+ Communications.getSpawnNewKing());
-                    for(int i = 0; i < Math.min(Communications.getMineCount(),1000); i++) {
+                    for(int i = start; i < Math.min(Communications.getMineCount(),start + mineCount); i++) {
                         MapLocation mine = Communications.getMine(i);
 
                         // rc.setIndicatorLine(Globals.location, mine, 0, 255, 255);

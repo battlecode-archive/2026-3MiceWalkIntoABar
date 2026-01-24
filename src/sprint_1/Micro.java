@@ -352,7 +352,7 @@ public class Micro {
             }
         }
 
-        MapLocation ratKingLocation = Communications.getClosestKing(location);
+        MapLocation ratKingLocation = Communications.getKingLocation(0);
         Direction awayFromKing = Utils.flip(Utils.getDirectionTo(Globals.location, ratKingLocation));
         cellHeuristics[access] -= Math.min(Math.sqrt(location.distanceSquaredTo(Globals.location.add(awayFromKing))), 10);
         cellHeuristics[access] -= Math.min(Utils.limmyDistance(location, Globals.location.add(awayFromKing)), 10);
@@ -447,7 +447,7 @@ public class Micro {
             cellHeuristics[access] += 10;                
         }
 
-        MapLocation ratKingLocation = Communications.getClosestKing(Globals.location);
+        MapLocation ratKingLocation = Communications.getKingLocation(0);
 
         if(Utils.limmyDistance(Globals.location.translate(dx * 3, dy * 3), ratKingLocation) <= 1) cellHeuristics[access] = 0;
 

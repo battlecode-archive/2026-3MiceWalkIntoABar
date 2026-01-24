@@ -565,7 +565,8 @@ public class BabyController {
                     Communications.setSpawnNewKing(false);
                     KingController.run(rc);
                 }
-            }
+                
+            }else
             if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                 senseEnvironment();
 
@@ -720,7 +721,12 @@ public class BabyController {
             if (Micro.inMicro()) {
                 // rc.setIndicatorString("micro " + Micro.timer + " " + Micro.exhaustTimer);
             } else {
-                rc.setIndicatorString(state);
+                if(Communications.getSpawnNewKing()){
+                    rc.setIndicatorString("sourcing King");
+                }else{
+                    rc.setIndicatorString(state);
+                }
+                
             }
 
             Clock.yield();
