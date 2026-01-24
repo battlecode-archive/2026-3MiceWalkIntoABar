@@ -95,6 +95,8 @@ public class KingController {
 
         return null;
     }
+    private static int prioritizeMineTimer = 0;
+
     private static MapLocation getSpawnLocationFromIndex(int index) {
         switch (index) {
             case 0:
@@ -361,8 +363,6 @@ public class KingController {
         if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
     }
 
-
-
     public static void run(RobotController rc) throws GameActionException {
         random.setSeed(rc.getID());
         
@@ -372,8 +372,6 @@ public class KingController {
         Micro.init(rc);
 
         spawnLocation = Globals.location;
-
-        int count = 0;
 
         while (true) {
             Globals.update();
@@ -507,14 +505,28 @@ public class KingController {
                     }
                 }
             }
-            // System.out.println("KingIdx: "+ kingidx);
-            if(!Micro.inMicro()) {
-                rc.setIndicatorString("Cheese: " + rc.getGlobalCheese());
+
+            int mineCount = Communications.getMineCount();
+
+            if( kingidx ==0 && prioritizeMineTimer <= 0 && mineCount > 0) {
+                int priorityMine = Communications.getPriorityMine();
+
+                priorityMine++;
+
+                if(priorityMine >= mineCount) priorityMine = 0;
+
+                Communications.setPriorityMine(priorityMine);
+
+                prioritizeMineTimer = 20;
             }
 
-            Clock.yield();
+            if(mineCount > 0) {
+                rc.setIndicatorLine(Globals.location, Communications.getMine(Communications.getPriorityMine()), 255, 255, 0);
+            }
 
-            count++;
+            prioritizeMineTimer--;
+
+            Clock.yield();
         }
     }
 }

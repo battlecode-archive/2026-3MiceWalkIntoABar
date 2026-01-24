@@ -266,4 +266,14 @@ public class Communications {
     public static MapLocation getNextKingLocation() throws GameActionException {
         return new MapLocation(read(113, 6), read(119, 6));
     }
+
+    public static void setPriorityMine(int index) throws GameActionException {
+        write(126, 6, index);
+    }
+
+    public static int getPriorityMine() throws GameActionException {
+        return read(126, 6);
+    }
 }
+
+
