@@ -874,6 +874,8 @@ public class Micro {
                     rc.placeRatTrap(leftEnemyLocation);
                 }
             }
+
+            if(rc.canAttack(closestEnemyLocation)) rc.attack(closestEnemyLocation);
         }
         
         if(cellHeuristics == null) {
