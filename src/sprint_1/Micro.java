@@ -286,14 +286,12 @@ public class Micro {
     }
 
     private static void updateMicroAt(int dx, int dy) throws GameActionException {
-        int access = (dy + 1) * 3 + (dx + 1);
-
-        cellHeuristics[access] = (char) 200;
+        int value = (char) 200;
 
         Direction facing = rc.getDirection();
 
         if (dx == facing.dx && dy == facing.dy)
-            cellHeuristics[access] = (char) 201;
+            value = (char) 201;
 
         MapLocation location = Globals.location.translate(dx, dy);
 
@@ -302,34 +300,34 @@ public class Micro {
 
             int distance = Utils.limmyDistance(location, enemyLocation);
 
-            cellHeuristics[access] += -distance * 3;
+            value += -distance * 3;
 
             Direction enemyFacing = info.getDirection();
 
             if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing))) {
-                cellHeuristics[access] += 5;
+                value += 5;
             }
 
             if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing)) && !location.equals(enemyLocation.add(enemyFacing.rotateLeft())) && !location.equals(enemyLocation.add(enemyFacing.rotateRight()))) {
-                cellHeuristics[access] += 30;
+                value += 30;
             }
 
             if(location.isAdjacentTo(enemyLocation) && (location.equals(enemyLocation.add(enemyFacing)) || location.equals(enemyLocation.add(enemyFacing.rotateLeft())) || location.equals(enemyLocation.add(enemyFacing.rotateRight()))) && (location.x != enemyLocation.x && location.y != enemyLocation.y)) {
-                cellHeuristics[access] += 10;
+                value += 10;
             }
 
             if(distance == 2 && info.type == UnitType.BABY_RAT) {
-                cellHeuristics[access] -= 30;
+                value -= 30;
             }
 
             // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
         }
 
         for (RobotInfo info : allyInfos) {
-            cellHeuristics[access] += -Utils.limmyDistance(location, info.getLocation()) * 2;
+            value += -Utils.limmyDistance(location, info.getLocation()) * 2;
 
             // if(info.getLocation().isAdjacentTo(location)) {
-            //     cellHeuristics[access] -= 15;
+            //     value -= 15;
             // }
 
             // rc.setIndicatorLine(Globals.location, info.location, 50, 50, 50);
@@ -342,25 +340,49 @@ public class Micro {
                 MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
                 MapLocation allyLocation = message.getSource();
 
-                cellHeuristics[access] += -Utils.limmyDistance(location, enemyLocation) * 3;
-                cellHeuristics[access] += -Utils.limmyDistance(location, allyLocation) * 2;
+                value += -Utils.limmyDistance(location, enemyLocation) * 3;
+                value += -Utils.limmyDistance(location, allyLocation) * 2;
 
                 // rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
                 // rc.setIndicatorLine(Globals.location, allyLocation, 50, 50, 50);
             }
         }
 
+        for (Message message : Globals.immediateSqueaks) {
+            int data = message.getBytes();
+
+            if(data >> 28 == 3) { // is micro squeak
+                MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
+                MapLocation allyLocation = message.getSource();
+
+                int distance = Utils.limmyDistance(location, enemyLocation);
+
+                value += -Utils.limmyDistance(location, enemyLocation) * 3;
+                value += -Utils.limmyDistance(location, allyLocation) * 2;
+
+                if(distance == 2) {
+                    value -= 30;
+                }
+
+                rc.setIndicatorLine(Globals.location, enemyLocation, 0, 0, 0);
+                rc.setIndicatorLine(Globals.location, allyLocation, 50, 50, 50);
+            }
+        }
+
         MapLocation ratKingLocation = Communications.getKingLocation();
         Direction awayFromKing = Utils.flip(Utils.getDirectionTo(Globals.location, ratKingLocation));
-        cellHeuristics[access] -= Math.min(Math.sqrt(location.distanceSquaredTo(Globals.location.add(awayFromKing))), 10);
-        cellHeuristics[access] -= Math.min(Utils.limmyDistance(location, Globals.location.add(awayFromKing)), 10);
+        value -= Math.min(Math.sqrt(location.distanceSquaredTo(Globals.location.add(awayFromKing))), 10);
+        value -= Math.min(Utils.limmyDistance(location, Globals.location.add(awayFromKing)), 10);
 
         if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && rc.senseRobotAtLocation(location) != null)
-            cellHeuristics[access] += -30;
+            value += -30;
         if ((dx != 0 || dy != 0) && rc.canSenseLocation(location) && !rc.sensePassability(location))
-            cellHeuristics[access] = (char) 0;
+            value = (char) 0;
         if (!rc.onTheMap(location))
-            cellHeuristics[access] = (char) 0;
+            value = (char) 0;
+
+        int access = (dy + 1) * 3 + (dx + 1);
+        cellHeuristics[access] = (char)value;
     }
 
     private static void updateThrowingMicroAt(int dx, int dy) throws GameActionException {
