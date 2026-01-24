@@ -143,7 +143,7 @@ public class Communications {
 
         int count = read(634, 6);
 
-        if (count >= 8) return -1;
+        if (count >= 16) return -1;
 
         int packed = diddleXY(x, y);
 
@@ -172,33 +172,33 @@ public class Communications {
 
     // bits 96 - 108
     public static void setKingLocation(MapLocation location) throws GameActionException {
-        write(96, 6, location.x);
-        write(102, 6, location.y);
+        write(196, 6, location.x);
+        write(202, 6, location.y);
     }
 
     public static MapLocation getKingLocation() throws GameActionException {
-        return new MapLocation(read(96, 6), read(102, 6));
+        return new MapLocation(read(196, 6), read(202, 6));
     }
 
     // bits 108 - 111
     public static void setRatSpawnType(int type) throws GameActionException {
-        write(108, 3, type);
+        write(208, 3, type);
     }
 
     public static int getRatSpawnType() throws GameActionException {
-        return read(108, 3);
+        return read(208, 3);
     }
 
     // bit 111
     public static void setPanicMode(boolean panic) throws GameActionException {
         if(panic) {
-            write(111, 1, 1);
+            write(211, 1, 1);
         } else{
-            write(111, 1, 0);
+            write(211, 1, 0);
         }
     }
 
     public static boolean getPanicMode() throws GameActionException {
-        return read(111, 1) > 0;
+        return read(211, 1) > 0;
     }
 }
