@@ -486,14 +486,14 @@ public class BabyController {
 
 
             // compute weights (inverse load)
-            w0 = (nMines > 0) ? 255 - Communications.getLoad(Communications.getMine(0)) : 0;
-            w1 = (nMines > 1) ? 255 - Communications.getLoad(Communications.getMine(1)) : 0;
-            w2 = (nMines > 2) ? 255 - Communications.getLoad(Communications.getMine(2)) : 0;
-            w3 = (nMines > 3) ? 255 - Communications.getLoad(Communications.getMine(3)) : 0;
-            w4 = (nMines > 4) ? 255 - Communications.getLoad(Communications.getMine(4)) : 0;
-            w5 = (nMines > 5) ? 255 - Communications.getLoad(Communications.getMine(5)) : 0;
-            w6 = (nMines > 6) ? 255 - Communications.getLoad(Communications.getMine(6)) : 0;
-            w7 = (nMines > 7) ? 255 - Communications.getLoad(Communications.getMine(7)) : 0;
+            w0 = (nMines > 0) ? 255 - 5*Communications.getLoad(Communications.getMine(0)) : 0;
+            w1 = (nMines > 1) ? 255 - 5*Communications.getLoad(Communications.getMine(1)) : 0;
+            w2 = (nMines > 2) ? 255 - 5*Communications.getLoad(Communications.getMine(2)) : 0;
+            w3 = (nMines > 3) ? 255 - 5*Communications.getLoad(Communications.getMine(3)) : 0;
+            w4 = (nMines > 4) ? 255 - 5*Communications.getLoad(Communications.getMine(4)) : 0;
+            w5 = (nMines > 5) ? 255 - 5*Communications.getLoad(Communications.getMine(5)) : 0;
+            w6 = (nMines > 6) ? 255 - 5*Communications.getLoad(Communications.getMine(6)) : 0;
+            w7 = (nMines > 7) ? 255 - 5*Communications.getLoad(Communications.getMine(7)) : 0;
 
             // compute total weight
            total = w0 + w1 + w2 + w3 + w4 + w5 + w6 + w7;
@@ -501,7 +501,7 @@ public class BabyController {
         }
         private static MapLocation getRandomMinePositionByLoad() throws GameActionException {
             int nMines = Communications.getMineCount();
-
+            System.out.println("Weights: "+w0+" "+w1+" "+w2+" "+w3+" "+w4+" "+w5+" "+w6+" "+w7);
             if (nMines <= 0) {
                 
                 return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
@@ -513,7 +513,7 @@ public class BabyController {
             }
 
             int r = random.nextInt(total);
-
+            
             // pick mine based on cumulative weight
             if (r < w0) return Communications.getMine(0); r -= w0;
             if (r < w1) return Communications.getMine(1); r -= w1;
@@ -523,7 +523,7 @@ public class BabyController {
             if (r < w5) return Communications.getMine(5); r -= w5;
             if (r < w6) return Communications.getMine(6); r -= w6;
             if (r < w7) return Communications.getMine(7);
-
+            
             // fallback (shouldn't happen)
             return Communications.getMine(nMines - 1);
         }
@@ -690,7 +690,7 @@ public class BabyController {
                     goToState("locateCheese");
                 } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
                     if(rc.canTurn()) rc.turn(Utils.getDirectionTo(Globals.location, ratKingLocation));
-
+                    updateMapWeights();
                     tryTransferCheese(ratKingLocation);
 
                     if(cheeseMineLocation != null || targetedMineLocation != null) {

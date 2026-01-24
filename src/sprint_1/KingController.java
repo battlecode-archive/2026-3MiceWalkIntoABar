@@ -352,6 +352,7 @@ public class KingController {
                      MapLocation mineTarget = Communications.readMineSqueakTarget(message);
                         int cheesePicked = Communications.readMineSqueakCheese(message);
                         Communications.updateLoad(mineTarget,cheesePicked);
+                        System.out.println("Mine Location: "+mineTarget+" Cheese Picked: "+ cheesePicked+" Load: "+Communications.getLoad(mineTarget) );
                 }
 
             }
