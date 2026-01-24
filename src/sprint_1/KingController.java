@@ -25,10 +25,10 @@ public class KingController {
     public static boolean spawnedKing = false;
 
     public static boolean shouldSpawnNewKing() throws GameActionException{
-        boolean endOfMath = rc.getRoundNum() >= 1950;
-        boolean enoughCheese = rc.getGlobalCheese() > 3000+kingidx*500;
-        boolean holdingMedium = rc.getGlobalCheese() > 2000+kingidx*500 && rc.getRoundNum() > 1000 && kingidx<3 &&rc.getCurrentRatCost() >= 60;
-        if(endOfMath || ((Communications.getKingIdx() !=4 &&!spawnedKing) && (rc.getRoundNum() < 1150 && (enoughCheese || holdingMedium)))){
+        boolean endOfMath = rc.getRoundNum() >= 1950 && !spawnedKing && rc.getGlobalCheese() > 200;
+        boolean enoughCheese = rc.getGlobalCheese() > 3000+kingidx*800;
+        boolean holdingMedium = rc.getGlobalCheese() > 2000+kingidx*800 && rc.getRoundNum() > 1000 && kingidx<3 &&rc.getCurrentRatCost() >= 60;
+        if(endOfMath || ((Communications.getKingIdx() !=4 &&!spawnedKing && !(rc.senseNearbyRobots(-1,Globals.enemyTeam).length>0)) && (rc.getRoundNum() < 1150 && (enoughCheese || holdingMedium)))){
             MapLocation nextLoc = findPassable3x3Center(rc.senseNearbyMapInfos());
             if(nextLoc != null){
                 Communications.setNextKingLocation(nextLoc);
@@ -37,7 +37,7 @@ public class KingController {
                 return true;
             }
         }
-        if(rc.getCurrentRatCost() < 60){
+        if(rc.getCurrentRatCost() < 60 || (rc.senseNearbyRobots(-1,Globals.enemyTeam).length>0)){
            Communications.setSpawnNewKing(false); 
         }
         return false;
@@ -428,26 +428,29 @@ public class KingController {
                 senseEnvironment();
 
                 if (rc.isMovementReady()) {
-                    MapLocation targetLocation = spawnLocation;
-                    int counter = 1;
-                    
-                    int mineCount = Communications.getMineCount()- kingidx;
-                    int start = 0;
-                    rc.setIndicatorLine(Globals.location, spawnLocation, 255, 255, 0);
-                    System.out.println("idx: "+ kingidx+" Start: "+ start+ "Minecount: "+ mineCount+ " spawning:"+ Communications.getSpawnNewKing());
-                    for(int i = start; i < Math.min(Communications.getMineCount(),start + mineCount); i++) {
-                        MapLocation mine = Communications.getMine(i);
+                    MapLocation targetLocation = null;
+                    int sumX = spawnLocation.x;
+                    int sumY = spawnLocation.y;
+                    int count = 1;
 
-                        // rc.setIndicatorLine(Globals.location, mine, 0, 255, 255);
+                    int kingCount = Communications.getKingIdx();
+                    int mineCount = Communications.getMineCount();
 
-                        targetLocation = targetLocation.translate(mine.x, mine.y);
-                        
-                        counter++;
+                    if (kingidx < kingCount) {
+                        int start = (kingidx * mineCount) / kingCount;
+                        int end   = ((kingidx + 1) * mineCount) / kingCount;
+
+                        for (int i = start; i < end; i++) {
+                            MapLocation mine = Communications.getMine(i);
+                            sumX += mine.x;
+                            sumY += mine.y;
+                            count++;
+                        }
                     }
 
-                    targetLocation = new MapLocation(targetLocation.x / counter, targetLocation.y / counter);
+                    targetLocation = new MapLocation(sumX / count, sumY / count);
 
-                    rc.setIndicatorLine(Globals.location, targetLocation, 255, 255, 255);
+
 
                     if(Utils.manhatanDistance(Globals.location, targetLocation) > 3) {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
