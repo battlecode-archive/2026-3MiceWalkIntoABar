@@ -1,4 +1,4 @@
-package sprint_1;
+package sprint_1_copy;
 
 import battlecode.common.MapLocation;
 import battlecode.common.Message;
