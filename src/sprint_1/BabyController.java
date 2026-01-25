@@ -571,7 +571,7 @@ public class BabyController {
 
                     moveSmart(direction);
                 }
-            } else if(Communications.getSpawnNewKing()){
+            }else if(Communications.getSpawnNewKing()){
                 targetLocation = Communications.getNextKingLocation();
                 senseEnvironment();
                 if(rc.canBecomeRatKing()){ 
