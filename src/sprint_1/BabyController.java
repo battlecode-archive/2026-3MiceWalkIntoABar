@@ -72,33 +72,6 @@ public class BabyController {
         }
     }
 
-    private static boolean isBehindKing() throws GameActionException {
-        MapLocation king = Communications.getKingLocation();
-
-        int cx = Globals.mapWidth / 2;
-        int cy = Globals.mapHeight / 2;
-
-        MapLocation rat = Globals.location;
-        int ratQx = Integer.compare(rat.x, cx);
-        int ratQy = Integer.compare(rat.y, cy);
-
-        int kingQx = Integer.compare(king.x, cx);
-        int kingQy = Integer.compare(king.y, cy);
-
-        // must be in same quadrant
-        if (ratQx != kingQx || ratQy != kingQy) return false;
-
-        // Manhattan distance from map center
-        int ratCenterDist =
-            Math.abs(rat.x - cx) + Math.abs(rat.y - cy);
-
-        int kingCenterDist =
-            Math.abs(king.x - cx) + Math.abs(king.y - cy);
-
-        // rat is further toward the edge than king
-        return ratCenterDist > kingCenterDist;
-    }
-
     private static void goToState(String newState) throws GameActionException {
         state = newState;
         previousState = newState;
@@ -498,9 +471,31 @@ public class BabyController {
             Micro.tickCooldown();
 
             boolean panicMode = Communications.getPanicMode();
-            MapLocation kingLocation = Communications.getKingLocation();
+            MapLocation kingLocation = Communications.getKingLocation(Globals.location);
+            boolean formingKing = Communications.getFormingKing();
+            MapLocation formingKingLLocation = Communications.getFormingKingLocation();
 
-            if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
+            if(formingKing && Utils.limmyDistance(Globals.location, formingKingLLocation) <= 20) {
+                senseEnvironment();
+
+                if(rc.isMovementReady()) {
+                    targetLocation = formingKingLLocation;
+
+                    rc.setIndicatorLine(Globals.location, targetLocation, 0, 255, 255);
+
+                    Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+
+                    moveSmart(direction);
+                }
+
+                if(rc.canBecomeRatKing()) {
+                    rc.becomeRatKing();
+
+                    Clock.yield();
+
+                    KingController.run(rc);
+                }
+            } if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                 senseEnvironment();
 
                 if(rc.isMovementReady()) {
@@ -584,7 +579,7 @@ public class BabyController {
 
                 fleeCat();
             } else if (state.equals("returnCheese")) {
-                MapLocation ratKingLocation = Communications.getKingLocation();
+                MapLocation ratKingLocation = Communications.getKingLocation(Globals.location);
 
                 if (rc.getRawCheese() == 0) {
                     goToState("locateCheese");
@@ -647,7 +642,9 @@ public class BabyController {
                 fleeingCatTimer--;
             }
 
-            if (Micro.inMicro()) {
+            if(formingKing) {
+                rc.setIndicatorString("Per aspera ad astra");
+            } else if (Micro.inMicro()) {
                 // rc.setIndicatorString("micro " + Micro.timer + " " + Micro.exhaustTimer);
             } else {
                 rc.setIndicatorString(state);

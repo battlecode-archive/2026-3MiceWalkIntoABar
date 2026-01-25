@@ -171,14 +171,14 @@ public class Communications {
     }
 
     // bits 96 - 108
-    public static void setKingLocation(MapLocation location) throws GameActionException {
-        write(96, 6, location.x);
-        write(102, 6, location.y);
-    }
+    // public static void setKingLocation(MapLocation location) throws GameActionException {
+    //     write(96, 6, location.x);
+    //     write(102, 6, location.y);
+    // }
 
-    public static MapLocation getKingLocation() throws GameActionException {
-        return new MapLocation(read(96, 6), read(102, 6));
-    }
+    // public static MapLocation getKingLocation() throws GameActionException {
+    //     return new MapLocation(read(96, 6), read(102, 6));
+    // }
 
     // bits 108 - 111
     public static void setRatSpawnType(int type) throws GameActionException {
@@ -202,6 +202,7 @@ public class Communications {
         return read(111, 1) > 0;
     }
 
+    //112-118
     public static void setPriorityMine(int index) throws GameActionException {
         write(112, 6, index);
     }
@@ -209,4 +210,80 @@ public class Communications {
     public static int getPriorityMine() throws GameActionException {
         return read(112, 6);
     }
+
+    // 118
+    public static void setFormingKing(boolean panic) throws GameActionException {
+        if(panic) {
+            write(118, 1, 1);
+        } else{
+            write(118, 1, 0);
+        }
+    }
+
+    public static boolean getFormingKing() throws GameActionException {
+        return read(118, 1) > 0;
+    }
+
+    public static void setFormingKingLocation(MapLocation location) throws GameActionException {
+        int x = location.x;
+        int y = location.y;
+
+        int packed = diddleXY(x, y);
+
+        write(119, 12, packed);
+    }
+
+    public static MapLocation getFormingKingLocation() throws GameActionException {
+        int packed = read(119, 12);
+
+        return new MapLocation(undiddleX(packed), undiddleY(packed));
+    }
+
+    public static void setKingLocation(MapLocation location, int index) throws GameActionException {
+        int x = location.x;
+        int y = location.y;
+
+        int count = getKingCount();
+
+        int packed = diddleXY(x, y);
+
+        write(index * 12 + 131, 12, packed);
+
+        write(96, 6, Math.max(count, index + 1));
+    }
+
+    public static MapLocation getKingLocation(MapLocation location) throws GameActionException {
+        int count = getKingCount();
+
+        MapLocation closestKingLocation = null;
+        int closestKingDistance = 0;
+
+        for(int index = 0; index < count; index++) {
+            MapLocation kingLocation = getKingLocation(index);
+            int kingDistance = Utils.limmyDistance(location, kingLocation);
+
+            if(closestKingLocation == null || kingDistance < closestKingDistance) {
+                closestKingLocation = kingLocation;
+                closestKingDistance = kingDistance;
+            }
+        }
+
+        return closestKingLocation;
+    }
+
+    private static MapLocation getKingLocation(int i) throws GameActionException {
+        int count = getKingCount();
+
+        if (i < 0 || i >= count) return null;
+
+        int packed = read(i * 12 + 131, 12);
+        return new MapLocation(undiddleX(packed), undiddleY(packed));
+    }
+
+    public static int getKingCount() throws GameActionException {
+        System.out.println(read(96, 6));
+
+        return read(96, 6);
+    }
+
 }

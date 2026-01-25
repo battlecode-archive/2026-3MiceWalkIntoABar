@@ -23,6 +23,8 @@ public class KingController {
 
     private static int prioritizeMineTimer = 0;
 
+    private static int kingIndex = 0;
+
     private static MapLocation getSpawnLocationFromIndex(int index) {
         switch (index) {
             case 0:
@@ -212,7 +214,8 @@ public class KingController {
                 break;
         }
     }
-        private static boolean isKingFullyStuck() throws GameActionException {
+    
+    private static boolean isKingFullyStuck() throws GameActionException {
 
             if (!rc.isMovementReady()) return false;
 
@@ -222,7 +225,6 @@ public class KingController {
             }
             return true;
         }
-
 
     private static boolean tryDigDirt(MapLocation location) throws GameActionException {
         if (Globals.rc.canRemoveDirt(location)) {
@@ -329,7 +331,6 @@ public class KingController {
         return false;
     }
 
-
     private static MapLocation getRandomSpawnLocation() {
         int randomValue = random.nextInt(16);
 
@@ -406,6 +407,18 @@ public class KingController {
         if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
     }
 
+    private static MapLocation getRandomMinePosition() throws GameActionException {
+        int nMines = Communications.getMineCount();
+
+        if (nMines > 0) {
+            int mineIndex = random.nextInt(nMines);
+
+            return Communications.getMine(mineIndex);
+        } else {
+            return new MapLocation(random.nextInt(Globals.mapWidth), random.nextInt(Globals.mapHeight));
+        }
+    }
+
     public static void run(RobotController rc) throws GameActionException {
         random.setSeed(rc.getID());
         
@@ -414,6 +427,10 @@ public class KingController {
         Micro.init(rc);
 
         spawnLocation = Globals.location;
+
+        kingIndex = Communications.getKingCount();
+        Communications.setKingLocation(Globals.location, kingIndex);
+        Communications.setFormingKing(false);
 
         while (true) {
             Globals.update();
@@ -511,7 +528,7 @@ public class KingController {
 
             Globals.update();
 
-            Communications.setKingLocation(Globals.location);
+            Communications.setKingLocation(Globals.location, kingIndex);
 
             if(catInfos.length > 0) {
                 Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
@@ -569,6 +586,11 @@ public class KingController {
             }
 
             prioritizeMineTimer--;
+
+            if(rc.getHealth() < 100 || rc.getGlobalCheese() > 3000 && !Communications.getFormingKing() && (rc.getCurrentRatCost() >= (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * 16 / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE))) {
+                Communications.setFormingKing(true);
+                Communications.setFormingKingLocation(getRandomMinePosition());
+            }
 
             Clock.yield();
         }
