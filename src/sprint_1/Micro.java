@@ -25,11 +25,12 @@ public class Micro {
         Direction direction;
         MapLocation location;
 
+        int value = 0;
+
         int minimumEnemyDistance = 99999;
         int minimumAllyDistance = 99999;
 
         int enemyActors;
-        int allyActors;
 
         boolean canPickup;
         boolean canBePickedUp;
@@ -38,40 +39,65 @@ public class Micro {
 
         boolean canMove = true;
 
-        public MicroInfo(Direction direction) {
+        public MicroInfo(Direction direction) throws GameActionException {
             this.direction = direction;
             this.location = Globals.location.add(direction);
 
             if(direction != Direction.CENTER && !Globals.rc.canMove(direction)) canMove = false;
+
+            if(direction == rc.getDirection()) value += 1;
+
+            MapLocation ratKingLocation = Communications.getKingLocation();
+            Direction awayFromKing = Utils.flip(Utils.getDirectionTo(Globals.location, ratKingLocation));
+            value -= Math.min(Math.sqrt(location.distanceSquaredTo(Globals.location.add(awayFromKing))), 10);
+            value -= Math.min(Utils.limmyDistance(location, Globals.location.add(awayFromKing)), 10);
         }
 
         public void updateEnemy(RobotInfo enemyInfo) {
             if(!canMove) return;
 
-            int distance = Utils.limmyDistance(location, enemyInfo.location);
+            Direction enemyFacing = enemyInfo.getDirection();
+            MapLocation enemyLocation = enemyInfo.getLocation();
+
+            int distance = Utils.limmyDistance(location, enemyLocation);
 
             if(distance < minimumEnemyDistance) minimumEnemyDistance = distance;
 
-            if(rc.isActionReady() && distance == 1 && (!isInFront(location, enemyInfo.location, enemyInfo.direction) || rc.getHealth() > enemyInfo.health)) canPickup = true;
+            if(rc.isActionReady() && distance == 1 && (!isInFront(location, enemyLocation, enemyFacing) || rc.getHealth() > enemyInfo.health)) canPickup = true;
 
-            if(isFacing(location, enemyInfo.location, enemyInfo.direction)) {
+            if(isFacing(location, enemyLocation, enemyFacing)) {
                 if(distance <= 2) {
                     enemyActors++;
 
-                    boolean enemyCanSenseLocation = isInFront(location, enemyInfo.location, enemyInfo.direction);
+                    boolean enemyCanSenseLocation = isInFront(location, enemyLocation, enemyFacing);
 
                     if(!enemyCanSenseLocation) outOfSight = true;
 
-                    boolean notFacingEnemy = enemyCanSenseLocation && !location.add(Globals.rc.getDirection()).equals(enemyInfo.location);
+                    boolean notFacingEnemy = enemyCanSenseLocation && !location.add(Globals.rc.getDirection()).equals(enemyLocation);
                     boolean lowerHealth = rc.getHealth() < enemyInfo.getHealth();
-                    boolean cardinal = enemyInfo.location.x - location.x == 0 || enemyInfo.location.y - location.y == 0;
+                    boolean cardinal = enemyLocation.x - location.x == 0 || enemyLocation.y - location.y == 0;
 
                     if(notFacingEnemy || lowerHealth || (cardinal && !canPickup)) canBePickedUp = true;   
                 }
 
                 if(distance == 2 && rc.getHealth() - 20 <= enemyInfo.health) canBeReacted = true;
-            } 
+            }
+        
+            if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing))) {
+                value += 5;
+            }
 
+            if(location.isAdjacentTo(enemyLocation) && !location.equals(enemyLocation.add(enemyFacing)) && !location.equals(enemyLocation.add(enemyFacing.rotateLeft())) && !location.equals(enemyLocation.add(enemyFacing.rotateRight()))) {
+                value += 30;
+            }
+
+            if(location.isAdjacentTo(enemyLocation) && (location.equals(enemyLocation.add(enemyFacing)) || location.equals(enemyLocation.add(enemyFacing.rotateLeft())) || location.equals(enemyLocation.add(enemyFacing.rotateRight()))) && (location.x != enemyLocation.x && location.y != enemyLocation.y)) {
+                value += 10;
+            }
+
+            if(distance == 2 && enemyInfo.type == UnitType.BABY_RAT) {
+                value -= 30;
+            }
         }
 
         public void updateAlly(RobotInfo allyInfo) {
@@ -80,8 +106,23 @@ public class Micro {
             int distance = Utils.limmyDistance(location, allyInfo.location);
 
             if(distance < minimumAllyDistance) minimumAllyDistance = distance;
+        }
 
-            if(distance == 1) allyActors++;
+        public void complete() {
+            value -= minimumEnemyDistance * 3;
+            value -= minimumEnemyDistance * 2;
+
+            for (Message message : Globals.squeaks) {
+                int data = message.getBytes();
+
+                if(data >> 28 == 3) { // is micro squeak
+                    MapLocation enemyLocation = Communications.decodeMicroSqueak(data);
+                    MapLocation allyLocation = message.getSource();
+
+                    value -= Utils.limmyDistance(location, enemyLocation) * 3;
+                    value -= Utils.limmyDistance(location, allyLocation) * 2;
+                }
+            }
         }
 
         public boolean isBetter(MicroInfo other) {
@@ -91,26 +132,28 @@ public class Micro {
             if(enemyActors > other.enemyActors && enemyActors > 1) return false;
             if(enemyActors < other.enemyActors && other.enemyActors > 1) return true;
 
-            if(rc.isActionReady()) {
-                if(canBePickedUp && !other.canBePickedUp) return false;
-                if(!canBePickedUp && other.canBePickedUp) return true;
-            }
+            return value > other.value;
 
-            if(canBeReacted && !other.canBeReacted) return false;
-            if(!canBeReacted && other.canBeReacted) return true;
+            // if(rc.isActionReady()) {
+            //     if(canBePickedUp && !other.canBePickedUp) return false;
+            //     if(!canBePickedUp && other.canBePickedUp) return true;
+            // }
 
-            if(!canPickup && other.canPickup) return false;
-            if(canPickup && !other.canPickup) return true;
+            // if(canBeReacted && !other.canBeReacted) return false;
+            // if(!canBeReacted && other.canBeReacted) return true;
 
-            if(!outOfSight && other.outOfSight) return false;
-            if(outOfSight && !other.outOfSight) return true;
+            // if(!canPickup && other.canPickup) return false;
+            // if(canPickup && !other.canPickup) return true;
 
-            if(rc.isActionReady()) {
-                if(minimumEnemyDistance > other.minimumEnemyDistance) return false;
-                if(minimumEnemyDistance < other.minimumEnemyDistance) return true;
-            }
+            // if(!outOfSight && other.outOfSight) return false;
+            // if(outOfSight && !other.outOfSight) return true;
 
-            return minimumAllyDistance > other.minimumAllyDistance;
+            // if(rc.isActionReady()) {
+            //     if(minimumEnemyDistance > other.minimumEnemyDistance) return false;
+            //     if(minimumEnemyDistance < other.minimumEnemyDistance) return true;
+            // }
+
+            // return minimumAllyDistance > other.minimumAllyDistance;
         }
     }
 
@@ -317,6 +360,16 @@ public class Micro {
             micro8.updateAlly(allyInfo);
         }
 
+        micro0.complete();
+        micro1.complete();
+        micro2.complete();
+        micro3.complete();
+        micro4.complete();
+        micro5.complete();
+        micro6.complete();
+        micro7.complete();
+        micro8.complete();
+
         MicroInfo bestMicro = micro4;
         if(micro0.isBetter(bestMicro)) bestMicro = micro0;
         if(micro1.isBetter(bestMicro)) bestMicro = micro1;
@@ -424,7 +477,7 @@ public class Micro {
 
         throwingMicro();
 
-        preMoveAction();
+        // preMoveAction();
 
         moveMicro();
 
