@@ -46,6 +46,33 @@ public class BabyController {
     }
 
     private static MapLocation getLookForCheeseLocation() throws GameActionException {
+        if(targetLocation == null) {
+            Direction targetDirection = Communications.getKingLocation().directionTo(Globals.location);
+            MapLocation targetLocation = null;
+
+            int xDistance = 999999;
+
+            if(targetDirection.dx > 0) {
+                xDistance = Globals.mapWidth - 1 - Globals.location.x;
+            } else if(targetDirection.dx < 0) {
+                xDistance = Globals.location.x;
+            }
+
+            int yDistance = 999999;
+
+            if(targetDirection.dy > 0) {
+                yDistance = Globals.mapHeight - 1 - Globals.location.y;
+            } else if(targetDirection.dy < 0) {
+                yDistance = Globals.location.y;
+            }
+
+            int distance = Math.min(xDistance, yDistance);
+
+            targetLocation = new MapLocation(Globals.location.x + targetDirection.dx * distance, Globals.location.y + targetDirection.dy * distance);
+
+            return targetLocation;
+        }
+
         int mineCount = Communications.getMineCount();
 
         if(mineCount <= 2 || random.nextInt(mineCount * 2) == 0) {

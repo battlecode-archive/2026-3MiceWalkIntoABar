@@ -23,6 +23,19 @@ public class KingController {
 
     private static int prioritizeMineTimer = 0;
 
+    private static int[] spawnScores = new int[8];
+
+    private static Direction[] spawnDirections = new Direction[] {
+        Direction.NORTH,
+        Direction.NORTHEAST,
+        Direction.NORTHWEST,
+        Direction.EAST,
+        Direction.WEST,
+        Direction.SOUTH,
+        Direction.SOUTHEAST,
+        Direction.SOUTHWEST,
+    };
+
     private static MapLocation getSpawnLocationFromIndex(int index) {
         switch (index) {
             case 0:
@@ -298,6 +311,12 @@ public class KingController {
 
         spawnLocation = Globals.location;
 
+        MapLocation oppositeSide = new MapLocation(Globals.mapWidth - Globals.location.x, Globals.mapHeight - Globals.location.y);
+
+        for(int index = 0; index < spawnDirections.length; index++) {
+            spawnScores[index] += Utils.limmyDistance(Globals.location.add(spawnDirections[index]), oppositeSide) * 300;
+        }
+
         while (true) {
             Globals.update();
             Globals.updateSqueaks();
@@ -411,12 +430,53 @@ public class KingController {
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
 
             if (!panicMode && rc.getCurrentRatCost() < (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * targetMiceCount / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE) || (enemyInfos.length > 0 && rc.getAllCheese() > 100)) {
-                MapLocation target = new MapLocation(Globals.mapWidth - Globals.location.x,
-                    Globals.mapHeight - Globals.location.y);
+                Direction targetDirection = null;
+                int targetIndex = 0;
+                int minScore = 9999999;
 
-                Direction direction = Utils.getDirectionTo(Globals.location, target);
+                String debug = "";
 
-                trySpawnOptimized(direction);
+                for(int index = 0; index < spawnDirections.length; index++) {
+                    if(targetDirection == null || spawnScores[index] < minScore) {
+                        targetDirection = spawnDirections[index];
+                        targetIndex = index;
+                        minScore = spawnScores[index];
+                    }
+
+                    debug += " " + index + ": " + spawnScores[index] + "   ";
+                }
+
+                MapLocation targetLocation = null;
+
+                int xDistance = 999999;
+
+                if(targetDirection.dx > 0) {
+                    xDistance = Globals.mapWidth - 1 - Globals.location.x;
+                } else if(targetDirection.dx < 0) {
+                    xDistance = Globals.location.x;
+                }
+
+                int yDistance = 999999;
+
+                if(targetDirection.dy > 0) {
+                    yDistance = Globals.mapHeight - 1 - Globals.location.y;
+                } else if(targetDirection.dy < 0) {
+                    yDistance = Globals.location.y;
+                }
+
+                int distance = Math.min(xDistance, yDistance);
+
+                targetLocation = new MapLocation(Globals.location.x + targetDirection.dx * distance, Globals.location.y + targetDirection.dy * distance);
+
+                spawnScores[targetIndex] += ((Globals.mapWidth + Globals.mapHeight) / 2 - distance) * ((Globals.mapWidth + Globals.mapHeight) / 2 - distance);
+
+                debug += "     " + distance; 
+
+                rc.setIndicatorString(debug);
+
+                if(rc.canTurn(targetDirection)) rc.turn(targetDirection);
+
+                trySpawnOptimized(targetDirection);
 
                 MapLocation spawnLocation = getRandomSpawnLocation();
 
