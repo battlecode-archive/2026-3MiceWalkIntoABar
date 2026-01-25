@@ -521,7 +521,7 @@ public class KingController {
 
             int mineCount = Communications.getMineCount();
 
-            if( kingidx ==0 && prioritizeMineTimer <= 0 && mineCount > 0) {
+            if( kingidx == 0 && prioritizeMineTimer <= 0 && mineCount > 0) {
                 int priorityMine = Communications.getPriorityMine();
 
                 priorityMine++;
