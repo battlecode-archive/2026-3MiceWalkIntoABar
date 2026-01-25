@@ -336,33 +336,42 @@ public class KingController {
         MapLocation base = Globals.location;
         MapLocation m;
 
-        m = base.translate(-1, -1);
-        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        // y = -2
+        m = base.translate(-2, -2); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate(-1, -2); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 0, -2); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 1, -2); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 2, -2); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
 
-        m = base.translate(0, -1);
-        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        // y = -1
+        m = base.translate(-2, -1); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate(-1, -1); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 0, -1); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 1, -1); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 2, -1); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
 
-        m = base.translate(1, -1);
-        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        // y = 0
+        m = base.translate(-2,  0); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate(-1,  0); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base;                  if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 1,  0); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 2,  0); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
 
-        m = base.translate(-1, 0);
-        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        // y = 1
+        m = base.translate(-2,  1); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate(-1,  1); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 0,  1); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 1,  1); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 2,  1); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
 
-        m = base;
-        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
-
-        m = base.translate(1, 0);
-        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
-
-        m = base.translate(-1, 1);
-        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
-
-        m = base.translate(0, 1);
-        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
-
-        m = base.translate(1, 1);
-        if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        // y = 2
+        m = base.translate(-2,  2); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate(-1,  2); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 0,  2); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 1,  2); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
+        m = base.translate( 2,  2); if (rc.canPickUpCheese(m)) rc.pickUpCheese(m);
     }
+
 
     public static void run(RobotController rc) throws GameActionException {
         random.setSeed(rc.getID());
