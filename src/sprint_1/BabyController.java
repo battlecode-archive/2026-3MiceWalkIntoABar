@@ -99,55 +99,6 @@ public class BabyController {
         return ratCenterDist > kingCenterDist;
     }
 
-    private static void attemptPlaceRatTrapNearby() throws GameActionException {
-        if (rc.getGlobalCheese() < TRAP_MIN_CHEESE) return;
-        if (isBehindKing()) {
-            return;
-        }
-
-        // dist to RichardTheLionheart normalized by max possible distance on this map (Manhatten)
-        MapLocation RichardTheLionheart = Communications.getKingLocation();
-        int dist = Utils.manhatanDistance(Globals.location, RichardTheLionheart);
-        int maxDist = (Globals.mapWidth - 1) + (Globals.mapHeight - 1);
-        float normalizedDist = (maxDist > 0) ? (dist / (float) maxDist) : 0f; // 0..1
-
-        // increase chance with distance
-        float chance = TRAP_BASE_CHANCE * (1f + TRAP_DISTANCE_BONUS_MULT * normalizedDist);
-
-        // If we want a limiter so tuning can't make it basically guaranteed
-        //if (chance > 0.95f) chance = 0.95f;
-        //if (chance < 0f) chance = 0f;
-
-        // Randomfdsfadfs
-        if (random.nextFloat() >= chance) return;
-
-        if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTH))) {
-            if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTHWEST))) {
-                if(!attemptPlaceRatTrap(Globals.location.add(Direction.NORTHEAST))) {
-                    if(!attemptPlaceRatTrap(Globals.location.add(Direction.WEST))) {
-                        if(!attemptPlaceRatTrap(Globals.location.add(Direction.EAST))) {
-                            if(!attemptPlaceRatTrap(Globals.location.add(Direction.SOUTH))) {
-                                if(!attemptPlaceRatTrap(Globals.location.add(Direction.SOUTHWEST))) {
-                                    attemptPlaceRatTrap(Globals.location.add(Direction.SOUTHEAST));
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private static boolean attemptPlaceRatTrap(MapLocation location) throws GameActionException {
-        if(rc.canPlaceRatTrap(location)) {
-            rc.placeRatTrap(location);
-
-            return true;
-        }
-
-        return false;
-    }
-
     private static void goToState(String newState) throws GameActionException {
         state = newState;
         previousState = newState;
@@ -584,7 +535,7 @@ public class BabyController {
 
                 lookForCheeseMine();
 
-                if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
+                pickupClosestCheese();
 
                 if(rc.getRawCheese() > 0) {
                         goToState("returnCheese");
@@ -612,7 +563,7 @@ public class BabyController {
 
                 lookForCheeseMine();
 
-                if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
+                pickupClosestCheese();
 
                 if(rc.getRawCheese() > 0) {
                         goToState("returnCheese");
@@ -621,7 +572,7 @@ public class BabyController {
                         goToState("locateCheese");
 
                     } else if (Globals.location.equals(targetLocation)) {
-                        if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
+                        pickupClosestCheese();
 
                         if(rc.getRawCheese() > 0) {
                             goToState("returnCheese");
@@ -667,7 +618,7 @@ public class BabyController {
 
                 lookForCheeseMine();
 
-                if(pickupClosestCheese()) attemptPlaceRatTrapNearby();
+                pickupClosestCheese();
 
                 fleeCat();
             } else if (state.equals("fleeCat")) {
