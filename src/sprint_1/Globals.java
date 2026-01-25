@@ -19,6 +19,7 @@ public class Globals {
 
     public static Message[] squeaks;
     public static Message[] immediateSqueaks;
+    public static Message[] allSqueaks;
 
     public static void init(RobotController rc) {
         location = rc.getLocation();
@@ -42,5 +43,6 @@ public class Globals {
     public static void updateSqueaks() {
         squeaks = rc.readSqueaks(rc.getRoundNum() - 1);
         immediateSqueaks = rc.readSqueaks(rc.getRoundNum());
+        allSqueaks = rc.readSqueaks(-1);
     }
 }

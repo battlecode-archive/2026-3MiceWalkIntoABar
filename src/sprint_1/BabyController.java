@@ -33,6 +33,7 @@ public class BabyController {
     public static boolean markedFleedCat;
 
     public static boolean lookLeft = false;
+    public static int exitedNormally = 0;
 
     private static MapLocation getRandomMinePosition() throws GameActionException {
         int nMines = Communications.getMineCount();
@@ -490,9 +491,8 @@ public class BabyController {
         enterState(state);
 
         while (true) {
-            if(rc.getRoundNum() >= 1950 && rc.getGlobalCheese() > 200) {
-                if(rc.canBecomeRatKing()) rc.becomeRatKing();
-            }
+            exitedNormally = rc.getRoundNum();
+
 
             Globals.update();
             Globals.updateSqueaks();
@@ -505,33 +505,41 @@ public class BabyController {
             MapLocation microSqueakSourceLocation = null;
             MapLocation microSqueakTargetLocation = null;
 
-            for (Message message : Globals.squeaks) {
-                int data = message.getBytes();
+            for (int i = Globals.squeaks.length-1; i>=0; i--) {
+                int data = Globals.squeaks[i].getBytes();
 
                 if(data >> 28 == 3) { // is micro squeak
                     microSqueak = true;
-                    microSqueakSourceLocation = message.getSource();
+                    microSqueakSourceLocation = Globals.squeaks[i].getSource();
                     microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
-                }
-
-                if(data >> 28 == 4) { // is cat squeak
-                    Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
+                    break;
                 }
             }
-
-            for (Message message : Globals.immediateSqueaks) {
-                int data = message.getBytes();
+            for (int i = Globals.squeaks.length-1; i>=0; i--) {
+                int data = Globals.squeaks[i].getBytes();
+                if(data >> 28 == 4) { // is cat squeak
+                    Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
+                    break;
+                }
+            }
+            for (int i = Globals.immediateSqueaks.length-1; i>=0; i--) {
+                int data = Globals.immediateSqueaks[i].getBytes();
 
                 if(data >> 28 == 3) { // is micro squeak
                     microSqueak = true;
-                    microSqueakSourceLocation = message.getSource();
+                    microSqueakSourceLocation = Globals.immediateSqueaks[i].getSource();
                     microSqueakTargetLocation = Communications.decodeMicroSqueak(data);
-                }
-
-                if(data >> 28 == 4) { // is cat squeak
-                    Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
+                    break;
                 }
             }
+            for (int i = Globals.immediateSqueaks.length-1; i>=0; i--) {
+                int data = Globals.immediateSqueaks[i].getBytes();
+                if(data >> 28 == 4) { // is cat squeak
+                    Cats.seeCat(Communications.readCatSqueakLocation(data), Communications.readCatSqueakDirection(data), -1);
+                    break;
+                }
+            }
+
 
             if ((enemyInfos.length > 0 || microSqueak || rc.getCarrying() != null) && Micro.cooldownTimer <= 0) {
                 if(enemyInfos.length > 0) rc.setIndicatorLine(Globals.location, enemyInfos[0].getLocation(), 255, 84, 195);
@@ -550,7 +558,20 @@ public class BabyController {
             boolean panicMode = Communications.getPanicMode();
             MapLocation kingLocation = Communications.getClosestKing(Globals.location);
 
-            if(Communications.getSpawnNewKing()){
+
+            if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
+                senseEnvironment();
+
+                if(rc.isMovementReady()) {
+                    targetLocation = Utils.clampOnMap(kingLocation.translate((Globals.location.x - kingLocation.x) * 10, (Globals.location.y - kingLocation.y) * 10));
+
+                    rc.setIndicatorLine(Globals.location, targetLocation, 0, 255, 255);
+
+                    Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+
+                    moveSmart(direction);
+                }
+            } else if(Communications.getSpawnNewKing()){
                 targetLocation = Communications.getNextKingLocation();
                 senseEnvironment();
                 if(rc.canBecomeRatKing()){ 
@@ -570,26 +591,13 @@ public class BabyController {
                     KingController.run(rc);
                 }
                 
-            }else
-            if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
-                senseEnvironment();
-
-                if(rc.isMovementReady()) {
-                    targetLocation = Utils.clampOnMap(kingLocation.translate((Globals.location.x - kingLocation.x) * 10, (Globals.location.y - kingLocation.y) * 10));
-
-                    rc.setIndicatorLine(Globals.location, targetLocation, 0, 255, 255);
-
-                    Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
-
-                    moveSmart(direction);
-                }
-            } else if (Micro.inMicro()) {
+            }else if (Micro.inMicro()) {
                 if(rc.getRawCheese() > 20) {
                     Micro.runDefensiveMicro(enemyInfos);
                 } else {
                     Micro.runMicro(enemyInfos);
                 }
-            } else if (state.equals("locateCheese")) {
+            }else if (state.equals("locateCheese")) {
                 senseEnvironment();
 
                 if (rc.isMovementReady()) {
@@ -732,8 +740,10 @@ public class BabyController {
                 }
                 
             }
-
-            Clock.yield();
+            if(rc.getRoundNum()==exitedNormally){
+                Clock.yield();
+            }
+            
         }
     }
 }

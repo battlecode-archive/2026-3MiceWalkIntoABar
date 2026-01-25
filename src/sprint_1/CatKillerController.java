@@ -62,27 +62,27 @@ public class CatKillerController {
     private static void tryAttackCat(RobotInfo[] catInfos) throws GameActionException {
         for(RobotInfo catInfo: catInfos) {
             if(!rc.isActionReady()) break;
-
+            int cheeseAmt = rc.getGlobalCheese() > 1000 ? 2 : 0;
             if(rc.canAttack(catInfo.getLocation())) {
-                rc.attack(catInfo.getLocation());
+                rc.attack(catInfo.getLocation(),cheeseAmt);
 
                 break;
             }
 
             if(rc.canAttack(catInfo.getLocation().translate(1, 0))) {
-                rc.attack(catInfo.getLocation().translate(1, 0));
+                rc.attack(catInfo.getLocation().translate(1, 0),cheeseAmt);
 
                 break;
             }
 
             if(rc.canAttack(catInfo.getLocation().translate(1, 1))) {
-                rc.attack(catInfo.getLocation().translate(1, 1));
+                rc.attack(catInfo.getLocation().translate(1, 1),cheeseAmt);
 
                 break;
             }
 
             if(rc.canAttack(catInfo.getLocation().translate(0, 1))) {
-                rc.attack(catInfo.getLocation().translate(0, 1));
+                rc.attack(catInfo.getLocation().translate(0, 1),cheeseAmt);
 
                 break;
             }
@@ -185,7 +185,7 @@ public class CatKillerController {
 
             tryAttackCat(rc.senseNearbyRobots(-1, Team.NEUTRAL));
 
-            if(rc.getRoundNum() - spawnRound > 30 || rc.getHealth() <= 40) BabyController.run(rc);
+            if(rc.getRoundNum() - spawnRound > 50 || rc.getHealth() <= 40) return;
 
             rc.setIndicatorString("We, the unwilling, led by the unqualified, have done so much, with so little, for so long, that we now achieve the impossible with nothing.");
             

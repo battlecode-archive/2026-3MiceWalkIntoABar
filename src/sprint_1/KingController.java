@@ -25,7 +25,8 @@ public class KingController {
     public static boolean spawnedKing = false;
 
     public static boolean shouldSpawnNewKing() throws GameActionException{
-        boolean endOfMath = rc.getRoundNum() >= 1950 && !spawnedKing && rc.getGlobalCheese() > 200;
+        
+        boolean endOfMath = (rc.getRoundNum() >= 1950  && rc.getGlobalCheese() > 200) || rc.getGlobalCheese() > 3000 && kingidx ==0;
         boolean enoughCheese = rc.getGlobalCheese() > 3000+kingidx*800;
         boolean holdingMedium = rc.getGlobalCheese() > 2000+kingidx*800 && rc.getRoundNum() > 1000 && kingidx<3 &&rc.getCurrentRatCost() >= 60;
         if(endOfMath || ((Communications.getKingIdx() !=4 &&!spawnedKing && !(rc.senseNearbyRobots(-1,Globals.enemyTeam).length>0)) && (rc.getRoundNum() < 1150 && (enoughCheese || holdingMedium)))){
