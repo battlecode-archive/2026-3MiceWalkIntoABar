@@ -33,6 +33,8 @@ public class BabyController {
 
     public static boolean lookLeft = false;
 
+    private static int spawnNewKingTimer = 30;
+
     private static MapLocation getRandomMinePosition() throws GameActionException {
         int nMines = Communications.getMineCount();
 
@@ -475,8 +477,36 @@ public class BabyController {
             boolean formingKing = Communications.getFormingKing();
             MapLocation formingKingLLocation = Communications.getFormingKingLocation();
 
-            if(formingKing && Utils.limmyDistance(Globals.location, formingKingLLocation) <= 20) {
+            if(!formingKing) spawnNewKingTimer = 30;
+
+            if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                 senseEnvironment();
+
+                if(rc.isMovementReady()) {
+                    targetLocation = Utils.clampOnMap(kingLocation.translate((Globals.location.x - kingLocation.x) * 10, (Globals.location.y - kingLocation.y) * 10));
+
+                    rc.setIndicatorLine(Globals.location, targetLocation, 0, 255, 255);
+
+                    Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
+
+                    moveSmart(direction);
+                }
+            } else if (Micro.inMicro()) {
+                if(rc.getRawCheese() > 20) {
+                    Micro.runDefensiveMicro(enemyInfos);
+                } else {
+                    Micro.runMicro(enemyInfos);
+                }
+            } else if(formingKing && spawnNewKingTimer > 0 && Utils.limmyDistance(Globals.location, formingKingLLocation) <= 20) {
+                senseEnvironment();
+
+                if(rc.canBecomeRatKing()) {
+                    rc.becomeRatKing();
+
+                    Clock.yield();
+
+                    KingController.run(rc);
+                }
 
                 if(rc.isMovementReady()) {
                     targetLocation = formingKingLLocation;
@@ -495,24 +525,8 @@ public class BabyController {
 
                     KingController.run(rc);
                 }
-            } if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
-                senseEnvironment();
 
-                if(rc.isMovementReady()) {
-                    targetLocation = Utils.clampOnMap(kingLocation.translate((Globals.location.x - kingLocation.x) * 10, (Globals.location.y - kingLocation.y) * 10));
-
-                    rc.setIndicatorLine(Globals.location, targetLocation, 0, 255, 255);
-
-                    Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
-
-                    moveSmart(direction);
-                }
-            } else if (Micro.inMicro()) {
-                if(rc.getRawCheese() > 20) {
-                    Micro.runDefensiveMicro(enemyInfos);
-                } else {
-                    Micro.runMicro(enemyInfos);
-                }
+                spawnNewKingTimer--;
             } else if (state.equals("locateCheese")) {
                 senseEnvironment();
 

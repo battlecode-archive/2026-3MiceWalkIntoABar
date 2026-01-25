@@ -268,8 +268,6 @@ public class Communications {
     }
 
     public static int getKingCount() throws GameActionException {
-        System.out.println(read(96, 6));
-
         return read(96, 6);
     }
 

@@ -530,18 +530,20 @@ public class KingController {
 
             Communications.setKingLocation(Globals.location, kingIndex);
 
-            if(catInfos.length > 0) {
-                Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
+            if(kingIndex == 0) {
+                if(catInfos.length > 0) {
+                    Direction direction = Utils.getDirectionTo(Globals.location, catInfos[0].getLocation());
 
-                tryPlaceDirtOptimized(direction);
+                    tryPlaceDirtOptimized(direction);
 
-                trySpawnOptimized(direction);
-            }
+                    trySpawnOptimized(direction);
+                }
 
-            if(enemyInfos.length > 0) {
-                Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
+                if(enemyInfos.length > 0) {
+                    Direction direction = Utils.getDirectionTo(Globals.location, enemyInfos[0].getLocation());
 
-                trySpawnOptimized(direction);
+                    trySpawnOptimized(direction);
+                }
             }
 
             int targetMiceCount = 8 + rc.getGlobalCheese() / 200;
@@ -587,9 +589,15 @@ public class KingController {
 
             prioritizeMineTimer--;
 
-            if(rc.getHealth() < 100 || rc.getGlobalCheese() > 3000 && !Communications.getFormingKing() && (rc.getCurrentRatCost() >= (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * 16 / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE))) {
-                Communications.setFormingKing(true);
-                Communications.setFormingKingLocation(getRandomMinePosition());
+            if(kingIndex == 0) {
+                if(kingIndex == 0 && rc.getRoundNum() < 1200 && rc.getHealth() < 100 || rc.getGlobalCheese() > 3000 + Communications.getKingCount() * 1000 && !Communications.getFormingKing() && (rc.getCurrentRatCost() >= (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * 16 / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE))) {
+                    System.out.println("NEW KING!");
+                    
+                    Communications.setFormingKing(true);
+                    Communications.setFormingKingLocation(getRandomMinePosition());
+                } else {
+                    Communications.setFormingKing(false);
+                }
             }
 
             Clock.yield();
