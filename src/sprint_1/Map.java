@@ -97,7 +97,7 @@ public class Map {
         } else {
             data[access] |= 0b00001;
 
-            if(x > 0) { 
+            if(x > 0 && access >0) { 
                 
                 data[access - 1] |= 0b00100;
             }
@@ -106,7 +106,7 @@ public class Map {
                 data[access + 1] |= 0b10000;
             }
 
-            if(y > 0) { 
+            if(y > 0 && access >= Globals.mapWidth ) { 
                 
                 data[access - Globals.mapWidth] |= 0b00010;
             }

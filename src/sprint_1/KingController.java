@@ -38,7 +38,7 @@ public class KingController {
                 return true;
             }
         }
-        if(rc.getCurrentRatCost() < 60 || (rc.senseNearbyRobots(-1,Globals.enemyTeam).length>0)){
+        if(rc.getCurrentRatCost() < 60 || (rc.senseNearbyRobots(-1,Globals.enemyTeam).length>0) || Communications.getKingIdx()==4){
            Communications.setSpawnNewKing(false); 
         }
         return false;
