@@ -76,7 +76,7 @@ public class Map {
         int x = location.x;
         int y = location.y;
         int access = y * Globals.mapWidth + x;
-        if(access <0) return;
+      
         if(isPermanent[access] != '\0') return;
 
         if(passable) {
@@ -99,7 +99,7 @@ public class Map {
         } else {
             data[access] |= 0b00001;
 
-            if(x > 0 && access >0) { 
+            if(x > 0) { 
                 
                 data[access - 1] |= 0b00100;
             }
@@ -108,7 +108,7 @@ public class Map {
                 data[access + 1] |= 0b10000;
             }
 
-            if(y > 0 && access >= Globals.mapWidth ) { 
+            if(y > 0) { 
                 
                 data[access - Globals.mapWidth] |= 0b00010;
             }
