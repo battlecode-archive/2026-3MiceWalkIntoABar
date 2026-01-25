@@ -57,7 +57,8 @@ public class Micro {
         Micro.enemyInfos = enemyInfos;
 
         timer--;
-        exhaustTimer--;
+        
+        if(!rc.canMoveForward()) exhaustTimer--;
 
         allyInfos = rc.senseNearbyRobots(-1, Globals.allyTeam);
 

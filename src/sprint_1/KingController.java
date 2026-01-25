@@ -287,6 +287,123 @@ public class KingController {
                 break;
         }
     }
+        private static boolean isKingFullyStuck() throws GameActionException {
+
+            if (!rc.isMovementReady()) return false;
+
+            for (Direction d : Direction.values()) {
+                if (d == Direction.CENTER) continue;
+                if (rc.canMove(d)) return false;
+            }
+            return true;
+        }
+
+
+    private static boolean tryDigDirt(MapLocation location) throws GameActionException {
+        if (Globals.rc.canRemoveDirt(location)) {
+            Globals.rc.removeDirt(location);
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean tryDigDirtOptimized(Direction direction) throws GameActionException {
+        switch(direction) {
+            case Direction.NORTH:
+                if (tryDigDirt(Globals.location.translate(0, 2))) return true;
+                if (tryDigDirt(Globals.location.translate(-1, 2))) return true;
+                if (tryDigDirt(Globals.location.translate(1, 2))) return true;
+                return false;
+
+            case Direction.NORTHEAST:
+                if (tryDigDirt(Globals.location.translate(2, 2))) return true;
+                if (tryDigDirt(Globals.location.translate(2, 1))) return true;
+                if (tryDigDirt(Globals.location.translate(2, 0))) return true;
+                if (tryDigDirt(Globals.location.translate(1, 2))) return true;
+                if (tryDigDirt(Globals.location.translate(0, 2))) return true;
+                return false;
+
+            case Direction.EAST:
+                if (tryDigDirt(Globals.location.translate(2, 0))) return true;
+                if (tryDigDirt(Globals.location.translate(2, 1))) return true;
+                if (tryDigDirt(Globals.location.translate(2, -1))) return true;
+                return false;
+
+            case Direction.SOUTHEAST:
+                if (tryDigDirt(Globals.location.translate(2, -2))) return true;
+                if (tryDigDirt(Globals.location.translate(2, -1))) return true;
+                if (tryDigDirt(Globals.location.translate(2, 0))) return true;
+                if (tryDigDirt(Globals.location.translate(1, -2))) return true;
+                if (tryDigDirt(Globals.location.translate(0, -2))) return true;
+                return false;
+
+            case Direction.SOUTH:
+                if (tryDigDirt(Globals.location.translate(0, -2))) return true;
+                if (tryDigDirt(Globals.location.translate(-1, -2))) return true;
+                if (tryDigDirt(Globals.location.translate(1, -2))) return true;
+                return false;
+
+            case Direction.SOUTHWEST:
+                if (tryDigDirt(Globals.location.translate(-2, -2))) return true;
+                if (tryDigDirt(Globals.location.translate(-2, -1))) return true;
+                if (tryDigDirt(Globals.location.translate(-2, 0))) return true;
+                if (tryDigDirt(Globals.location.translate(-1, -2))) return true;
+                if (tryDigDirt(Globals.location.translate(0, -2))) return true;
+                return false;
+
+            case Direction.WEST:
+                if (tryDigDirt(Globals.location.translate(-2, 0))) return true;
+                if (tryDigDirt(Globals.location.translate(-2, 1))) return true;
+                if (tryDigDirt(Globals.location.translate(-2, -1))) return true;
+                return false;
+
+            case Direction.NORTHWEST:
+                if (tryDigDirt(Globals.location.translate(-2, 2))) return true;
+                if (tryDigDirt(Globals.location.translate(-2, 1))) return true;
+                if (tryDigDirt(Globals.location.translate(-2, 0))) return true;
+                if (tryDigDirt(Globals.location.translate(-1, 2))) return true;
+                if (tryDigDirt(Globals.location.translate(0, 2))) return true;
+                return false;
+
+            default:
+                return false;
+        }
+    }
+
+    private static boolean tryDigOutIfStuck(MapLocation targetLocation) throws GameActionException {
+        if (!isKingFullyStuck()) return false;
+        if (!rc.isActionReady()) return false;
+
+        Direction pref = Utils.getDirectionTo(Globals.location, targetLocation);
+        if (pref == null || pref == Direction.CENTER) pref = Direction.NORTH;
+
+        Direction[] dirs = new Direction[] {
+            pref,
+            pref.rotateLeft(),
+            pref.rotateRight(),
+            pref.rotateLeft().rotateLeft(),
+            pref.rotateRight().rotateRight(),
+            pref.opposite()
+        };
+
+        for (Direction d : dirs) {
+            if (tryDigDirtOptimized(d)) {
+                rc.setIndicatorString("KING DIG OUT: " + d);
+                return true;
+            }
+        }
+
+        for (int i = 0; i < 16; i++) {
+            MapLocation m = getSpawnLocationFromIndex(i);
+            if (tryDigDirt(m)) {
+                rc.setIndicatorString("KING DIG OUT: ring " + i);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
 
     private static MapLocation getRandomSpawnLocation() {
         int randomValue = random.nextInt(16);
@@ -386,7 +503,7 @@ public class KingController {
         while (true) {
             Globals.update();
             Globals.updateSqueaks();
-          
+            boolean kingStuckThisTurn = isKingFullyStuck();
             pickupCheese();
 
             RobotInfo[] enemyInfos = rc.senseNearbyRobots(-1, Globals.enemyTeam);
@@ -459,8 +576,10 @@ public class KingController {
                     }
 
                     targetLocation = new MapLocation(sumX / count, sumY / count);
-
-
+                    
+                    if (kingStuckThisTurn) {
+                        tryDigOutIfStuck(targetLocation);
+                    }
 
                     if(Utils.manhatanDistance(Globals.location, targetLocation) > 3) {
                         Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
