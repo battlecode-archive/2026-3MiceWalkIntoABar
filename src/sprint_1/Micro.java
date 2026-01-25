@@ -290,12 +290,12 @@ public class Micro {
     private static void updateMicroAt(int dx, int dy) throws GameActionException {
         int access = (dy + 1) * 3 + (dx + 1);
 
-        cellHeuristics[access] = (char) 200;
+        cellHeuristics[access] = (char) 2000;
 
         Direction facing = rc.getDirection();
 
         if (dx == facing.dx && dy == facing.dy)
-            cellHeuristics[access] = (char) 201;
+            cellHeuristics[access] = (char) 2001;
 
         MapLocation location = Globals.location.translate(dx, dy);
         Direction direction = Direction.fromDelta(dx, dy);
