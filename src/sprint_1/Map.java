@@ -71,6 +71,8 @@ public class Map {
     }
 
     public static void updateTemporary(MapLocation location, boolean passable) throws GameActionException {
+        if(!Globals.rc.onTheMap(location)) return;
+
         int x = location.x;
         int y = location.y;
         int access = y * Globals.mapWidth + x;
