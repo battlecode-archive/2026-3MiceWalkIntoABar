@@ -255,20 +255,7 @@ public class Communications {
     public static MapLocation getKingLocation(MapLocation location) throws GameActionException {
         int count = getKingCount();
 
-        MapLocation closestKingLocation = null;
-        int closestKingDistance = 0;
-
-        for(int index = 0; index < count; index++) {
-            MapLocation kingLocation = getKingLocation(index);
-            int kingDistance = Utils.limmyDistance(location, kingLocation);
-
-            if(closestKingLocation == null || kingDistance < closestKingDistance) {
-                closestKingLocation = kingLocation;
-                closestKingDistance = kingDistance;
-            }
-        }
-
-        return closestKingLocation;
+        return getKingLocation(Globals.rc.getID() % count);
     }
 
     private static MapLocation getKingLocation(int i) throws GameActionException {
