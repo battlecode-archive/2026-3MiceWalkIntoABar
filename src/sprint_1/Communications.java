@@ -211,34 +211,6 @@ public class Communications {
         return read(112, 6);
     }
 
-    // 118
-    public static void setFormingKing(boolean panic) throws GameActionException {
-        if(panic) {
-            write(118, 1, 1);
-        } else{
-            write(118, 1, 0);
-        }
-    }
-
-    public static boolean getFormingKing() throws GameActionException {
-        return read(118, 1) > 0;
-    }
-
-    public static void setFormingKingLocation(MapLocation location) throws GameActionException {
-        int x = location.x;
-        int y = location.y;
-
-        int packed = diddleXY(x, y);
-
-        write(119, 12, packed);
-    }
-
-    public static MapLocation getFormingKingLocation() throws GameActionException {
-        int packed = read(119, 12);
-
-        return new MapLocation(undiddleX(packed), undiddleY(packed));
-    }
-
     public static void setKingLocation(MapLocation location, int index) throws GameActionException {
         int x = location.x;
         int y = location.y;
@@ -270,5 +242,4 @@ public class Communications {
     public static int getKingCount() throws GameActionException {
         return read(96, 6);
     }
-
 }

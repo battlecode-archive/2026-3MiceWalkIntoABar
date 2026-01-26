@@ -430,7 +430,6 @@ public class KingController {
 
         kingIndex = Communications.getKingCount();
         Communications.setKingLocation(Globals.location, kingIndex);
-        Communications.setFormingKing(false);
 
         while (true) {
             Globals.update();
@@ -588,17 +587,6 @@ public class KingController {
             }
 
             prioritizeMineTimer--;
-
-            if(kingIndex == 0) {
-                if(kingIndex == 0 && rc.getRoundNum() < 1200 && rc.getHealth() < 100 || rc.getGlobalCheese() > 3000 + Communications.getKingCount() * 1000 && !Communications.getFormingKing() && (rc.getCurrentRatCost() >= (GameConstants.BUILD_ROBOT_BASE_COST + GameConstants.BUILD_ROBOT_COST_INCREASE * 16 / GameConstants.NUM_ROBOTS_FOR_COST_INCREASE))) {
-                    System.out.println("NEW KING!");
-                    
-                    Communications.setFormingKing(true);
-                    Communications.setFormingKingLocation(getRandomMinePosition());
-                } else {
-                    Communications.setFormingKing(false);
-                }
-            }
 
             Clock.yield();
         }

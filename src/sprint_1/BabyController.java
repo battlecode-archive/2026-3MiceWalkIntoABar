@@ -33,8 +33,6 @@ public class BabyController {
 
     public static boolean lookLeft = false;
 
-    private static int spawnNewKingTimer = 30;
-
     private static MapLocation getRandomMinePosition() throws GameActionException {
         int nMines = Communications.getMineCount();
 
@@ -472,12 +470,18 @@ public class BabyController {
 
             Micro.tickCooldown();
 
+            if(!Micro.inMicro() && rc.getAllCheese() > 2500 + Communications.getKingCount() * 500) {
+                if(rc.canBecomeRatKing()) {
+                    rc.becomeRatKing();
+
+                    Clock.yield();
+
+                    KingController.run(rc);
+                }
+            }
+
             boolean panicMode = Communications.getPanicMode();
             MapLocation kingLocation = Communications.getKingLocation(Globals.location);
-            boolean formingKing = Communications.getFormingKing();
-            MapLocation formingKingLLocation = Communications.getFormingKingLocation();
-
-            if(!formingKing) spawnNewKingTimer = 30;
 
             if(panicMode && Utils.manhatanDistance(Globals.location, kingLocation) < 6) {
                 senseEnvironment();
@@ -497,36 +501,6 @@ public class BabyController {
                 } else {
                     Micro.runMicro(enemyInfos);
                 }
-            } else if(formingKing && spawnNewKingTimer > 0 && Utils.limmyDistance(Globals.location, formingKingLLocation) <= 20) {
-                senseEnvironment();
-
-                if(rc.canBecomeRatKing()) {
-                    rc.becomeRatKing();
-
-                    Clock.yield();
-
-                    KingController.run(rc);
-                }
-
-                if(rc.isMovementReady()) {
-                    targetLocation = formingKingLLocation;
-
-                    rc.setIndicatorLine(Globals.location, targetLocation, 0, 255, 255);
-
-                    Direction direction = Cats.avoid(Pathfinding.getNextMove(targetLocation));
-
-                    moveSmart(direction);
-                }
-
-                if(rc.canBecomeRatKing()) {
-                    rc.becomeRatKing();
-
-                    Clock.yield();
-
-                    KingController.run(rc);
-                }
-
-                spawnNewKingTimer--;
             } else if (state.equals("locateCheese")) {
                 senseEnvironment();
 
@@ -656,9 +630,11 @@ public class BabyController {
                 fleeingCatTimer--;
             }
 
-            if(formingKing) {
-                rc.setIndicatorString("Per aspera ad astra");
-            } else if (Micro.inMicro()) {
+            // if(formingKing) {
+            //     rc.setIndicatorString("Per aspera ad astra");
+            // } else 
+            
+            if (Micro.inMicro()) {
                 // rc.setIndicatorString("micro " + Micro.timer + " " + Micro.exhaustTimer);
             } else {
                 rc.setIndicatorString(state);
