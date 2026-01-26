@@ -11,7 +11,7 @@ import battlecode.common.UnitType;
 public class Micro {
     public static final int EXHAUSTION_TIME = 12;
     public static final int COMBAT_TIME = 5;
-    public static final int COOLDOWN_TIME = 10;
+    public static final int COOLDOWN_TIME = 5;
 
     public static int timer = 0;
     public static int exhaustTimer = 0;
