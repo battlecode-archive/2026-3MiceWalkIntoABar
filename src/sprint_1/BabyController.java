@@ -27,9 +27,6 @@ public class BabyController {
     public static RobotController rc;
 
     public static int fleeingCatTimer = 0;
-    public static MapLocation lastFleedCatLocation;
-    public static int lastFleedCatId;
-    public static boolean markedFleedCat;
 
     public static boolean lookLeft = false;
 
@@ -344,10 +341,9 @@ public class BabyController {
 
         if(Cats.canSeeCat() && Cats.shouldKillCats(random)) {
             CatKillerController.run(rc);
+            return;
         }
-
         if(Cats.canSeeCat() && Globals.location.distanceSquaredTo(Cats.lastSeenLocation) < 25) {
-            if(Cats.lastSeenLocation.equals(lastFleedCatLocation) && Cats.lastSeenId == lastFleedCatId) {
                 if(rc.canAttack(Cats.lastSeenLocation)){
                     rc.attack(Cats.lastSeenLocation);
                 }
@@ -364,23 +360,6 @@ public class BabyController {
                     rc.attack(Cats.lastSeenLocation.translate(1, 1));
                 }
 
-                if(!markedFleedCat) {
-                    for(int x = -1; x <= 2; x++) {
-                        for(int y = -1; y <= 2; y++) {
-                            Map.update(Cats.lastSeenLocation.translate(x, y), false);
-                        }
-                    }
-                }
-
-                markedFleedCat = true;
-
-                return;
-            }
-
-            markedFleedCat = false;
-
-            lastFleedCatLocation = Cats.lastSeenLocation;
-            lastFleedCatId = Cats.lastSeenId;
 
             goToStateTemporary("fleeCat");
         }

@@ -143,7 +143,7 @@ public class Communications {
 
         int count = read(634, 6);
 
-        if (count >= 8) return -1;
+        if (count >= 16) return -1;
 
         int packed = diddleXY(x, y);
 
@@ -172,43 +172,43 @@ public class Communications {
 
     // bits 96 - 108
     // public static void setKingLocation(MapLocation location) throws GameActionException {
-    //     write(96, 6, location.x);
-    //     write(102, 6, location.y);
+    //     write(196, 6, location.x);
+    //     write(202, 6, location.y);
     // }
 
     // public static MapLocation getKingLocation() throws GameActionException {
-    //     return new MapLocation(read(96, 6), read(102, 6));
+    //     return new MapLocation(read(196, 6), read(202, 6));
     // }
 
     // bits 108 - 111
     public static void setRatSpawnType(int type) throws GameActionException {
-        write(108, 3, type);
+        write(208, 3, type);
     }
 
     public static int getRatSpawnType() throws GameActionException {
-        return read(108, 3);
+        return read(208, 3);
     }
 
     // bit 111
     public static void setPanicMode(boolean panic) throws GameActionException {
         if(panic) {
-            write(111, 1, 1);
+            write(211, 1, 1);
         } else{
-            write(111, 1, 0);
+            write(211, 1, 0);
         }
     }
 
     public static boolean getPanicMode() throws GameActionException {
-        return read(111, 1) > 0;
+        return read(211, 1) > 0;
     }
 
     //112-118
     public static void setPriorityMine(int index) throws GameActionException {
-        write(112, 6, index);
+        write(212, 6, index);
     }
 
     public static int getPriorityMine() throws GameActionException {
-        return read(112, 6);
+        return read(212, 6);
     }
 
     public static void setKingLocation(MapLocation location, int index) throws GameActionException {
@@ -219,9 +219,9 @@ public class Communications {
 
         int packed = diddleXY(x, y);
 
-        write(index * 12 + 131, 12, packed);
+        write(index * 12 + 218, 12, packed);
 
-        write(96, 6, Math.max(count, index + 1));
+        write(196, 6, Math.max(count, index + 1));
     }
 
     public static MapLocation getKingLocation(MapLocation location) throws GameActionException {
@@ -235,11 +235,11 @@ public class Communications {
 
         if (i < 0 || i >= count) return null;
 
-        int packed = read(i * 12 + 131, 12);
+        int packed = read(i * 12 + 218, 12);
         return new MapLocation(undiddleX(packed), undiddleY(packed));
     }
 
     public static int getKingCount() throws GameActionException {
-        return read(96, 6);
+        return read(196, 6);
     }
 }
