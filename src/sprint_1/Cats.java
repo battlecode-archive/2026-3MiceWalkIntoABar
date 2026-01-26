@@ -83,7 +83,7 @@ public class Cats {
     public static boolean shouldKillCats(Random random) throws GameActionException {
         boolean endOfGame = Globals.rc.getRoundNum() >= 1800;
         boolean stillCooperation = Globals.rc.isCooperation() && Globals.rc.getRoundNum() >= 400 && Globals.rc.getGlobalCheese() > 800;
-        boolean probablySafe = Globals.rc.getRoundNum() >= 1000 && Globals.rc.getGlobalCheese() > 1400 && random.nextInt(2) == 0;
+        boolean probablySafe = Globals.rc.getRoundNum() >= 1000 && Globals.rc.getGlobalCheese() > 2000 && random.nextInt(2) == 0;
         boolean panicing = Communications.getPanicMode();
 
         return (endOfGame || stillCooperation || probablySafe || panicing);

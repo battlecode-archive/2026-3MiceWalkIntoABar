@@ -171,14 +171,14 @@ public class Communications {
     }
 
     // bits 96 - 108
-    public static void setKingLocation(MapLocation location) throws GameActionException {
-        write(196, 6, location.x);
-        write(202, 6, location.y);
-    }
+    // public static void setKingLocation(MapLocation location) throws GameActionException {
+    //     write(196, 6, location.x);
+    //     write(202, 6, location.y);
+    // }
 
-    public static MapLocation getKingLocation() throws GameActionException {
-        return new MapLocation(read(196, 6), read(202, 6));
-    }
+    // public static MapLocation getKingLocation() throws GameActionException {
+    //     return new MapLocation(read(196, 6), read(202, 6));
+    // }
 
     // bits 108 - 111
     public static void setRatSpawnType(int type) throws GameActionException {
@@ -202,11 +202,44 @@ public class Communications {
         return read(211, 1) > 0;
     }
 
+    //112-118
     public static void setPriorityMine(int index) throws GameActionException {
         write(212, 6, index);
     }
 
     public static int getPriorityMine() throws GameActionException {
         return read(212, 6);
+    }
+
+    public static void setKingLocation(MapLocation location, int index) throws GameActionException {
+        int x = location.x;
+        int y = location.y;
+
+        int count = getKingCount();
+
+        int packed = diddleXY(x, y);
+
+        write(index * 12 + 218, 12, packed);
+
+        write(196, 6, Math.max(count, index + 1));
+    }
+
+    public static MapLocation getKingLocation(MapLocation location) throws GameActionException {
+        int count = getKingCount();
+
+        return getKingLocation(Globals.rc.getID() % count);
+    }
+
+    private static MapLocation getKingLocation(int i) throws GameActionException {
+        int count = getKingCount();
+
+        if (i < 0 || i >= count) return null;
+
+        int packed = read(i * 12 + 218, 12);
+        return new MapLocation(undiddleX(packed), undiddleY(packed));
+    }
+
+    public static int getKingCount() throws GameActionException {
+        return read(196, 6);
     }
 }

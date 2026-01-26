@@ -11,7 +11,7 @@ import battlecode.common.UnitType;
 public class Micro {
     public static final int EXHAUSTION_TIME = 12;
     public static final int COMBAT_TIME = 5;
-    public static final int COOLDOWN_TIME = 5;
+    public static final int COOLDOWN_TIME = 10;
 
     public static int timer = 0;
     public static int exhaustTimer = 0;
@@ -353,7 +353,7 @@ public class Micro {
             }
         }
 
-        MapLocation ratKingLocation = Communications.getKingLocation();
+        MapLocation ratKingLocation = Communications.getKingLocation(location);
         Direction awayFromKing = Utils.flip(Utils.getDirectionTo(Globals.location, ratKingLocation));
         cellHeuristics[access] -= Math.min(Math.sqrt(location.distanceSquaredTo(Globals.location.add(awayFromKing))), 10);
         cellHeuristics[access] -= Math.min(Utils.limmyDistance(location, Globals.location.add(awayFromKing)), 10);
@@ -448,7 +448,7 @@ public class Micro {
             cellHeuristics[access] += 10;                
         }
 
-        MapLocation ratKingLocation = Communications.getKingLocation();
+        MapLocation ratKingLocation = Communications.getKingLocation(location);
 
         if(Utils.limmyDistance(Globals.location.translate(dx * 3, dy * 3), ratKingLocation) <= 1) cellHeuristics[access] = 0;
 
