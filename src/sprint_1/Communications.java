@@ -249,30 +249,30 @@ public class Communications {
 
     public static void setSpawnNewKing(boolean panic) throws GameActionException {
         if(panic) {
-            write(112, 1, 1);
+            write(212, 1, 1);
         } else{
-            write(112, 1, 0);
+            write(212, 1, 0);
         }
     }
 
     public static boolean getSpawnNewKing() throws GameActionException {
-        return read(112, 1) > 0;
+        return read(212, 1) > 0;
     }
 
     public static void setNextKingLocation(MapLocation location) throws GameActionException {
-        write(113, 6, location.x);
-        write(119, 6, location.y);
+        write(213, 6, location.x);
+        write(219, 6, location.y);
     }
     public static MapLocation getNextKingLocation() throws GameActionException {
-        return new MapLocation(read(113, 6), read(119, 6));
+        return new MapLocation(read(213, 6), read(219, 6));
     }
 
     public static void setPriorityMine(int index) throws GameActionException {
-        write(126, 6, index);
+        write(226, 6, index);
     }
 
     public static int getPriorityMine() throws GameActionException {
-        return read(126, 6);
+        return read(226, 6);
     }
 }
 
