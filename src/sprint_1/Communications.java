@@ -203,10 +203,10 @@ public class Communications {
     }
 
     public static void setPriorityMine(int index) throws GameActionException {
-        write(112, 6, index);
+        write(212, 6, index);
     }
 
     public static int getPriorityMine() throws GameActionException {
-        return read(112, 6);
+        return read(212, 6);
     }
 }

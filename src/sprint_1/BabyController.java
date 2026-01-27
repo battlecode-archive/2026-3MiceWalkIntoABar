@@ -353,12 +353,23 @@ public class BabyController {
         MapInfo[] mapInfos = rc.senseNearbyMapInfos();
 
         for (int i = 0; i < mapInfos.length; i++) {
-            if (mapInfos[i].hasCheeseMine() && (cheeseMineLocation == null || !Communications.foundMine(mapInfos[i].getMapLocation()))) {
+            if (mapInfos[i].hasCheeseMine() && (!Communications.foundMine(mapInfos[i].getMapLocation()))) {
                 cheeseMineLocation = mapInfos[i].getMapLocation();
 
-                // rc.setTimelineMarker("Discovered cheese mine! " + cheeseMineLocation, 0, 255, 0);
-
                 break;
+            }
+        }
+        Message [] squeaks = rc.readSqueaks(-1);
+        for (int i = squeaks.length - 1 ; i >= Math.max(0,squeaks.length - 10) ; i--){
+            int message = squeaks[i].getBytes();
+            if((message >> 28) == 1) { //is mine squeak
+                MapLocation location = Communications.readMineSqueak(message);
+
+                if (!Communications.foundMine(location) && cheeseMineLocation == null) {
+                    cheeseMineLocation = location;
+                    break;
+
+                }
             }
         }
     }
@@ -565,6 +576,13 @@ public class BabyController {
             } else if (state.equals("returnCheese")) {
                 MapLocation ratKingLocation = Communications.getKingLocation();
 
+                
+                if(cheeseMineLocation != null) {
+                    int squeak = Communications.generateMineSqueak(cheeseMineLocation);
+
+                    rc.squeak(squeak);
+
+                }
                 if (rc.getRawCheese() == 0) {
                     goToState("locateCheese");
                 } else if (Utils.nearRatKing(Globals.location, ratKingLocation)) {
@@ -572,14 +590,7 @@ public class BabyController {
 
                     tryTransferCheese(ratKingLocation);
 
-                    if(cheeseMineLocation != null) {
-                        int squeak = Communications.generateMineSqueak(cheeseMineLocation);
-
-                        rc.squeak(squeak);
-
-                        cheeseMineLocation = null;
-                    }
-
+                    cheeseMineLocation = null;
                     goToState("locateCheese");
                 } else {
                     senseEnvironment();
