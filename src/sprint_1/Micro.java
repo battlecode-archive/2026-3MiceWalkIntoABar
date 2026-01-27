@@ -990,6 +990,6 @@ public class Micro {
         int currCheese = rc.getRawCheese();
         int globalCheese = rc.getGlobalCheese();
         int health = rc.getHealth();
-        return health < 20 ? currCheese :globalCheese > 1000 || currCheese >= 2 ? 2:currCheese;
+        return health < 20 ? currCheese : globalCheese > 800 || currCheese >= 2 ? 2:currCheese;
     }
 }
