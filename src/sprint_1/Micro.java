@@ -245,7 +245,7 @@ public class Micro {
             }
 
             if (rc.canAttack(closestEnemyLocation)) {
-                rc.attack(closestEnemyLocation, rc.getRawCheese());
+                rc.attack(closestEnemyLocation, getCheeseAmtToUse());
 
                 exhaustTimer = EXHAUSTION_TIME;
             }
@@ -259,7 +259,7 @@ public class Micro {
                     MapLocation location = Globals.location.translate(x, y);
 
                     if(rc.canAttack(location)) {
-                        rc.attack(location);
+                        rc.attack(location,getCheeseAmtToUse());
 
                         if(rc.canTurn()) rc.turn(Utils.getDirectionTo(Globals.location, location));
                     }
@@ -659,7 +659,7 @@ public class Micro {
             }
 
             if (rc.canAttack(closestEnemyLocation)) {
-                rc.attack(closestEnemyLocation);
+                rc.attack(closestEnemyLocation,getCheeseAmtToUse());
 
                 exhaustTimer = EXHAUSTION_TIME;
             }
@@ -673,7 +673,7 @@ public class Micro {
                     MapLocation location = Globals.location.translate(x, y);
 
                     if(rc.canAttack(location)) {
-                        rc.attack(location);
+                        rc.attack(location, getCheeseAmtToUse());
 
                         if(rc.canTurn()) rc.turn(Utils.getDirectionTo(Globals.location, location));
                     }
@@ -876,7 +876,7 @@ public class Micro {
                 }
             }
 
-            if(rc.canAttack(closestEnemyLocation)) rc.attack(closestEnemyLocation);
+            if(rc.canAttack(closestEnemyLocation)) rc.attack(closestEnemyLocation, getCheeseAmtToUse());
         }
         
         if(cellHeuristics == null) {
@@ -984,5 +984,12 @@ public class Micro {
     private static boolean clear(int x, int y) throws GameActionException {
         MapLocation m = Globals.location.translate(x, y);
         return rc.onTheMap(m) && rc.sensePassability(m) && rc.senseRobotAtLocation(m) == null;
+    }
+
+    private static int getCheeseAmtToUse(){
+        int currCheese = rc.getRawCheese();
+        int globalCheese = rc.getGlobalCheese();
+        int health = rc.getHealth();
+        return health < 20 ? currCheese :globalCheese > 1000 || currCheese >= 2 ? 2:currCheese;
     }
 }
